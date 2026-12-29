@@ -66,6 +66,12 @@ pub enum LineChange {
     Saved,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct DirtyLines {
+    pub first: usize,
+    pub untouched_tail: usize,
+}
+
 #[derive(Debug)]
 pub struct Document {
     id: DocumentId,
@@ -77,7 +83,7 @@ pub struct Document {
     unsaved_lines: Vec<usize>,
     saved_lines: Vec<usize>,
     revision: u64,
-    dirty_line: Option<usize>,
+    dirty: Option<DirtyLines>,
     journal: Option<Vec<Transaction>>,
     pub path: Option<PathBuf>,
     pub title: String,
@@ -104,7 +110,7 @@ impl Document {
             unsaved_lines: Vec::new(),
             saved_lines: Vec::new(),
             revision: 0,
-            dirty_line: Some(0),
+            dirty: Some(DirtyLines::default()),
             journal: None,
             path: None,
             title: title.into(),
@@ -140,7 +146,7 @@ impl Document {
         self.bookmarks.clear();
         self.marks = Default::default();
         self.clear_change_history();
-        self.touch(0);
+        self.touch(0, 0);
         let len = self.rope.len_chars();
         for view in &mut self.views {
             view.selections = view.selections.clamped(len);
@@ -164,7 +170,7 @@ impl Document {
         let end = self.rope.len_chars();
         self.rope.insert(end, text);
         self.history.clear();
-        self.touch(self.rope.char_to_line(end));
+        self.touch(self.rope.char_to_line(end), 0);
     }
 
     pub fn encode(&self) -> Result<Vec<u8>, Unencodable> {
@@ -207,8 +213,8 @@ impl Document {
         self.revision
     }
 
-    pub fn take_dirty_line(&mut self) -> Option<usize> {
-        self.dirty_line.take()
+    pub fn take_dirty_lines(&mut self) -> Option<DirtyLines> {
+        self.dirty.take()
     }
 
     pub fn enable_journal(&mut self, enabled: bool) {
@@ -315,7 +321,7 @@ impl Document {
         let Some(first) = tx.changes().first() else {
             return;
         };
-        self.touch(self.rope.char_to_line(first.start()));
+        let first = self.rope.char_to_line(first.start());
         tx.apply(&mut self.rope);
         for view in &mut self.views {
             view.goals.clear();
@@ -344,6 +350,8 @@ impl Document {
             let lines = self.rope.char_to_line(start)..=self.rope.char_to_line(end);
             touched.extend(lines.map(|line| self.rope.line_to_char(line)));
         }
+        let last = tx.touched_ranges().last().map_or(0, |(_, end)| self.rope.char_to_line(end));
+        self.touch(first, self.rope.len_lines() - 1 - last);
         self.unsaved_lines.extend(touched);
         self.unsaved_lines.sort_unstable();
         self.unsaved_lines.dedup();
@@ -352,9 +360,11 @@ impl Document {
         }
     }
 
-    fn touch(&mut self, line: usize) {
+    fn touch(&mut self, first: usize, untouched_tail: usize) {
         self.revision += 1;
-        self.dirty_line = Some(self.dirty_line.map_or(line, |d| d.min(line)));
+        let dirty = self.dirty.get_or_insert(DirtyLines { first, untouched_tail });
+        dirty.first = dirty.first.min(first);
+        dirty.untouched_tail = dirty.untouched_tail.min(untouched_tail);
     }
 
     pub fn begin_group(&mut self) {

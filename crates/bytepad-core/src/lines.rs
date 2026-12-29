@@ -206,7 +206,7 @@ fn collapse_spaces(line: &str, width: usize) -> String {
         match c {
             ' ' => {
                 pending += 1;
-                if next % width == 0 {
+                if next.is_multiple_of(width) {
                     out.push(if pending > 1 || width == 1 { '\t' } else { ' ' });
                     pending = 0;
                 }

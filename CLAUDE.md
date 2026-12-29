@@ -26,6 +26,7 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 | `bytepad-i18n` | Message catalogs and lookup |
 | `bytepad-plugin-api` | Plugin wire protocol, editor port, native-message adapter |
 | `bytepad-plugin-host` | Separate Windows process that loads binary plugins |
+| `bytepad-plugin-sample` | Tiny binary plugin used by the host tests |
 | `bytepad` | The desktop application (egui) |
 
 ## Commands
