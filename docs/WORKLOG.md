@@ -5,7 +5,6 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Next
 
 ### Now
-- [ ] Check the Windows and Linux packages that contain the plugins. The first run failed on Windows, macOS was fine; started again after the fix below.
 - [ ] Fix what comes out of the user's local test of the app.
 
 ### Before the first public release (only when the user asks)
@@ -35,6 +34,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - Eight plugin tests failed on Windows because they expected `\n` in new documents, where the default there is `\r\n`. The tests now set the line ending; the plugins were right.
 - A file without line breaks now takes the line ending chosen in the preferences instead of the one of the system.
 - A failed package no longer cancels the packages of the other systems.
+- Second run passed (release workflow 52526795120, commit `05b9d5f`): both AppImages open their window without network, the Windows installer installs, starts and removes the app, both `.dmg` files are built. CI passes on Linux and Windows.
 
 **Included plugins**
 - 30 plugins shipped with the app, off by default, not removable, translated into 38 languages.
