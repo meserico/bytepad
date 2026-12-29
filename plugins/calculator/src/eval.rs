@@ -351,12 +351,12 @@ pub struct Solved {
 
 pub fn read(line: &str) -> Option<Line> {
     let end = ["//", "#", "\r", "\n"].iter().filter_map(|mark| line.find(mark)).min();
-    let line = &line[..end.unwrap_or(line.len())];
+    let line = line[..end.unwrap_or(line.len())].trim_end().trim_end_matches(';');
     let mut start = 0;
     let mut name = None;
     if let Some(at) = line.find('=') {
         let left = line[..at].trim();
-        let left = ["let ", "var "]
+        let left = ["let ", "var ", "const "]
             .iter()
             .find_map(|word| left.strip_prefix(word))
             .unwrap_or(left)
@@ -509,6 +509,10 @@ mod tests {
         assert_eq!(
             parts("è = 2*3 = 6\r\n").unwrap(),
             (Some("è".into()), "2*3".into(), " = 6".into())
+        );
+        assert_eq!(
+            parts("const y = 7 * 2; // code").unwrap(),
+            (Some("y".into()), "7 * 2".into(), "".into())
         );
         assert_eq!(parts("x ="), None);
         assert_eq!(parts("# note"), None);

@@ -48,9 +48,19 @@ pub fn has_text_area(widgets: &[Widget]) -> bool {
 fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> Outcome {
     match widget {
         Widget::Row(children) => {
-            return ui
-                .horizontal_wrapped(|ui| draw_all(ui, theme, children, fields_only))
-                .inner;
+            let mut outcome = None;
+            ui.horizontal_wrapped(|ui| {
+                for (index, child) in children.iter_mut().enumerate() {
+                    let result = match child {
+                        Widget::Button { .. } | Widget::Checkbox { .. } | Widget::Label(_) => {
+                            draw(ui, theme, child, fields_only)
+                        }
+                        _ => ui.push_id(index, |ui| draw(ui, theme, child, fields_only)).inner,
+                    };
+                    outcome = outcome.take().or(result);
+                }
+            });
+            return outcome;
         }
         Widget::Heading(text) => {
             super::heading(ui, &arrange(text));
@@ -111,7 +121,7 @@ fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> O
             let current = options.get(before).map(|o| arrange(o).into_owned()).unwrap_or_default();
             ComboBox::from_id_salt(id.as_str())
                 .selected_text(current)
-                .width(ui.available_width().min(320.0))
+                .width((ui.available_width() - 2.0 * ui.spacing().button_padding.x).clamp(40.0, 320.0))
                 .show_ui(ui, |ui| {
                     for (index, option) in options.iter().enumerate() {
                         ui.selectable_value(selected, index, arrange(option));

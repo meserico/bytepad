@@ -8,8 +8,8 @@ use crate::{
     interface_tests::{Scratch, app, content, open, run},
 };
 use bytepad_core::document::Pane;
-use bytepad_plugin::{Event, Value};
-use egui_kittest::Harness;
+use bytepad_plugin::{Event, Value, Widget};
+use egui_kittest::{Harness, kittest::Queryable};
 use std::{
     collections::HashMap,
     fs,
@@ -197,6 +197,57 @@ fn regular_expressions_are_tested_and_replaced() {
     assert_eq!(bench.text(), "v1:k1\nv2:k2\n");
     bench.panel("pattern", Value::Text("(".into()));
     assert_eq!(bench.errors(), Vec::<String>::new());
+}
+
+#[test]
+fn panels_do_not_widen_by_themselves() {
+    let mut bench = Bench::new("compare", &[("a.txt", "")]);
+    let long = "a rather long label that does not fit in a narrow panel at all";
+    let button = |id: &str| Widget::Button {
+        id: id.into(),
+        label: "Another button".into(),
+    };
+    let widgets = vec![
+        Widget::Choice {
+            id: "a".into(),
+            label: long.into(),
+            options: vec![long.into()],
+            selected: 0,
+        },
+        Widget::Row((0..6).map(|n| button(&n.to_string())).collect()),
+        Widget::Checkbox {
+            id: "b".into(),
+            label: long.into(),
+            value: true,
+        },
+        Widget::Table {
+            id: "c".into(),
+            columns: vec![long.into(); 4],
+            rows: vec![vec![long.into(); 4]; 3],
+        },
+        Widget::TextArea {
+            id: "d".into(),
+            label: long.into(),
+            value: long.repeat(4),
+        },
+        Widget::Heading(long.into()),
+        Widget::Code(long.replace(' ', "_")),
+    ];
+    let app = bench.app();
+    app.settings.panel = Some(crate::settings::Panel::Plugins);
+    app.settings.panel_width = 240.0;
+    app.plugins.panels.push(crate::plugins::PluginPanel {
+        plugin: "compare".into(),
+        id: "p".into(),
+        title: "Panel".into(),
+        widgets,
+    });
+    bench.harness.run_steps(12);
+    assert!(
+        bench.app().settings.panel_width <= 260.0,
+        "{}",
+        bench.app().settings.panel_width
+    );
 }
 
 #[test]
