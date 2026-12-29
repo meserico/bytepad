@@ -42,5 +42,6 @@
 "dev_text":"BytePad is young software. Some things will break, others will change, and it is offered without warranty. Keep a copy of the files that matter, and report the problems you find on GitHub.",
 "claude":"Developed with Claude, the AI model by Anthropic.",
 "license":"Free software under the GPL, version 3 or later.",
+"more_apps":"More apps by meserico",
 "footer_label":"Project links","footer_issues":"Report a problem","footer_license":"License"
 }

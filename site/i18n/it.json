@@ -42,5 +42,6 @@
 "dev_text":"BytePad è un software giovane. Qualcosa si romperà, altro cambierà, ed è offerto senza garanzia. Tieni una copia dei file che contano e segnala su GitHub i problemi che trovi.",
 "claude":"Sviluppato con Claude, il modello di IA di Anthropic.",
 "license":"Software libero con licenza GPL, versione 3 o successiva.",
+"more_apps":"Altre app di meserico",
 "footer_label":"Collegamenti del progetto","footer_issues":"Segnala un problema","footer_license":"Licenza"
 }

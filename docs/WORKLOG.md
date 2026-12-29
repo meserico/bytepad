@@ -32,6 +32,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 **Website and public repository**
 - The user made the repository public. It has a description on GitHub.
 - Website in `site/`, built by `pad-cmd.py site` and published on <https://meserico.github.io/bytepad/> by `pages.yml`, in English, Italian, German, Spanish and French. Themes, languages, plugins and interface languages are read from the sources, so they stay right by themselves. The screenshots are real ones of the app; no outside service is contacted.
+- The footer links to <https://meserico.github.io/>, and that page has a card for BytePad.
 - Website and README say that BytePad is still in development and that it is developed with Claude.
 
 **Dialogs off center (user report)**

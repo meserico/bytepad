@@ -114,8 +114,8 @@ figcaption{margin-top:18px;font-weight:500}
 .status{background:var(--ink);color:var(--white);border-radius:20px;padding:clamp(20px,2.4vw,32px);display:grid;grid-template-columns:1fr 2fr;gap:10px 40px}
 .status h3{font-size:28px;color:var(--mint)}
 
-footer{background:var(--white);padding:40px var(--gutter);display:grid;grid-template-columns:auto 1fr 1fr auto;gap:20px clamp(20px,4vw,56px);align-items:center;font-size:15px}
-footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+footer{background:var(--white);padding:40px var(--gutter);display:grid;grid-template-columns:auto 1fr 1fr;gap:12px clamp(20px,4vw,56px);align-items:center;font-size:15px}
+footer nav{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 28px;border-top:1px solid #04262e2e;padding-top:10px}
 footer nav a{padding:10px 0}
 
 @media(max-width:900px){
