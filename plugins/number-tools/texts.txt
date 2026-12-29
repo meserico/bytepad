@@ -1,0 +1,35 @@
+name | Number tools | Strumenti per numeri
+description | Adds up, changes, rounds and reformats the numbers in a text, and inserts sequences. | Somma, modifica, arrotonda e riformatta i numeri di un testo, e inserisce sequenze.
+cmd.statistics | Show or hide sum and average | Mostra o nascondi somma e media
+cmd.increase | Increase numbers by 1 | Aumenta i numeri di 1
+cmd.decrease | Decrease numbers by 1 | Diminuisci i numeri di 1
+cmd.change | Add to every number… | Aggiungi a ogni numero…
+cmd.sequence | Insert sequence… | Inserisci sequenza…
+cmd.round | Round numbers… | Arrotonda i numeri…
+cmd.separators | Change separators… | Cambia i separatori…
+format | Numbers are written as | I numeri sono scritti come
+none | There are no numbers here. | Qui non ci sono numeri.
+sum | Sum | Somma
+average | Average | Media
+smallest | Smallest | Minimo
+largest | Largest | Massimo
+how_many | How many | Quanti
+change_title | Add to every number | Aggiungi a ogni numero
+add | Amount to add, negative to subtract | Quantità da aggiungere, negativa per sottrarre
+round_title | Round numbers | Arrotonda i numeri
+places | Decimal places | Cifre decimali
+separators_title | Change separators | Cambia i separatori
+target | Write them as | Scrivili come
+sequence_title | Insert sequence | Inserisci sequenza
+start | First value | Primo valore
+step | Step | Passo
+width | Minimum digits | Cifre minime
+kind | Kind | Tipo
+decimal | Decimal | Decimale
+hexadecimal | Hexadecimal | Esadecimale
+octal | Octal | Ottale
+binary | Binary | Binario
+count | How many, when there is only one cursor | Quanti, quando c’è un solo cursore
+run | Apply | Applica
+bad_number | One of the numbers is not valid. | Uno dei numeri non è valido.
+too_large | The text is too long. Select a shorter part. | Il testo è troppo lungo. Selezionane una parte più breve.

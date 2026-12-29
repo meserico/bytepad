@@ -54,6 +54,7 @@ pub struct Plugins {
     pub panels: Vec<PluginPanel>,
     pub status: BTreeMap<String, String>,
     busy: bool,
+    consumed: bool,
     queue: VecDeque<Event>,
     seen: Option<(DocumentId, u64, Selections)>,
     changed_at: Option<Instant>,
@@ -216,6 +217,12 @@ impl App {
         } else if self.plugins.registry.wants(&event) {
             self.with_plugins(|registry, host| registry.broadcast(&event, host));
         }
+    }
+
+    pub fn is_consumed(&mut self, event: Event) -> bool {
+        self.plugins.consumed = false;
+        self.notify(event);
+        std::mem::take(&mut self.plugins.consumed)
     }
 
     pub fn notify_activation(&mut self) {
@@ -619,6 +626,10 @@ impl Port<'_> {
                 line_ending,
             } => self.set_format(document, encoding, line_ending),
             Request::Translate(key) => Ok(Response::Text(Some(key))),
+            Request::Consume => {
+                self.app.plugins.consumed = true;
+                Ok(Response::Done)
+            }
             Request::Random(count) => {
                 let words =
                     (0..count.min(4096).div_ceil(8)).flat_map(|_| bytepad_core::lines::random_u64().to_le_bytes());
@@ -628,6 +639,7 @@ impl Port<'_> {
                 let now = jiff::Zoned::now();
                 Ok(Response::Time(api::Time {
                     seconds: now.timestamp().as_second(),
+                    millis: now.timestamp().subsec_millisecond().unsigned_abs().into(),
                     offset: now.offset().seconds(),
                 }))
             }

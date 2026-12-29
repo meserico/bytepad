@@ -270,6 +270,10 @@ impl Editor {
         })
     }
 
+    pub fn consume(&self) -> Result<(), Error> {
+        done(Request::Consume)
+    }
+
     pub fn random(&self, count: usize) -> Result<Vec<u8>, Error> {
         reply!(Request::Random(count), Response::Bytes(bytes) => bytes)
     }

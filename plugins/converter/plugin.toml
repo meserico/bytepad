@@ -1,0 +1,49 @@
+id = "converter"
+version = "1.0.0"
+api = 1
+module = "converter.wasm"
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "unix-date"
+
+[[commands]]
+id = "text-hex"
+
+[[commands]]
+id = "hex-text"
+
+[[commands]]
+id = "text-decimal"
+
+[[commands]]
+id = "decimal-text"
+
+[[commands]]
+id = "text-octal"
+
+[[commands]]
+id = "octal-text"
+
+[[commands]]
+id = "text-binary"
+
+[[commands]]
+id = "binary-text"
+
+[[commands]]
+id = "html-encode"
+
+[[commands]]
+id = "html-decode"
+
+[[commands]]
+id = "unicode-encode"
+
+[[commands]]
+id = "unicode-decode"
+
+[[commands]]
+id = "rot13"

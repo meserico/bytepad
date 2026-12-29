@@ -1,0 +1,14 @@
+id = "calculator"
+version = "1.0.0"
+api = 1
+module = "calculator.wasm"
+events = ["document_activated", "text_changed", "selection_changed"]
+
+[[commands]]
+id = "replace"
+
+[[commands]]
+id = "append"
+
+[[commands]]
+id = "panel"

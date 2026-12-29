@@ -1,0 +1,11 @@
+id = "abbreviations"
+version = "1.0.0"
+api = 1
+module = "abbreviations.wasm"
+
+[[commands]]
+id = "expand"
+shortcut = "Ctrl+Alt+W"
+
+[[commands]]
+id = "wrap"

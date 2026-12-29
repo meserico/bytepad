@@ -1,0 +1,14 @@
+name | Escape text | Caratteri di escape
+description | Escapes and restores special characters for programming languages, data formats and the shell. | Aggiunge e toglie i caratteri di escape per linguaggi di programmazione, formati di dati e shell.
+cmd.escape | Escape… | Aggiungi escape…
+cmd.unescape | Unescape… | Togli escape…
+cmd.again-escape | Escape again | Aggiungi escape di nuovo
+cmd.again-unescape | Unescape again | Togli escape di nuovo
+format | Format | Formato
+direction | Action | Azione
+escape | Escape | Aggiungi escape
+unescape | Unescape | Togli escape
+quotes | Include the surrounding quotes | Comprendi le virgolette attorno
+regex | Regular expression | Espressione regolare
+run | Convert | Converti
+too_large | The text is too long. Select a shorter part. | Il testo è troppo lungo. Selezionane una parte più breve.

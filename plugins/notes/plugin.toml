@@ -1,0 +1,16 @@
+id = "notes"
+version = "1.0.0"
+api = 1
+module = "notes.wasm"
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "new"
+
+[[commands]]
+id = "insert"
+
+[[commands]]
+id = "save-selection"

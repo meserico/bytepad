@@ -1,0 +1,25 @@
+id = "generators"
+version = "1.0.0"
+api = 1
+module = "generators.wasm"
+
+[[commands]]
+id = "uuid4"
+
+[[commands]]
+id = "uuid7"
+
+[[commands]]
+id = "password"
+
+[[commands]]
+id = "number"
+
+[[commands]]
+id = "text"
+
+[[commands]]
+id = "date"
+
+[[commands]]
+id = "date-again"

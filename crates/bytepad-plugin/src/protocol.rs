@@ -20,6 +20,7 @@ pub enum EventKind {
     SelectionChanged,
     CharacterTyped,
     ThemeChanged,
+    TabPressed,
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -72,6 +73,9 @@ pub enum Event {
     ThemeChanged {
         dark: bool,
     },
+    TabPressed {
+        back: bool,
+    },
 }
 
 impl Event {
@@ -89,6 +93,7 @@ impl Event {
             Self::SelectionChanged { .. } => EventKind::SelectionChanged,
             Self::CharacterTyped { .. } => EventKind::CharacterTyped,
             Self::ThemeChanged { .. } => EventKind::ThemeChanged,
+            Self::TabPressed { .. } => EventKind::TabPressed,
         })
     }
 }
@@ -191,6 +196,7 @@ pub struct Indent {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Time {
     pub seconds: i64,
+    pub millis: u32,
     pub offset: i32,
 }
 
@@ -329,6 +335,7 @@ pub enum Request {
         line_ending: Option<String>,
     },
     Translate(String),
+    Consume,
     Random(usize),
     Now,
     RunAction(String),

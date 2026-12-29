@@ -1,4 +1,5 @@
 use super::Bench;
+use crate::settings::Step;
 use bytepad_core::selection::{Selection, Selections};
 use bytepad_plugin::Value;
 
@@ -36,6 +37,28 @@ fn snippets_expand_and_follow_placeholders() {
     );
     bench.run("next");
     assert_eq!(bench.errors().len(), 1);
+}
+
+#[test]
+fn the_tab_key_expands_and_moves_then_indents_again() {
+    let mut bench = Bench::new("snippets", &[("a.c", "for")]);
+    let tab = |bench: &mut Bench, back| {
+        let ctx = bench.harness.ctx.clone();
+        bench.app().perform(&ctx, Step::Tab { back });
+        bench.harness.run_steps(1);
+    };
+    bench.select(3, 3);
+    tab(&mut bench, false);
+    assert!(bench.text().starts_with("for (int i"), "{}", bench.text());
+    tab(&mut bench, false);
+    type_text(&mut bench, "9");
+    tab(&mut bench, false);
+    type_text(&mut bench, "x");
+    assert!(bench.text().contains("(int 9 = 0; 9 < x; 9++)"), "{}", bench.text());
+    let before = bench.text();
+    tab(&mut bench, false);
+    assert_ne!(bench.text(), before);
+    no_errors(&mut bench);
 }
 
 #[test]

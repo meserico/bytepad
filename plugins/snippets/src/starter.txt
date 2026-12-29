@@ -1,0 +1,519 @@
+=== rust fn
+fn ${1:name}($2) {
+	$0
+}
+=== rust main
+fn main() {
+	$0
+}
+=== rust pr
+println!("$1");$0
+=== rust st
+#[derive(Debug, Clone)]
+struct ${1:Name} {
+	$0
+}
+=== rust en
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ${1:Name} {
+	$0
+}
+=== rust impl
+impl ${1:Name} {
+	$0
+}
+=== rust implt
+impl ${1:Trait} for ${2:Name} {
+	$0
+}
+=== rust match
+match ${1:value} {
+	${2:pattern} => ${3:result},
+	_ => $0,
+}
+=== rust iflet
+if let Some(${1:value}) = ${2:option} {
+	$0
+}
+=== rust for
+for ${1:item} in ${2:items} {
+	$0
+}
+=== rust test
+#[test]
+fn ${1:name}() {
+	assert_eq!($0);
+}
+=== rust tests
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn ${1:name}() {
+		$0
+	}
+}
+=== c inc
+#include <${1:stdio}.h>
+$0
+=== c incl
+#include "${1:header}.h"
+$0
+=== c main
+int main(int argc, char *argv[])
+{
+	$0
+	return 0;
+}
+=== c for
+for (${1:int} ${2:i} = 0; $2 < ${3:count}; $2++) {
+	$0
+}
+=== c while
+while (${1:condition}) {
+	$0
+}
+=== c if
+if (${1:condition}) {
+	$0
+}
+=== c else
+else {
+	$0
+}
+=== c switch
+switch (${1:value}) {
+case ${2:0}:
+	$0
+	break;
+default:
+	break;
+}
+=== c st
+struct ${1:name} {
+	$0
+};
+=== c tds
+typedef struct {
+	$0
+} ${1:Name};
+=== c pr
+printf("$1\n"$2);$0
+=== c guard
+#ifndef ${1:NAME_H}
+#define $1
+
+$0
+
+#endif
+=== cpp cout
+std::cout << ${1:value} << '\n';$0
+=== cpp main
+int main()
+{
+	$0
+}
+=== cpp class
+class ${1:Name} {
+public:
+	$1();
+	~$1();
+
+private:
+	$0
+};
+=== cpp fore
+for (const auto &${1:item} : ${2:items}) {
+	$0
+}
+=== cpp ns
+namespace ${1:name} {
+
+$0
+
+}
+=== cpp lam
+[${1:&}]($2) { $0 }
+=== cpp try
+try {
+	$0
+} catch (const std::exception &${1:error}) {
+}
+=== csharp class
+public class ${1:Name}
+{
+	$0
+}
+=== csharp prop
+public ${1:string} ${2:Name} { get; set; }$0
+=== csharp ctor
+public ${1:Name}($2)
+{
+	$0
+}
+=== csharp main
+public static void Main(string[] args)
+{
+	$0
+}
+=== csharp cw
+Console.WriteLine($1);$0
+=== csharp for
+for (int ${1:i} = 0; $1 < ${2:count}; $1++)
+{
+	$0
+}
+=== csharp fore
+foreach (var ${1:item} in ${2:items})
+{
+	$0
+}
+=== csharp if
+if (${1:condition})
+{
+	$0
+}
+=== csharp try
+try
+{
+	$0
+}
+catch (${1:Exception} ${2:error})
+{
+	throw;
+}
+=== csharp using
+using (var ${1:resource} = ${2:value})
+{
+	$0
+}
+=== java class
+public class ${1:$FILE_BASE} {
+	$0
+}
+=== java main
+public static void main(String[] args) {
+	$0
+}
+=== java pr
+System.out.println($1);$0
+=== java for
+for (int ${1:i} = 0; $1 < ${2:count}; $1++) {
+	$0
+}
+=== java fore
+for (${1:var} ${2:item} : ${3:items}) {
+	$0
+}
+=== java if
+if (${1:condition}) {
+	$0
+}
+=== java try
+try {
+	$0
+} catch (${1:Exception} ${2:error}) {
+	throw new RuntimeException($2);
+}
+=== java met
+public ${1:void} ${2:name}($3) {
+	$0
+}
+=== java test
+@Test
+void ${1:name}() {
+	$0
+}
+=== javascript fn
+function ${1:name}($2) {
+	$0
+}
+=== javascript af
+(${1:value}) => {
+	$0
+}
+=== javascript cl
+console.log($1);$0
+=== javascript for
+for (let ${1:i} = 0; $1 < ${2:items}.length; $1++) {
+	$0
+}
+=== javascript fore
+for (const ${1:item} of ${2:items}) {
+	$0
+}
+=== javascript if
+if (${1:condition}) {
+	$0
+}
+=== javascript class
+class ${1:Name} {
+	constructor($2) {
+		$0
+	}
+}
+=== javascript imp
+import { $2 } from '${1:module}';$0
+=== javascript try
+try {
+	$0
+} catch (${1:error}) {
+	console.error($1);
+}
+=== javascript afn
+async function ${1:name}($2) {
+	$0
+}
+=== javascript test
+test('${1:description}', () => {
+	$0
+});
+=== typescript int
+interface ${1:Name} {
+	${2:key}: ${3:string};$0
+}
+=== typescript type
+type ${1:Name} = ${2:string};$0
+=== typescript enum
+enum ${1:Name} {
+	$0
+}
+=== python def
+def ${1:name}($2):
+	${0:pass}
+=== python class
+class ${1:Name}:
+	def __init__(self$2):
+		${0:pass}
+=== python main
+if __name__ == "__main__":
+	${0:main()}
+=== python for
+for ${1:item} in ${2:items}:
+	${0:pass}
+=== python if
+if ${1:condition}:
+	${0:pass}
+=== python while
+while ${1:condition}:
+	${0:pass}
+=== python with
+with open(${1:path}, encoding="utf-8") as ${2:file}:
+	${0:pass}
+=== python try
+try:
+	${0:pass}
+except ${1:Exception} as ${2:error}:
+	raise
+=== python pr
+print($1)$0
+=== python dc
+@dataclass
+class ${1:Name}:
+	${2:field}: ${3:str}$0
+=== php php
+<?php
+
+$0
+=== php fn
+function ${1:name}($2): ${3:void}
+{
+	$0
+}
+=== php class
+class ${1:$FILE_BASE}
+{
+	public function __construct($2)
+	{
+		$0
+	}
+}
+=== php met
+public function ${1:name}($2): ${3:void}
+{
+	$0
+}
+=== php fore
+foreach (\$${1:items} as \$${2:item}) {
+	$0
+}
+=== php for
+for (\$${1:i} = 0; \$$1 < ${2:10}; \$$1++) {
+	$0
+}
+=== php if
+if (${1:condition}) {
+	$0
+}
+=== php try
+try {
+	$0
+} catch (${1:\\Throwable} \$${2:error}) {
+	throw \$$2;
+}
+=== php ec
+echo $1;$0
+=== go main
+package main
+
+func main() {
+	$0
+}
+=== go fn
+func ${1:name}($2) $3 {
+	$0
+}
+=== go met
+func (${1:r} *${2:Type}) ${3:name}($4) $5 {
+	$0
+}
+=== go err
+if err != nil {
+	return ${1:err}
+}
+$0
+=== go for
+for ${1:i} := 0; $1 < ${2:count}; $1++ {
+	$0
+}
+=== go forr
+for ${1:_}, ${2:item} := range ${3:items} {
+	$0
+}
+=== go st
+type ${1:Name} struct {
+	$0
+}
+=== go int
+type ${1:Name} interface {
+	$0
+}
+=== go pr
+fmt.Println($1)$0
+=== go test
+func Test${1:Name}(t *testing.T) {
+	$0
+}
+=== html doc
+<!DOCTYPE html>
+<html lang="${1:en}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>${2:$FILE_BASE}</title>
+</head>
+<body>
+	$0
+</body>
+</html>
+=== html a
+<a href="${1:#}">${2:$SELECTION}</a>$0
+=== html img
+<img src="$1" alt="$2">$0
+=== html css
+<link rel="stylesheet" href="${1:style.css}">$0
+=== html js
+<script src="${1:script.js}" defer></script>$0
+=== html ul
+<ul>
+	<li>$1</li>
+	<li>$2</li>
+</ul>$0
+=== html form
+<form action="${1:#}" method="${2|post,get|}">
+	$0
+</form>
+=== html table
+<table>
+	<thead>
+		<tr><th>$1</th></tr>
+	</thead>
+	<tbody>
+		<tr><td>$0</td></tr>
+	</tbody>
+</table>
+=== sql sel
+SELECT ${1:*}
+FROM ${2:table}
+WHERE ${3:condition};$0
+=== sql ins
+INSERT INTO ${1:table} (${2:columns})
+VALUES (${3:values});$0
+=== sql upd
+UPDATE ${1:table}
+SET ${2:column} = ${3:value}
+WHERE ${4:condition};$0
+=== sql del
+DELETE FROM ${1:table}
+WHERE ${2:condition};$0
+=== sql cre
+CREATE TABLE ${1:name} (
+	id ${2:INTEGER} PRIMARY KEY,
+	$0
+);
+=== sql join
+${1|INNER,LEFT,RIGHT,FULL|} JOIN ${2:table} ON ${3:condition}$0
+=== sql idx
+CREATE INDEX ${1:name} ON ${2:table} (${3:column});$0
+=== bash sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+$0
+=== bash if
+if [[ ${1:condition} ]]; then
+	$0
+fi
+=== bash for
+for ${1:item} in ${2:items}; do
+	$0
+done
+=== bash while
+while ${1:condition}; do
+	$0
+done
+=== bash read
+while IFS= read -r ${1:line}; do
+	$0
+done < "${2:file}"
+=== bash fn
+${1:name}() {
+	$0
+}
+=== bash case
+case "${1:value}" in
+	${2:pattern})
+		$0
+		;;
+	*)
+		;;
+esac
+=== markdown link
+[${1:$SELECTION}](${2:https://})$0
+=== markdown img
+![${1:text}](${2:image.png})$0
+=== markdown code
+```${1:text}
+${2:$SELECTION}
+```
+$0
+=== markdown table
+| ${1:Name} | ${2:Value} |
+| --- | --- |
+| $3 | $0 |
+=== markdown task
+- [ ] $0
+=== markdown det
+<details>
+<summary>${1:$FILE_BASE}</summary>
+
+$0
+
+</details>
+=== all date
+$DATE$0
+=== all now
+$DATE $TIME$0
+=== all file
+$FILE$0

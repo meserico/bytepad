@@ -1,0 +1,40 @@
+id = "markdown-tools"
+version = "1.0.0"
+api = 1
+module = "markdown_tools.wasm"
+
+[[commands]]
+id = "toc"
+
+[[commands]]
+id = "format-tables"
+
+[[commands]]
+id = "insert-table"
+
+[[commands]]
+id = "to-table"
+
+[[commands]]
+id = "bold"
+
+[[commands]]
+id = "italic"
+
+[[commands]]
+id = "strike"
+
+[[commands]]
+id = "code"
+
+[[commands]]
+id = "heading-up"
+
+[[commands]]
+id = "heading-down"
+
+[[commands]]
+id = "renumber"
+
+[[commands]]
+id = "task"

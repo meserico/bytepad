@@ -98,14 +98,14 @@ done = Changed: {count}
 | `events` | Events the plugin wants. A plugin without events is loaded only when one of its commands runs |
 | `commands` | Menu entries: `id`, optional `shortcut`, and `title` unless it comes from the texts |
 
-Events: `startup`, `document_opened`, `document_activated`, `document_closed`, `before_save`, `document_saved`, `language_changed`, `text_changed`, `selection_changed`, `character_typed`, `theme_changed`. `text_changed` and `selection_changed` arrive shortly after the user pauses. Edits a plugin makes do not trigger them for that plugin again.
+Events: `startup`, `document_opened`, `document_activated`, `document_closed`, `before_save`, `document_saved`, `language_changed`, `text_changed`, `selection_changed`, `character_typed`, `tab_pressed`, `theme_changed`. When a plugin uses the Tab key itself it calls `editor.consume()`. `text_changed` and `selection_changed` arrive shortly after the user pauses. Edits a plugin makes do not trigger them for that plugin again.
 
 ## Rules
 
 - Positions are UTF-8 byte offsets, lines start at 0. Positions outside the text or inside a character are moved to a valid one.
 - All edits made while handling one event are a single undo step.
 - Several edits in one call use positions of the text before the call.
-- An error returned from `on_event` is shown to the user and the plugin keeps running. A crash, too much memory (256 MB) or too much time stops it until plugins are restarted.
+- An error returned from `on_event` is shown to the user and the plugin keeps running. A crash, too much memory (256 MB) or too much time (about one second for an event, five for a command) stops it until plugins are restarted. Check the size of the text first and return a clear error.
 - Plugins cannot reach the network or start programs.
 
 ## Other languages

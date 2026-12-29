@@ -1,0 +1,16 @@
+id = "string-escape"
+version = "1.0.0"
+api = 1
+module = "string_escape.wasm"
+
+[[commands]]
+id = "escape"
+
+[[commands]]
+id = "unescape"
+
+[[commands]]
+id = "again-escape"
+
+[[commands]]
+id = "again-unescape"

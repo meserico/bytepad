@@ -1,0 +1,26 @@
+id = "number-tools"
+version = "1.0.0"
+api = 1
+module = "number_tools.wasm"
+events = ["startup", "document_activated", "text_changed", "selection_changed"]
+
+[[commands]]
+id = "statistics"
+
+[[commands]]
+id = "increase"
+
+[[commands]]
+id = "decrease"
+
+[[commands]]
+id = "change"
+
+[[commands]]
+id = "sequence"
+
+[[commands]]
+id = "round"
+
+[[commands]]
+id = "separators"

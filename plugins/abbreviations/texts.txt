@@ -1,0 +1,10 @@
+name | HTML and CSS abbreviations | Abbreviazioni HTML e CSS
+description | Turns short abbreviations into complete HTML, XML and CSS. | Trasforma brevi abbreviazioni in HTML, XML e CSS completi.
+cmd.expand | Expand abbreviation | Espandi abbreviazione
+cmd.wrap | Wrap selection with abbreviation… | Racchiudi la selezione con un’abbreviazione…
+abbreviation | Abbreviation | Abbreviazione
+title | Wrap selection | Racchiudi la selezione
+wrap | Wrap | Racchiudi
+nothing | Write an abbreviation before the cursor. | Scrivi un’abbreviazione prima del cursore.
+invalid | The abbreviation is not valid. | L’abbreviazione non è valida.
+too_large | The abbreviation would produce too much text. | L’abbreviazione produrrebbe troppo testo.

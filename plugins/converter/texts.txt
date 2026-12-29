@@ -1,0 +1,38 @@
+name | Converter | Convertitore
+description | Converts text, numbers, dates and characters from one notation to another. | Converte testo, numeri, date e caratteri da una notazione all’altra.
+cmd.panel | Show or hide converter | Mostra o nascondi il convertitore
+cmd.unix-date | Unix time to date and back | Da tempo Unix a data e viceversa
+cmd.text-hex | Text to hexadecimal | Da testo a esadecimale
+cmd.hex-text | Hexadecimal to text | Da esadecimale a testo
+cmd.text-decimal | Text to decimal codes | Da testo a codici decimali
+cmd.decimal-text | Decimal codes to text | Da codici decimali a testo
+cmd.text-octal | Text to octal | Da testo a ottale
+cmd.octal-text | Octal to text | Da ottale a testo
+cmd.text-binary | Text to binary | Da testo a binario
+cmd.binary-text | Binary to text | Da binario a testo
+cmd.html-encode | Characters to HTML entities | Da caratteri a entità HTML
+cmd.html-decode | HTML entities to characters | Da entità HTML a caratteri
+cmd.unicode-encode | Characters to Unicode escapes | Da caratteri a escape Unicode
+cmd.unicode-decode | Unicode escapes to characters | Da escape Unicode a caratteri
+cmd.rot13 | ROT13 | ROT13
+bases | Number bases | Basi numeriche
+times | Unix time and dates | Tempo Unix e date
+conversion | Conversion | Conversione
+input | Value | Valore
+take | Use selection | Usa la selezione
+insert | Insert | Inserisci
+hint | Click a row to insert its value. | Fai clic su una riga per inserirne il valore.
+format | Format | Formato
+value | Result | Risultato
+decimal | Decimal | Decimale
+hexadecimal | Hexadecimal | Esadecimale
+octal | Octal | Ottale
+binary | Binary | Binario
+complement | Two’s complement, {bits} bits | Complemento a due, {bits} bit
+local | Local time | Ora locale
+seconds | Seconds | Secondi
+milliseconds | Milliseconds | Millisecondi
+not_text | These codes are not valid text. | Questi codici non sono un testo valido.
+not_number | This is not a whole number of up to 128 bits. | Questo non è un numero intero fino a 128 bit.
+not_time | Enter or select a Unix time or a date like 2024-02-29 12:30. | Inserisci o seleziona un tempo Unix o una data come 2024-02-29 12:30.
+too_large | The text is too long. Select a shorter part. | Il testo è troppo lungo. Selezionane una parte più breve.

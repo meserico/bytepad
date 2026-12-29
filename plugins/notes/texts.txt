@@ -1,0 +1,24 @@
+name | Notes | Note
+description | A side panel for quick notes that are saved while you type. | Un pannello laterale per note veloci, salvate mentre scrivi.
+cmd.panel | Show or hide notes | Mostra o nascondi le note
+cmd.new | New note… | Nuova nota…
+cmd.insert | Insert current note | Inserisci la nota corrente
+cmd.save-selection | Save selection as note | Salva la selezione come nota
+note | Note | Nota
+text | Text | Testo
+title | Title | Titolo
+new | New… | Nuova…
+rename | Rename… | Rinomina…
+delete | Delete | Elimina
+insert | Insert | Inserisci
+new_title | New note | Nuova nota
+create | Create | Crea
+rename_title | Rename note | Rinomina nota
+rename_confirm | Rename | Rinomina
+confirm_delete | Delete the note “{name}”? | Eliminare la nota “{name}”?
+need_name | Enter a title. | Inserisci un titolo.
+empty | The note is empty. | La nota è vuota.
+nothing_selected | Select the text to save first. | Seleziona prima il testo da salvare.
+saved | Saved as “{name}”. | Salvata come “{name}”.
+untitled | Untitled note | Nota senza titolo
+too_large | The text is too long. Select a shorter part. | Il testo è troppo lungo. Selezionane una parte più breve.

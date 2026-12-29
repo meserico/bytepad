@@ -57,6 +57,7 @@ impl App {
                 let indent = self.indent();
                 self.edit(|doc, pane| doc.new_line(pane, auto, indent));
             }
+            Step::Tab { back } if self.is_consumed(bytepad_plugin::Event::TabPressed { back }) => {}
             Step::Tab { back } => {
                 let indent = self.indent();
                 self.edit(|doc, pane| {

@@ -1,0 +1,23 @@
+id = "snippets"
+version = "1.0.0"
+api = 1
+module = "snippets.wasm"
+events = ["document_activated", "document_closed", "language_changed", "text_changed", "tab_pressed"]
+
+[[commands]]
+id = "expand"
+shortcut = "Ctrl+Alt+E"
+
+[[commands]]
+id = "next"
+shortcut = "Ctrl+Alt+Right"
+
+[[commands]]
+id = "previous"
+shortcut = "Ctrl+Alt+Left"
+
+[[commands]]
+id = "add"
+
+[[commands]]
+id = "panel"
