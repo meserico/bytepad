@@ -1,0 +1,58 @@
+# Work log
+
+What was done and what comes next. Update it in the same commit as the work: move finished items from *Next* to *Done*, newest first, and write down decisions, checks and open doubts.
+
+## Next
+
+### Now
+- [ ] Check the Windows, macOS and Linux packages that contain the plugins (release workflow of 2026-12-29, commit `9221de6`).
+- [ ] Fix what comes out of the user's local test of the app.
+
+### Before the first public release (only when the user asks)
+- [ ] Look at the app and at the installer pages on a real Windows desktop. So far only a silent installation, `--version` and removal were tried.
+- [ ] Open the `.dmg` packages on a real Mac. So far they are only built.
+- [ ] Make the repository public, tag and publish the first release with `pad-cmd.py`.
+- [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
+
+### Known gaps
+- [ ] Look at every plugin on screen. All have end-to-end tests, only some were checked by eye.
+- [ ] Have native speakers review the translations.
+- [ ] Mirror the window layout for right-to-left languages and order right-to-left text in the editor area.
+- [ ] Shadow on X11: it depends on the window manager.
+- [ ] Shadow of a window tiled to half of the screen: may cover the edge of the window next to it, not tried.
+- [ ] Packages are not signed by Apple or Microsoft.
+
+### Ideas, not decided
+- Spell checker: dictionaries are large and have their own licenses.
+- Hexadecimal editor: needs its own view inside the app.
+- Network access or starting programs from plugins: refused for now, the sandbox is a protection.
+
+## Done
+
+### 2026-12-29
+
+**Included plugins**
+- 30 plugins shipped with the app, off by default, not removable, translated into 38 languages.
+- Plugin interface: dialogs, trees, tables, line and color decorations, aligned side by side view, localized texts, use of the Tab key.
+- Plugin manager with search, switches and separate sections for included and installed plugins.
+- Interpreter about three times faster; commands get more compute time than events. Plugins tried with documents up to 4 MB.
+- Checks: 331 tests, format and lints pass; AppImage smoke test passes.
+
+**Look**
+- New icon: a green and blue "b", chosen by the user among several proposals.
+- Window shadow on Wayland, drawn outside the window so its size and clicks do not change.
+- Menus stay below the bar, fit their text and scroll when the window is short.
+
+**Packages**
+- `pad-cmd.py` for builds, tests, packages and releases, used locally and by the workflows.
+- AppImage for x86_64 and aarch64, built on Ubuntu 22.04 (glibc 2.35) and started without network in a minimal container. It prefers the keyboard libraries of the system, since the older bundled ones reject recent compose files.
+- Windows installer in 37 languages, `.dmg` for both Mac architectures.
+- License: GPL-3.0-or-later. Application id: `com.meserico.bytepad`.
+
+**Plugin system**
+- Support for Windows binary plugins was written, then dropped at the user's request: too complex and not portable.
+- Replaced by WebAssembly plugins: one file for every system, sandboxed, explicit permissions, time and memory limits.
+
+**Editor**
+- Editing engine, 186 languages, desktop application with its own window frame, 38 interface languages.
+- Fixed: shortcuts typing text, parallel instances overwriting the session, dialogs going behind the backdrop, word order of right-to-left messages.

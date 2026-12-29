@@ -16,6 +16,7 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 10. The app runs on Windows, macOS and Linux. Platform-specific code stays behind small, isolated modules with a working fallback.
 11. The window has no operating system frame. BytePad draws its own title bar, window buttons, resize edges, border and rounded corners on every platform.
 12. The interface must look modern and polished: design tokens instead of hard-coded colors or sizes, vector icons, consistent spacing, light and dark themes.
+13. Keep `docs/WORKLOG.md` current: everything done and everything still to do, updated in the same commit as the work. Read it before starting.
 
 ## Layout
 

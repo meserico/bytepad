@@ -62,6 +62,7 @@ The packages are not signed by Apple or Microsoft: the first start asks for a co
 - [Architecture](docs/ARCHITECTURE.md)
 - [Language definitions](docs/LANGUAGES.md)
 - [Plugins](docs/PLUGINS.md)
+- [Work log](docs/WORKLOG.md)
 
 ## License
 
