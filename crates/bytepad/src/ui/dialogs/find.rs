@@ -46,13 +46,15 @@ fn history_field(ui: &mut Ui, id: &str, text: &mut String, history: &[String], f
     .inner
 }
 
+pub const WINDOW: &str = "find";
+
 pub fn show(app: &mut App, ctx: &egui::Context) {
     incremental(app, ctx);
     let Some(mut tab) = app.dialogs.find else {
         return;
     };
     let focus = std::mem::take(&mut app.find.focus) && !app.find.incremental;
-    let keep = window(app, ctx, "find", t!("find.title"), 580.0, |app, ui| {
+    let keep = window(app, ctx, WINDOW, t!("find.title"), 580.0, |app, ui| {
         let options = [
             (FindTab::Find, t!("find.tab_find")),
             (FindTab::Replace, t!("find.tab_replace")),

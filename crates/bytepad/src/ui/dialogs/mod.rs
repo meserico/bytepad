@@ -94,6 +94,53 @@ impl Dialogs {
     }
 }
 
+const SETTLING_PASSES: u8 = 3;
+
+#[derive(Clone, Copy)]
+struct Placement {
+    screen: egui::Rect,
+    size: egui::Vec2,
+    pass: u64,
+    settling: u8,
+}
+
+fn placement(ctx: &egui::Context, id: egui::Id, width: f32, modal: bool) -> Option<egui::Pos2> {
+    let screen = ctx.content_rect();
+    let pass = ctx.cumulative_pass_nr();
+    let key = id.with("placement");
+    let previous = ctx.data(|data| data.get_temp::<Placement>(key));
+    let size = egui::AreaState::load(ctx, id)
+        .and_then(|area| area.size)
+        .unwrap_or(vec2(width + 40.0, screen.height() * 0.5));
+    let settling = match previous {
+        Some(last) if last.screen == screen && (!modal || pass <= last.pass + 1) => {
+            if last.settling > 0 && last.size != size {
+                SETTLING_PASSES
+            } else {
+                last.settling
+            }
+        }
+        _ => SETTLING_PASSES,
+    };
+    let next = Placement {
+        screen,
+        size,
+        pass,
+        settling: settling.saturating_sub(1),
+    };
+    ctx.data_mut(|data| data.insert_temp(key, next));
+    if settling == 0 {
+        return None;
+    }
+    ctx.request_repaint();
+    let top = if modal {
+        (screen.height() - size.y) / 2.0
+    } else {
+        (screen.height() * 0.12).max(48.0)
+    };
+    Some(screen.min + vec2((screen.width() - size.x) / 2.0, top.max(0.0)).round())
+}
+
 pub fn window(
     app: &mut App,
     ctx: &egui::Context,
@@ -116,36 +163,40 @@ pub fn window(
         });
     let screen = ctx.content_rect();
     let mut keep = true;
-    egui::Window::new(id)
+    let id = egui::Id::unique(id);
+    let mut window = egui::Window::new(title)
+        .id(id)
         .order(egui::Order::Foreground)
         .title_bar(false)
         .resizable(false)
         .collapsible(false)
         .frame(frame)
-        .default_pos(screen.center_top() + vec2(-width / 2.0 - 20.0, (screen.height() * 0.12).max(48.0)))
-        .constrain(true)
-        .show(ctx, |ui| {
-            ui.set_width(width.min(screen.width() - 60.0));
-            ui.set_max_height(screen.height() - 90.0);
-            ui.allocate_ui_with_layout(
-                vec2(ui.available_width(), 30.0),
-                Layout::right_to_left(Align::Center),
-                |ui| {
-                    if IconButton::new(Icon::Close, t!("window.close"))
-                        .size(26.0)
-                        .show(ui)
-                        .clicked()
-                    {
-                        keep = false;
-                    }
-                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                        ui.label(RichText::new(title).size(16.0).strong());
-                    });
-                },
-            );
-            ui.add_space(6.0);
-            keep &= contents(app, ui);
-        });
+        .constrain(true);
+    if let Some(position) = placement(ctx, id, width, id != egui::Id::unique(find::WINDOW)) {
+        window = window.current_pos(position);
+    }
+    window.show(ctx, |ui| {
+        ui.set_width(width.min(screen.width() - 60.0));
+        ui.set_max_height(screen.height() - 90.0);
+        ui.allocate_ui_with_layout(
+            vec2(ui.available_width(), 30.0),
+            Layout::right_to_left(Align::Center),
+            |ui| {
+                if IconButton::new(Icon::Close, t!("window.close"))
+                    .size(26.0)
+                    .show(ui)
+                    .clicked()
+                {
+                    keep = false;
+                }
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    ui.label(RichText::new(title).size(16.0).strong());
+                });
+            },
+        );
+        ui.add_space(6.0);
+        keep &= contents(app, ui);
+    });
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) && !ctx.any_popup_open() {
         keep = false;
     }

@@ -143,6 +143,28 @@ fn every_command_runs_on_every_kind_of_document() {
     }
 }
 
+const DIALOGS: [Dialog; 19] = [
+    Dialog::GoTo,
+    Dialog::ColumnEditor,
+    Dialog::FindCharacters,
+    Dialog::Palette,
+    Dialog::Summary,
+    Dialog::Languages,
+    Dialog::Preferences,
+    Dialog::Styles,
+    Dialog::Shortcuts,
+    Dialog::SaveMacro,
+    Dialog::RepeatMacro,
+    Dialog::Run,
+    Dialog::Plugins,
+    Dialog::CommandLine,
+    Dialog::DebugInfo,
+    Dialog::About,
+    Dialog::Rename,
+    Dialog::ConfirmTrash,
+    Dialog::ConfirmSaveAll,
+];
+
 #[test]
 fn every_dialog_and_panel_draws_in_every_theme() {
     let scratch = Scratch::new();
@@ -156,28 +178,7 @@ fn every_dialog_and_panel_draws_in_every_theme() {
             h.run_steps(1);
         }
     }
-    use Dialog as D;
-    for dialog in [
-        D::GoTo,
-        D::ColumnEditor,
-        D::FindCharacters,
-        D::Palette,
-        D::Summary,
-        D::Languages,
-        D::Preferences,
-        D::Styles,
-        D::Shortcuts,
-        D::SaveMacro,
-        D::RepeatMacro,
-        D::Run,
-        D::Plugins,
-        D::CommandLine,
-        D::DebugInfo,
-        D::About,
-        D::Rename,
-        D::ConfirmTrash,
-        D::ConfirmSaveAll,
-    ] {
+    for dialog in DIALOGS {
         app(&mut h).dialogs.open(dialog);
         h.run_steps(3);
         assert_eq!(app(&mut h).dialogs.current, Some(dialog));
@@ -462,4 +463,61 @@ fn menus_open_below_the_bar_and_stay_in_the_window() {
             }
         }
     }
+}
+
+fn front_window(h: &Harness<'static, Option<App>>) -> egui::Rect {
+    h.ctx.memory(|memory| {
+        let layers = memory.areas().visible_layer_ids();
+        let mut windows = layers.iter().filter(|layer| layer.order == egui::Order::Foreground);
+        memory.area_rect(windows.next().unwrap().id).unwrap()
+    })
+}
+
+#[test]
+fn dialogs_are_centered_when_opened_and_when_the_window_changes_size() {
+    let scratch = Scratch::new();
+    let path = scratch.file("a.rs", SAMPLE);
+    let mut h = open(&scratch, &[path], false);
+    let centered = |h: &Harness<'static, Option<App>>, dialog: Dialog| {
+        let offset = front_window(h).center() - h.ctx.content_rect().center();
+        assert!(offset.abs().max_elem() <= 2.0, "{dialog:?} {offset:?}");
+    };
+    for dialog in DIALOGS {
+        h.set_size(Vec2::new(1000.0, 700.0));
+        h.run_steps(2);
+        app(&mut h).dialogs.open(dialog);
+        h.run_steps(12);
+        centered(&h, dialog);
+        h.set_size(Vec2::new(1700.0, 1000.0));
+        h.run_steps(12);
+        centered(&h, dialog);
+        app(&mut h).dialogs.current = None;
+        h.run_steps(2);
+    }
+}
+
+#[test]
+fn a_moved_dialog_stays_where_it_is_until_reopened() {
+    let scratch = Scratch::new();
+    let mut h = open(&scratch, &[], false);
+    app(&mut h).dialogs.open(Dialog::About);
+    h.run_steps(6);
+    let start = front_window(&h);
+    let grip = start.left_top() + Vec2::new(8.0, 8.0);
+    h.drag_at(grip);
+    h.run_steps(2);
+    h.hover_at(grip + Vec2::new(60.0, 40.0));
+    h.run_steps(2);
+    h.drop_at(grip + Vec2::new(60.0, 40.0));
+    h.run_steps(6);
+    let moved = front_window(&h);
+    assert!(
+        (moved.min - start.min - Vec2::new(60.0, 40.0)).length() < 3.0,
+        "{start:?} {moved:?}"
+    );
+    app(&mut h).dialogs.current = None;
+    h.run_steps(2);
+    app(&mut h).dialogs.open(Dialog::About);
+    h.run_steps(6);
+    assert_eq!(front_window(&h), start);
 }

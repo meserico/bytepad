@@ -29,6 +29,9 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Done
 
 ### 2026-12-29
+**Dialogs off center (user report)**
+- The position was computed only the first time a dialog opened, so enlarging the window left it to one side. Dialogs are now centered each time they open and when the window changes size; one moved by hand stays there until it is closed. Find keeps its place near the top and where it was dragged, and is centered sideways when the window changes size.
+
 
 **Windows build with plugins**
 - Eight plugin tests failed on Windows because they expected `\n` in new documents, where the default there is `\r\n`. The tests now set the line ending; the plugins were right.
