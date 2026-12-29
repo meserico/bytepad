@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+{{hreflang}}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{base}}img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1fd9b4">
+<link rel="icon" type="image/svg+xml" href="{{root}}img/logo.svg">
+<link rel="preload" as="font" type="font/woff2" href="{{root}}fonts/Gabarito.woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}css/site.css">
+<script src="{{root}}js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<p class="notice"><strong>{{dev_title}}</strong> {{dev_short}}</p>
+<header>
+  <a class="brand" href="./"><img src="{{root}}img/logo.svg" alt="" width="40" height="40">BytePad</a>
+  <nav aria-label="{{nav_label}}">
+    <a href="#themes">{{nav_themes}}</a>
+    <a href="#languages">{{nav_languages}}</a>
+    <a href="#plugins">{{nav_plugins}}</a>
+    <a href="#download">{{nav_download}}</a>
+  </nav>
+  <details class="langs"><summary>{{lang_name}}</summary><ul>{{lang_links}}</ul></details>
+</header>
+<main id="main">
+
+<section class="hero">
+  <svg class="letter" viewBox="140 80 260 350" aria-hidden="true">
+    <circle cx="272" cy="302" r="78" fill="none" stroke="#2057f0" stroke-width="76"/>
+    <path d="M190 219a116 116 0 0 1 52 -29V414a116 116 0 0 1 -52 -29Z" fill="#0b3fc4"/>
+    <rect x="152" y="92" width="76" height="326" rx="38" fill="#06a596"/>
+  </svg>
+  <div class="intro">
+    <h1>{{hero_title}}</h1>
+    <p>{{hero_text}}</p>
+    <div class="actions"><a class="button" href="#download">{{hero_download}}</a><a class="button line" href="{{source}}">{{hero_source}}</a></div>
+  </div>
+  <figure class="window">{{shot_hero}}</figure>
+</section>
+
+<section class="editing">
+  <div class="try">
+    <div>
+      <h2>{{carets_title}}</h2>
+      <p>{{carets_text}}</p>
+    </div>
+    <div class="demo">
+      <label for="word">{{carets_label}}</label>
+      <input id="word" value="panel" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <pre><code><i>let</i> <b>panel</b>Width = <u>320</u>;
+<i>let</i> <b>panel</b>Height = <u>200</u>;
+<i>let</i> <b>panel</b>Color = <s>"teal"</s>;
+
+<em>resize</em>(<b>panel</b>Width, <b>panel</b>Height);
+<em>paint</em>(<b>panel</b>Color);</code></pre>
+    </div>
+  </div>
+  <ul class="facts">
+    <li><h3>{{f_find}}</h3><p>{{f_find_text}}</p></li>
+    <li><h3>{{f_macro}}</h3><p>{{f_macro_text}}</p></li>
+    <li><h3>{{f_split}}</h3><p>{{f_split_text}}</p></li>
+    <li><h3>{{f_session}}</h3><p>{{f_session_text}}</p></li>
+    <li><h3>{{f_encoding}}</h3><p>{{f_encoding_text}}</p></li>
+    <li><h3>{{f_palette}}</h3><p>{{f_palette_text}}</p></li>
+  </ul>
+</section>
+
+<section class="themes" id="themes" style="{{theme_style}}">
+  <div class="top">
+    <h2>{{themes_title}}</h2>
+    <p>{{themes_text}}</p>
+  </div>
+  <fieldset><legend>{{themes_legend}}</legend>{{theme_buttons}}</fieldset>
+  <figure class="window">{{shot_theme}}</figure>
+</section>
+
+<section class="syntaxes" id="languages">
+  <div class="top">
+    <h2><span>{{count_syntaxes}}</span> {{syntax_title}}</h2>
+    <div>
+      <p>{{syntax_text}}</p>
+      <label for="search">{{syntax_label}}</label>
+      <input id="search" type="search" placeholder="Rust, SQL, YAML…" autocomplete="off">
+      <p class="none" role="status" data-none="{{syntax_none}}"></p>
+    </div>
+  </div>
+  <ul class="names">{{syntax_list}}</ul>
+</section>
+
+<section class="plugins" id="plugins">
+  <div class="top">
+    <h2>{{plugins_title}}</h2>
+    <p>{{plugins_text}}</p>
+  </div>
+  <div class="pair">
+    <figure><div class="window">{{shot_json}}</div><figcaption>{{cap_json}}</figcaption></figure>
+    <figure><div class="window">{{shot_compare}}</div><figcaption>{{cap_compare}}</figcaption></figure>
+  </div>
+  <dl>{{plugin_list}}</dl>
+  <div class="own">
+    <h3>{{own_title}}</h3>
+    <p>{{own_text}} <a href="{{source}}/blob/main/docs/PLUGINS.md">{{own_link}}</a></p>
+  </div>
+</section>
+
+<section class="locales">
+  <h2>{{locales_title}}</h2>
+  <ul class="names">{{locale_list}}</ul>
+</section>
+
+<section class="download" id="download">
+  <div class="top">
+    <h2>{{download_title}}</h2>
+    <p>{{download_text}}</p>
+  </div>
+  <ul class="systems">{{downloads}}</ul>
+  <div class="status">
+    <h3>{{dev_title}}</h3>
+    <p>{{dev_text}}</p>
+  </div>
+</section>
+</main>
+<footer>
+  <p class="brand"><img src="{{root}}img/logo.svg" alt="" width="40" height="40">BytePad</p>
+  <p>{{claude}}</p>
+  <p>{{license}}</p>
+  <nav aria-label="{{footer_label}}"><a href="{{source}}">GitHub</a><a href="{{source}}/issues">{{footer_issues}}</a><a href="{{source}}/blob/main/LICENSE">{{footer_license}}</a></nav>
+</footer>
+</body>
+</html>

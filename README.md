@@ -2,6 +2,13 @@
 
 A fast, modern text and source code editor for Linux, Windows and macOS, written in Rust.
 
+**[Website](https://meserico.github.io/bytepad/)**
+
+> [!WARNING]
+> BytePad is still in development. Expect bugs and changes, keep a copy of important files, and report the problems you find. There is no released version yet: build it from the source code as described below.
+
+BytePad is developed with [Claude](https://claude.com/claude-code), the AI model by Anthropic.
+
 ## Highlights
 
 - 186 languages with highlighting, folding, completion and a function list, plus [your own languages](docs/LANGUAGES.md)
@@ -27,6 +34,7 @@ Everything goes through `pad-cmd.py`. Run it without arguments for a menu, or wi
 | `./pad-cmd.py test [name]` | Runs the tests |
 | `./pad-cmd.py check` | Format, lints and tests, exactly like CI |
 | `./pad-cmd.py plugins` | Builds the plugins shipped with the app |
+| `./pad-cmd.py site` | Builds the website in `site/_site` |
 | `./pad-cmd.py clean [--all]` | Frees disk space |
 
 On Windows use `python pad-cmd.py`.

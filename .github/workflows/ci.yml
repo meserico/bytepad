@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "site/**"]
   pull_request:
   workflow_dispatch:
 

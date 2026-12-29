@@ -546,6 +546,7 @@ class PadCommand:
         commands.add_parser("format", help="format the code")
         commands.add_parser("check", help="lint and test, exactly what CI runs")
         commands.add_parser("plugins", help="build the plugins shipped with the app")
+        commands.add_parser("site", help="build the website in site/_site")
         clean = commands.add_parser("clean", help="free disk space: packages and incremental files")
         clean.add_argument("--all", action="store_true", help="the whole build folder too")
         commands.add_parser("version", help="show the current version")
@@ -642,6 +643,9 @@ class PadCommand:
 
     def command_plugins(self, arguments):
         self.cargo.plugins()
+
+    def command_site(self, arguments):
+        self.shell.run([sys.executable, ROOT / "site" / "build.py"])
 
     def command_clean(self, arguments):
         self.cargo.clean(arguments.all)

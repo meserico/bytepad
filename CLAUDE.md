@@ -29,6 +29,7 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 | `bytepad-plugin-runtime` | Loads plugins and runs them in a WebAssembly sandbox |
 | `bytepad` | The desktop application (egui) |
 | `plugins/*` | Plugins shipped with the app, off by default. Texts for every language in `plugins/locales` |
+| `site` | Website in five languages, published on GitHub Pages at every push. `RELEASED` in `site/build.py` turns on the download buttons |
 
 ## Commands
 
@@ -40,6 +41,7 @@ Builds, tests, packages and releases always go through `pad-cmd.py`, locally and
 ./pad-cmd.py test [name] [-p crate]
 ./pad-cmd.py check
 ./pad-cmd.py plugins
+./pad-cmd.py site
 ./pad-cmd.py package
 ./pad-cmd.py smoke-test
 ./pad-cmd.py clean [--all]

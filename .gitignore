@@ -9,3 +9,4 @@
 *.swp
 /artifacts/
 __pycache__/
+/site/_site/

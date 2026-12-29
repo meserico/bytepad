@@ -10,7 +10,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ### Before the first public release (only when the user asks)
 - [ ] Look at the app and at the installer pages on a real Windows desktop. So far only a silent installation, `--version` and removal were tried.
 - [ ] Open the `.dmg` packages on a real Mac. So far they are only built.
-- [ ] Make the repository public, tag and publish the first release with `pad-cmd.py`.
+- [ ] Tag and publish the first release with `pad-cmd.py`, then set `RELEASED = True` in `site/build.py` and remove the "no released version" note from the README.
 - [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
 
 ### Known gaps
@@ -29,6 +29,11 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Done
 
 ### 2026-12-29
+**Website and public repository**
+- The user made the repository public. It has a description on GitHub.
+- Website in `site/`, built by `pad-cmd.py site` and published on <https://meserico.github.io/bytepad/> by `pages.yml`, in English, Italian, German, Spanish and French. Themes, languages, plugins and interface languages are read from the sources, so they stay right by themselves. The screenshots are real ones of the app; no outside service is contacted.
+- Website and README say that BytePad is still in development and that it is developed with Claude.
+
 **Dialogs off center (user report)**
 - The position was computed only the first time a dialog opened, so enlarging the window left it to one side. Dialogs are now centered each time they open and when the window changes size; one moved by hand stays there until it is closed. Find keeps its place near the top and where it was dragged, and is centered sideways when the window changes size.
 
