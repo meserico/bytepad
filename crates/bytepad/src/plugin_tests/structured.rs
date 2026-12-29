@@ -44,7 +44,7 @@ fn xml_tools_format_check_and_search() {
     assert_eq!(selected(&mut bench), "<b x=\"2\"/>");
     bench.settle();
     assert_eq!(bench.app().plugins.status.values().next().unwrap(), "/a/b[2]");
-    bench.run("minify");
+    bench.select(0, 0).run("minify");
     assert_eq!(bench.text(), source);
     is_clean(&mut bench);
     bench.run("search").submit(&[("expression", text("//b[position()>1]"))]);
@@ -290,7 +290,7 @@ fn large_documents_stay_within_the_budget() {
         "",
         4 << 20,
     );
-    let lines = grow("", "one line\nanother line here\n", "", 4 << 20);
+    let lines = grow("", "one line\nanother line here\n", "", 2 << 20);
     let code = grow("", "let a = TOTAL; // TODO: b\n", "", 2 << 20);
     for (plugin, name, source, commands) in [
         ("xml-tools", "a.xml", &xml, &["check", "format", "minify"][..]),

@@ -1,0 +1,7 @@
+name | Linked files | File collegati
+description | Jumps between related files, such as header and source, component and style, code and tests. | Passa tra file collegati, come header e sorgente, componente e stile, codice e test.
+cmd.jump | Go to the linked file | Vai al file collegato
+title | Linked files | File collegati
+open | Open | Apri
+unsaved | Save the document first. | Salva prima il documento.
+none | No linked files found. | Nessun file collegato trovato.

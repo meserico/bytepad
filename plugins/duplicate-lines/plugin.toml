@@ -1,0 +1,17 @@
+id = "duplicate-lines"
+version = "1.0.0"
+api = 1
+module = "duplicate_lines.wasm"
+events = ["text_changed", "document_activated", "document_closed"]
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "keep-repeated"
+
+[[commands]]
+id = "keep-unique"
+
+[[commands]]
+id = "count"

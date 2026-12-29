@@ -1,0 +1,13 @@
+name | Duplicate lines | Righe duplicate
+description | Finds repeated lines, highlights them and keeps only the repeated or the unique ones. | Trova le righe ripetute, le evidenzia e conserva solo quelle ripetute o quelle uniche.
+cmd.panel | Show or hide duplicate lines | Mostra o nascondi le righe duplicate
+cmd.keep-repeated | Keep only repeated lines | Conserva solo le righe ripetute
+cmd.keep-unique | Keep only unique lines | Conserva solo le righe uniche
+cmd.count | Count lines in a new document | Conta le righe in un nuovo documento
+title | Duplicate lines | Righe duplicate
+ignore_case | Ignore upper and lower case | Ignora maiuscole e minuscole
+ignore_space | Ignore spaces | Ignora gli spazi
+summary | Repeated lines: {count} | Righe ripetute: {count}
+times | Times | Volte
+line | Line | Riga
+too_large | The document is too large. | Il documento è troppo grande.

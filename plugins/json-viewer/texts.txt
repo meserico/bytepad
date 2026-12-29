@@ -1,0 +1,18 @@
+name | JSON viewer | Visualizzatore JSON
+description | Shows JSON as a tree, finds keys and values and tells the path of any value. | Mostra il JSON come albero, trova chiavi e valori e indica il percorso di ogni valore.
+cmd.panel | Show or hide the JSON tree | Mostra o nascondi l'albero JSON
+cmd.path | Show the path of the value at the caret | Mostra il percorso del valore al cursore
+title | JSON | JSON
+filter | Filter keys and values | Filtra chiavi e valori
+count | Values: {count} | Valori: {count}
+partial | Shown: {shown} of {count} | Mostrati: {shown} di {count}
+position | Line {line}, column {column}: {problem} | Riga {line}, colonna {column}: {problem}
+go | Go to the error | Vai all'errore
+unexpected | Unexpected character. | Carattere inatteso.
+unfinished | The text ends too early. | Il testo finisce troppo presto.
+bad_value | This is not a valid value. | Questo non è un valore valido.
+bad_string | This string is not valid. | Questa stringa non è valida.
+key | A key in quotes is expected. | Serve una chiave tra virgolette.
+colon | A colon is missing. | Mancano i due punti.
+comma | A comma is missing. | Manca una virgola.
+too_large | The document is too large to show all of it. | Il documento è troppo grande per essere mostrato tutto.

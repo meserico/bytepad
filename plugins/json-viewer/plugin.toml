@@ -1,0 +1,11 @@
+id = "json-viewer"
+version = "1.0.0"
+api = 1
+module = "json_viewer.wasm"
+events = ["text_changed", "document_activated", "language_changed"]
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "path"

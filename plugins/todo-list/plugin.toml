@@ -1,0 +1,8 @@
+id = "todo-list"
+version = "1.0.0"
+api = 1
+module = "todo_list.wasm"
+events = ["text_changed", "language_changed", "document_opened", "document_activated", "document_closed"]
+
+[[commands]]
+id = "panel"

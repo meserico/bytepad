@@ -1,0 +1,13 @@
+id = "sql-formatter"
+version = "1.0.0"
+api = 1
+module = "sql_formatter.wasm"
+
+[[commands]]
+id = "format"
+
+[[commands]]
+id = "minify"
+
+[[commands]]
+id = "options"

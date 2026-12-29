@@ -1,0 +1,7 @@
+id = "data-converter"
+version = "1.0.0"
+api = 1
+module = "data_converter.wasm"
+
+[[commands]]
+id = "convert"

@@ -1,0 +1,20 @@
+id = "log-viewer"
+version = "1.0.0"
+api = 1
+module = "log_viewer.wasm"
+events = ["startup", "text_changed", "language_changed", "document_activated", "document_closed"]
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "highlight"
+
+[[commands]]
+id = "next-error"
+
+[[commands]]
+id = "previous-error"
+
+[[commands]]
+id = "extract"

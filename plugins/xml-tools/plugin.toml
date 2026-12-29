@@ -1,0 +1,21 @@
+id = "xml-tools"
+version = "1.0.0"
+api = 1
+module = "xml_tools.wasm"
+events = ["text_changed", "selection_changed", "document_activated", "document_closed", "language_changed"]
+
+[[commands]]
+id = "format"
+shortcut = "Ctrl+Alt+X"
+
+[[commands]]
+id = "minify"
+
+[[commands]]
+id = "check"
+
+[[commands]]
+id = "search"
+
+[[commands]]
+id = "path"

@@ -1,0 +1,29 @@
+id = "csv-tools"
+version = "1.0.0"
+api = 1
+module = "csv_tools.wasm"
+events = ["text_changed", "document_activated", "document_closed", "language_changed"]
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "check"
+
+[[commands]]
+id = "align"
+
+[[commands]]
+id = "unalign"
+
+[[commands]]
+id = "sort"
+
+[[commands]]
+id = "columns"
+
+[[commands]]
+id = "delimiter"
+
+[[commands]]
+id = "convert"

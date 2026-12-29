@@ -1,0 +1,10 @@
+name | Task list | Elenco attività
+description | Lists TODO, FIXME and similar comments of all open documents. | Elenca i commenti TODO, FIXME e simili di tutti i documenti aperti.
+cmd.panel | Show or hide the task list | Mostra o nascondi l'elenco attività
+title | Tasks | Attività
+tags | Tags to look for | Etichette da cercare
+show | Show | Mostra
+all | All ({count}) | Tutte ({count})
+none | No tasks found. | Nessuna attività trovata.
+partial | Only the first {count} are shown. | Sono mostrate solo le prime {count}.
+skipped | Large documents not read: {count} | Documenti grandi non letti: {count}
