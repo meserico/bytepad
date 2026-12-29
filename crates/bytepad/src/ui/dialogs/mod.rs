@@ -112,6 +112,7 @@ pub fn window(
     let screen = ctx.content_rect();
     let mut keep = true;
     egui::Window::new(id)
+        .order(egui::Order::Foreground)
         .title_bar(false)
         .resizable(false)
         .collapsible(false)

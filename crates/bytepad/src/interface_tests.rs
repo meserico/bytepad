@@ -6,7 +6,7 @@ use crate::{
     ui::dialogs::{Dialog, FindTab},
 };
 use bytepad_core::{document::Pane, lines::random_u64, text};
-use eframe::egui::{Event, Key, Modifiers, Vec2};
+use eframe::egui::{Event, Key, Modifiers, Pos2, Vec2};
 use egui_kittest::Harness;
 use std::{fs, path::PathBuf};
 
@@ -348,4 +348,37 @@ fn a_shortcut_does_not_type_its_key() {
     h.run_steps(2);
     assert_eq!(content(&mut h), SAMPLE);
     assert!(!app(&mut h).current().unwrap().map(Pane::Main).is_visible(1));
+}
+
+#[test]
+fn a_click_outside_does_not_bury_a_dialog() {
+    let scratch = Scratch::new();
+    let path = scratch.file("a.rs", SAMPLE);
+    let mut h = open(&scratch, &[path], false);
+    app(&mut h).dialogs.open(Dialog::Languages);
+    h.run_steps(3);
+    let layer = |h: &Harness<'static, Option<App>>| h.ctx.layer_id_at(Pos2::new(550.0, 110.0));
+    let before = layer(&h);
+    h.drag_at(Pos2::new(40.0, 600.0));
+    h.drop_at(Pos2::new(40.0, 600.0));
+    h.run_steps(3);
+    assert_eq!(layer(&h), before);
+}
+
+#[test]
+fn imported_languages_are_detected_and_persist() {
+    let scratch = Scratch::new();
+    let definition = scratch.file(
+        "zed.toml",
+        "id = \"zed\"\nname = \"Zed\"\nextensions = \"zz\"\nline_comments = [\";;\"]\n\n[[keywords]]\nwords = \"begin finish\"\n",
+    );
+    let source = scratch.file("a.zz", "begin x\n");
+    let mut h = open(&scratch, &[], false);
+    app(&mut h).import_language(&definition);
+    app(&mut h).open_path(&source);
+    run(&mut h, Action::CommentToggle);
+    assert_eq!(app(&mut h).current().unwrap().doc.language, "zed");
+    assert_eq!(content(&mut h), ";; begin x\n");
+    let mut again = open(&scratch, &[source], false);
+    assert_eq!(app(&mut again).current().unwrap().doc.language, "zed");
 }
