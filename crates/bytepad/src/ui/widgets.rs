@@ -66,7 +66,8 @@ fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> O
             ui.separator();
         }
         Widget::Button { id, label } => {
-            if ui.button(arrange(label)).clicked() {
+            let button = Button::new(arrange(label)).wrap_mode(egui::TextWrapMode::Extend);
+            if ui.add(button).clicked() {
                 return Some((id.clone(), Value::Clicked));
             }
         }

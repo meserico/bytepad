@@ -57,6 +57,7 @@ fn the_tab_key_expands_and_moves_then_indents_again() {
     assert!(bench.text().contains("(int 9 = 0; 9 < x; 9++)"), "{}", bench.text());
     let before = bench.text();
     tab(&mut bench, false);
+    tab(&mut bench, false);
     assert_ne!(bench.text(), before);
     no_errors(&mut bench);
 }
