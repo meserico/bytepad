@@ -5,7 +5,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Next
 
 ### Now
-- [ ] Check the Windows, macOS and Linux packages that contain the plugins (release workflow of 2026-12-29, commit `9221de6`).
+- [ ] Check the Windows and Linux packages that contain the plugins. The first run failed on Windows, macOS was fine; started again after the fix below.
 - [ ] Fix what comes out of the user's local test of the app.
 
 ### Before the first public release (only when the user asks)
@@ -30,6 +30,11 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Done
 
 ### 2026-12-29
+
+**Windows build with plugins**
+- Eight plugin tests failed on Windows because they expected `\n` in new documents, where the default there is `\r\n`. The tests now set the line ending; the plugins were right.
+- A file without line breaks now takes the line ending chosen in the preferences instead of the one of the system.
+- A failed package no longer cancels the packages of the other systems.
 
 **Included plugins**
 - 30 plugins shipped with the app, off by default, not removable, translated into 38 languages.

@@ -134,6 +134,9 @@ impl App {
         let chosen = (!self.settings.detect_encoding).then_some(&encoding::UTF_8);
         let id = self.take_id();
         let mut doc = Document::from_bytes(id, file_name(path), &bytes, chosen);
+        if doc.rope().len_lines() == 1 {
+            doc.eol = self.settings.new_eol;
+        }
         doc.path = Some(path.to_owned());
         doc.stamp = DiskStamp::read(path).ok();
         doc.file_read_only = !is_writable(path);

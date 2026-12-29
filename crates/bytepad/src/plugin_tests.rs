@@ -79,6 +79,7 @@ impl Bench {
         let own: Vec<&str> = english.lines().filter_map(|line| line.strip_prefix(&prefix)).collect();
         fs::write(folder.join("locales/en.lang"), own.join("\n")).unwrap();
         let paths: Vec<PathBuf> = files.iter().map(|(name, text)| scratch.file(name, text)).collect();
+        scratch.file("profile/settings.json", r#"{"new_eol": "lf"}"#);
         let harness = open(&scratch, &paths, false);
         Self {
             harness,
