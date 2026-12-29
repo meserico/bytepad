@@ -37,6 +37,7 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "${SRCDIR}\LICENSE.txt"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -177,6 +178,7 @@ SectionEnd
 Section "Uninstall"
   Delete /REBOOTOK "$INSTDIR\${EXE}"
   Delete "$INSTDIR\README.md"
+  Delete "$INSTDIR\LICENSE.txt"
   RMDir /r "$INSTDIR\font-licenses"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

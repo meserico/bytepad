@@ -231,6 +231,7 @@ class Packager:
 
     def documents(self, folder):
         shutil.copy(ROOT / "README.md", folder)
+        shutil.copy(ROOT / "LICENSE", folder / "LICENSE.txt")
         licenses = folder / "font-licenses"
         licenses.mkdir()
         for source in (ROOT / "crates" / "bytepad" / "assets" / "fonts").glob("*.txt"):
@@ -390,6 +391,7 @@ exec "$here/usr/bin/{EXECUTABLE}" "$@"
         self.install(self.SOURCES / f"{APP_ID}.svg", icons / "scalable" / "apps" / f"{APP_ID}.svg")
         for name in (f"{APP_ID}.png", ".DirIcon"):
             self.install(self.SOURCES / "icons" / "256.png", app / name)
+        self.install(ROOT / "LICENSE", share / "doc" / EXECUTABLE / "LICENSE")
         for source in (ROOT / "crates" / "bytepad" / "assets" / "fonts").glob("*.txt"):
             self.install(source, share / "doc" / EXECUTABLE / source.name)
         (app / "AppRun").write_text(self.APP_RUN, encoding="utf-8")

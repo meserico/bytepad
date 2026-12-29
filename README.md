@@ -61,3 +61,7 @@ The packages are not signed by Apple or Microsoft: the first start asks for a co
 - [Architecture](docs/ARCHITECTURE.md)
 - [Language definitions](docs/LANGUAGES.md)
 - [Plugins](docs/PLUGINS.md)
+
+## License
+
+[GPL-3.0-or-later](LICENSE). The bundled fonts keep their own license, the SIL Open Font License.
