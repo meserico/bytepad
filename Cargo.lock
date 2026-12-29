@@ -528,14 +528,18 @@ dependencies = [
  "md-5",
  "open",
  "pollster 0.4.0",
+ "raw-window-handle",
  "regex",
  "rfd",
+ "rustix 1.1.7",
  "serde",
  "serde_json",
  "sha1",
  "sha2",
  "toml",
  "trash",
+ "wayland-client",
+ "wayland-protocols",
  "winresource",
 ]
 

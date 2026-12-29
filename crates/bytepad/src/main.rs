@@ -8,6 +8,7 @@ mod instance;
 mod platform;
 mod plugins;
 mod settings;
+mod shadow;
 mod shortcut;
 mod ui;
 
@@ -65,7 +66,8 @@ fn main() -> eframe::Result {
                 read_only: arguments.read_only,
                 language: arguments.language,
             };
-            let app = app::App::new(&creation.egui_ctx, paths.clone(), launch);
+            let mut app = app::App::new(&creation.egui_ctx, paths.clone(), launch);
+            app.shadow = shadow::Shadow::new(creation);
             if persist {
                 let _ = instance::listen(&paths.data, app.jobs.outbox());
             }

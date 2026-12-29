@@ -1,5 +1,5 @@
 use super::theme::WINDOW_RADIUS;
-use crate::app::App;
+use crate::{app::App, shadow::Appearance};
 use eframe::egui::{
     self, CornerRadius, CursorIcon, Rect, ResizeDirection, Sense, Stroke, StrokeKind, Ui, UiBuilder, ViewportBuilder,
     ViewportCommand, pos2,
@@ -32,6 +32,15 @@ pub fn toggle_maximized(ctx: &egui::Context) {
 
 pub fn radius(ctx: &egui::Context) -> u8 {
     if is_expanded(ctx) { 0 } else { WINDOW_RADIUS }
+}
+
+pub fn cast_shadow(app: &mut App, ctx: &egui::Context, rect: Rect) {
+    let Some(shadow) = &mut app.shadow else { return };
+    let appearance = (!is_expanded(ctx)).then(|| Appearance {
+        size: rect.size() * ctx.zoom_factor(),
+        focused: ctx.input(|i| i.focused),
+    });
+    shadow.update(appearance);
 }
 
 pub fn frame(app: &mut App, ui: &mut Ui, rect: Rect, contents: impl FnOnce(&mut App, &mut Ui)) {

@@ -108,6 +108,7 @@ pub struct App {
     pub begin_select: Option<usize>,
     pub added_carets: Vec<bytepad_core::selection::Selections>,
     pub plugins: crate::plugins::Plugins,
+    pub shadow: Option<crate::shadow::Shadow>,
     pub window_title: String,
     pub next_id: u64,
     pub untitled: u32,
@@ -165,6 +166,7 @@ impl App {
             begin_select: None,
             added_carets: Vec::new(),
             plugins: Default::default(),
+            shadow: None,
             window_title: String::new(),
             next_id: 1,
             untitled: 0,
@@ -409,6 +411,7 @@ impl App {
             self.run(&ctx, command);
         }
         let rect = ui.max_rect();
+        ui::window::cast_shadow(self, &ctx, rect);
         ui::window::frame(self, ui, rect, |app, ui| {
             if !app.distraction_free {
                 ui::titlebar::show(app, ui);
@@ -666,5 +669,6 @@ impl eframe::App for App {
             self.store_session();
             self.store_settings();
         }
+        self.shadow = None;
     }
 }
