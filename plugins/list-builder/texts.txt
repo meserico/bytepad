@@ -1,0 +1,35 @@
+name | List builder | Crea elenchi
+description | Turns lines or a column into a list for SQL, JSON, code or CSV, and back. | Trasforma righe o una colonna in un elenco per SQL, JSON, codice o CSV, e viceversa.
+cmd.build | Lines to list… | Da righe a elenco…
+cmd.again | Lines to list again | Di nuovo da righe a elenco
+cmd.split | List to lines | Da elenco a righe
+title | Lines to list | Da righe a elenco
+run | Create | Crea
+format | Format | Formato
+custom | Custom | Personalizzato
+sql | SQL: IN (…) | SQL: IN (…)
+json | JSON array | Array JSON
+python | Python list | Lista Python
+javascript | JavaScript array | Array JavaScript
+csv | CSV line | Riga CSV
+custom_fields | For the custom format | Per il formato personalizzato
+quote | Quotes | Virgolette
+none | None | Nessuna
+escape | Quotes inside the text | Virgolette nel testo
+backslash | Add a backslash | Aggiungi una barra inversa
+double | Double them | Raddoppiale
+separator | Separator | Separatore
+before | Text before the list | Testo prima dell'elenco
+after | Text after the list | Testo dopo l'elenco
+item_before | Text before each item | Testo prima di ogni elemento
+item_after | Text after each item | Testo dopo ogni elemento
+options | Options | Opzioni
+per_line | Items per line, 0 for a single line | Elementi per riga, 0 per una riga sola
+numbers | Do not quote numbers | Non mettere virgolette ai numeri
+skip_empty | Skip empty lines | Salta le righe vuote
+trim | Remove spaces around items | Togli gli spazi attorno agli elementi
+unique | Remove duplicates | Rimuovi i duplicati
+sort | Sort | Ordina
+new_document | Put the list in a new document | Metti l'elenco in un nuovo documento
+nothing | There are no items here. | Qui non ci sono elementi.
+too_large | The text is too large for this operation. | Il testo è troppo grande per questa operazione.

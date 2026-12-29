@@ -248,6 +248,7 @@ impl App {
     pub fn save_to(&mut self, id: DocumentId, path: PathBuf) -> bool {
         self.notify(Event::BeforeSave {
             document: plugin_id(id),
+            path: path.display().to_string(),
         });
         let Some(open) = self.docs.get(&id) else {
             return false;

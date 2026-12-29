@@ -1,0 +1,15 @@
+id = "editorconfig"
+version = "1.0.0"
+api = 1
+module = "editorconfig.wasm"
+permissions = ["files"]
+events = ["startup", "document_opened", "document_activated", "before_save", "document_saved"]
+
+[[commands]]
+id = "show"
+
+[[commands]]
+id = "apply"
+
+[[commands]]
+id = "sample"

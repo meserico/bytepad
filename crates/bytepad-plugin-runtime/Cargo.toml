@@ -15,7 +15,7 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 toml.workspace = true
-wasmi = { version = "2.0", default-features = false, features = ["portable-dispatch", "std", "validate"] }
+wasmi = { version = "2.0", default-features = false, features = ["auto-dispatch", "std", "validate"] }
 
 [dev-dependencies]
 wat = "1"

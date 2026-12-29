@@ -405,7 +405,6 @@ fn a_real_plugin_edits_shows_a_panel_and_acts_before_saving() {
     assert!(app(&mut h).dialogs.install_plugin.take().is_some());
     app(&mut h).install_plugin(&scratch.0.join("source/plugin.toml"));
     assert_eq!(app(&mut h).plugin_commands().len(), 2);
-    assert!(!app(&mut h).plugins.registry.entries[0].is_running());
 
     app(&mut h).edit(|doc, pane| doc.select(pane, 0, 10));
     let command = |id: &str| Command::Plugin {

@@ -13,6 +13,7 @@ pub trait Host {
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
     pub fuel: u64,
+    pub command_fuel: u64,
     pub memory: usize,
     pub message: usize,
 }
@@ -20,7 +21,8 @@ pub struct Limits {
 impl Default for Limits {
     fn default() -> Self {
         Self {
-            fuel: 500_000_000,
+            fuel: 1_000_000_000,
+            command_fuel: 5_000_000_000,
             memory: 256 * 1024 * 1024,
             message: 128 * 1024 * 1024,
         }
@@ -133,7 +135,11 @@ impl Instance {
         event: &Event,
         host: &mut dyn Host,
     ) -> Result<(), RunError> {
-        self.store.set_fuel(self.limits.fuel)?;
+        let fuel = match event.kind() {
+            Some(_) => self.limits.fuel,
+            None => self.limits.command_fuel,
+        };
+        self.store.set_fuel(fuel)?;
         let message = serde_json::to_vec(event).map_err(|_| RunError::Message)?;
         let arguments = self.write(&message)?;
         let mut call = self

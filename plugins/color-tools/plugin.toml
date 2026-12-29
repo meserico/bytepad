@@ -1,0 +1,14 @@
+id = "color-tools"
+version = "1.0.0"
+api = 1
+module = "color_tools.wasm"
+events = ["startup", "document_opened", "document_activated", "language_changed", "text_changed", "selection_changed"]
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "convert"
+
+[[commands]]
+id = "toggle"

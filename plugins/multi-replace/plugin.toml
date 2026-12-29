@@ -1,0 +1,13 @@
+id = "multi-replace"
+version = "1.0.0"
+api = 1
+module = "multi_replace.wasm"
+
+[[commands]]
+id = "panel"
+
+[[commands]]
+id = "replace"
+
+[[commands]]
+id = "count"

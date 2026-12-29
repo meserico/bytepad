@@ -99,10 +99,22 @@ impl App {
         if enabled {
             let startup = self.startup_event();
             self.send_if_wanted(id, startup);
-            if let Some(document) = self.current_id().map(plugin_id) {
-                self.send_if_wanted(id, Event::DocumentActivated { document });
+            for event in self.open_document_events() {
+                self.send_if_wanted(id, event);
             }
         }
+    }
+
+    fn open_document_events(&self) -> Vec<Event> {
+        let mut ids: Vec<DocumentId> = self.docs.keys().copied().collect();
+        ids.sort_by_key(|id| id.0);
+        let opened = ids.into_iter().map(|id| Event::DocumentOpened {
+            document: plugin_id(id),
+        });
+        let active = self.current_id().map(|id| Event::DocumentActivated {
+            document: plugin_id(id),
+        });
+        opened.chain(active).collect()
     }
 
     fn send_if_wanted(&mut self, id: &str, event: Event) {
@@ -161,6 +173,9 @@ impl App {
         self.rebuild_shortcuts();
         let startup = self.startup_event();
         self.notify(startup);
+        for event in self.open_document_events() {
+            self.notify(event);
+        }
     }
 
     pub fn plugin_commands(&self) -> Vec<PluginCommand> {

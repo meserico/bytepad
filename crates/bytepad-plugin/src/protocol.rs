@@ -52,6 +52,7 @@ pub enum Event {
     },
     BeforeSave {
         document: DocumentId,
+        path: String,
     },
     DocumentSaved {
         document: DocumentId,

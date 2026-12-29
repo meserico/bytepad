@@ -1,4 +1,5 @@
 mod editor;
+pub mod helpers;
 mod protocol;
 mod wire;
 

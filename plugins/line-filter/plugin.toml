@@ -1,0 +1,14 @@
+id = "line-filter"
+version = "1.0.0"
+api = 1
+module = "line_filter.wasm"
+events = ["text_changed", "document_closed"]
+
+[[commands]]
+id = "filter"
+
+[[commands]]
+id = "again"
+
+[[commands]]
+id = "close"

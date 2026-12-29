@@ -1,0 +1,32 @@
+id = "surround"
+version = "1.0.0"
+api = 1
+module = "surround.wasm"
+
+[[commands]]
+id = "wrap"
+shortcut = "Ctrl+Alt+Q"
+
+[[commands]]
+id = "again"
+
+[[commands]]
+id = "change"
+
+[[commands]]
+id = "remove"
+
+[[commands]]
+id = "select-inside"
+
+[[commands]]
+id = "select-around"
+
+[[commands]]
+id = "split"
+
+[[commands]]
+id = "split-comma"
+
+[[commands]]
+id = "join"

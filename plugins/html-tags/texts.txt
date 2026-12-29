@@ -1,0 +1,21 @@
+name | HTML tags | Tag HTML
+description | Selects, renames, wraps, removes and closes HTML and XML tags. | Seleziona, rinomina, racchiude, rimuove e chiude i tag HTML e XML.
+cmd.matching | Go to matching tag | Vai al tag corrispondente
+cmd.select | Select the element | Seleziona l'elemento
+cmd.select-content | Select the content | Seleziona il contenuto
+cmd.rename | Rename both tags… | Rinomina entrambi i tag…
+cmd.wrap | Wrap in a tag… | Racchiudi in un tag…
+cmd.remove | Remove the surrounding tag | Rimuovi il tag che racchiude
+cmd.close | Close the open tag | Chiudi il tag aperto
+cmd.sort | Sort attributes | Ordina gli attributi
+cmd.strip | Remove all tags | Rimuovi tutti i tag
+rename_title | Rename tag | Rinomina tag
+rename | Rename | Rinomina
+tag_name | Tag name | Nome del tag
+wrap_title | Wrap in a tag | Racchiudi in un tag
+wrap | Wrap | Racchiudi
+tag | Tag, with attributes if needed | Tag, con eventuali attributi
+bad_name | This tag name is not valid. | Questo nome di tag non è valido.
+no_pair | There is no pair of tags around the caret. | Non c'è una coppia di tag attorno al cursore.
+no_open | There is no tag to close here. | Qui non c'è alcun tag da chiudere.
+too_large | The text is too large for this operation. | Il testo è troppo grande per questa operazione.

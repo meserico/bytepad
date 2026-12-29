@@ -70,7 +70,7 @@ pub fn is_identifier(text: &str) -> bool {
         && !text.starts_with('-')
         && text
             .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'))
 }
 
 impl Manifest {
@@ -84,7 +84,7 @@ impl Manifest {
             return Err(ManifestError::Identifier(bad.to_owned()));
         }
         let module = manifest.module.strip_suffix(".wasm").unwrap_or_default();
-        if !is_identifier(&module.replace('_', "-")) {
+        if !is_identifier(module) {
             return Err(ManifestError::Identifier(manifest.module));
         }
         Ok(manifest)

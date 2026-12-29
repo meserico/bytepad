@@ -1,0 +1,22 @@
+id = "comment-boxes"
+version = "1.0.0"
+api = 1
+module = "comment_boxes.wasm"
+
+[[commands]]
+id = "draw"
+
+[[commands]]
+id = "again"
+
+[[commands]]
+id = "update"
+
+[[commands]]
+id = "remove"
+
+[[commands]]
+id = "separator"
+
+[[commands]]
+id = "wrap"

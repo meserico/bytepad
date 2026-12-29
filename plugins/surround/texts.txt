@@ -1,0 +1,24 @@
+name | Surround | Racchiudi
+description | Adds, changes and removes brackets and quotes around text, and splits or joins lists in brackets. | Aggiunge, cambia e rimuove parentesi e virgolette attorno al testo, e divide o unisce gli elenchi tra parentesi.
+cmd.wrap | Surround… | Racchiudi…
+cmd.again | Surround again | Racchiudi di nuovo
+cmd.change | Change brackets or quotes… | Cambia parentesi o virgolette…
+cmd.remove | Remove brackets or quotes | Rimuovi parentesi o virgolette
+cmd.select-inside | Select inside brackets or quotes | Seleziona dentro parentesi o virgolette
+cmd.select-around | Select with brackets or quotes | Seleziona con parentesi o virgolette
+cmd.split | One item per line | Un elemento per riga
+cmd.split-comma | One item per line, comma at the end | Un elemento per riga, virgola alla fine
+cmd.join | Items on one line | Elementi su una riga
+wrap_title | Surround the selection | Racchiudi la selezione
+wrap | Surround | Racchiudi
+change_title | Change brackets or quotes | Cambia parentesi o virgolette
+change | Change | Cambia
+pair | Surround with | Racchiudi con
+custom | Other text | Altro testo
+before | Other text before | Altro testo prima
+after | Other text after, empty to mirror the first | Altro testo dopo, vuoto per rispecchiare il primo
+spaces | Add spaces inside | Aggiungi spazi all'interno
+no_text | Enter the text to add. | Inserisci il testo da aggiungere.
+no_pair | There are no brackets or quotes around the caret. | Non ci sono parentesi o virgolette attorno al cursore.
+has_comments | There are comments that need their own line. | Ci sono commenti che richiedono una riga propria.
+too_large | The text is too large for this operation. | Il testo è troppo grande per questa operazione.

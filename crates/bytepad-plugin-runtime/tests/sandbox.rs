@@ -42,6 +42,7 @@ impl Scratch {
     fn registry(&self) -> PluginRegistry {
         let limits = Limits {
             fuel: 20_000_000,
+            command_fuel: 20_000_000,
             memory: 4 * 1024 * 1024,
             message: 1024 * 1024,
         };

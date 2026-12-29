@@ -1,0 +1,14 @@
+id = "align-code"
+version = "1.0.0"
+api = 1
+module = "align_code.wasm"
+
+[[commands]]
+id = "auto"
+shortcut = "Ctrl+Alt+A"
+
+[[commands]]
+id = "align"
+
+[[commands]]
+id = "again"

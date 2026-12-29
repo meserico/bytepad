@@ -30,7 +30,7 @@ impl Plugin for TextTools {
                 editor.store_data(TRIM, on.then(|| "yes".into()))?;
                 refresh(editor)
             }
-            Event::BeforeSave { document } if editor.load_data(TRIM)?.is_some() => trim(editor, document),
+            Event::BeforeSave { document, .. } if editor.load_data(TRIM)?.is_some() => trim(editor, document),
             Event::DocumentActivated { .. } | Event::TextChanged { .. } | Event::SelectionChanged { .. }
                 if self.visible =>
             {

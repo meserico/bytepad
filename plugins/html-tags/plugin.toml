@@ -1,0 +1,32 @@
+id = "html-tags"
+version = "1.0.0"
+api = 1
+module = "html_tags.wasm"
+
+[[commands]]
+id = "matching"
+shortcut = "Ctrl+Alt+T"
+
+[[commands]]
+id = "select"
+
+[[commands]]
+id = "select-content"
+
+[[commands]]
+id = "rename"
+
+[[commands]]
+id = "wrap"
+
+[[commands]]
+id = "remove"
+
+[[commands]]
+id = "close"
+
+[[commands]]
+id = "sort"
+
+[[commands]]
+id = "strip"

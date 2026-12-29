@@ -91,7 +91,7 @@ done = Changed: {count}
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Lowercase letters, digits and `-`. Unique |
+| `id` | Lowercase letters, digits, `-` and `_`. Unique |
 | `api` | Version of the plugin interface, now `1` |
 | `module` | File name of the module, `plugin.wasm` by default |
 | `permissions` | `files` (read, write, list and open files) and `clipboard`. Everything else needs no permission |

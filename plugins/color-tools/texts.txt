@@ -1,0 +1,23 @@
+name | Color tools | Strumenti colore
+description | Shows the colors written in the text and converts them between formats. | Mostra i colori scritti nel testo e li converte da un formato all'altro.
+cmd.panel | Color at the caret | Colore sotto il cursore
+cmd.convert | Convert colors… | Converti colori…
+cmd.toggle | Show or hide colors in the text | Mostra o nascondi i colori nel testo
+no_color | Place the caret on a color. | Posiziona il cursore su un colore.
+replace_with | Replace with | Sostituisci con
+variants | Variants | Varianti
+lighter | Lighter: {color} | Più chiaro: {color}
+darker | Darker: {color} | Più scuro: {color}
+complementary | Complementary: {color} | Complementare: {color}
+contrast | Contrast | Contrasto
+white | With white: {ratio} ({level}) | Con il bianco: {ratio} ({level})
+black | With black: {ratio} ({level}) | Con il nero: {ratio} ({level})
+low | low | basso
+title | Convert colors | Converti colori
+format | Convert to | Converti in
+color_name | Name, when there is one | Nome, quando esiste
+capitals | Hexadecimal in capitals | Esadecimale in maiuscolo
+run | Convert | Converti
+nothing | There are no colors to convert. | Non ci sono colori da convertire.
+converted | Colors converted: {count} | Colori convertiti: {count}
+too_large | The text is too large for this operation. | Il testo è troppo grande per questa operazione.
