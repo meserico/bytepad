@@ -1,6 +1,6 @@
 use crate::{
     app::App,
-    ui::widgets::{self, draw_all},
+    ui::widgets::{self, Pass, draw_all},
 };
 use bytepad_i18n::{arrange, t};
 use bytepad_plugin::Event;
@@ -23,7 +23,15 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                     .default_open(true)
                     .show_unindented(ui, |ui| {
                         ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                        let outcome = draw_all(ui, &theme, &mut panel.widgets, false);
+                        let outcome = draw_all(
+                            ui,
+                            &theme,
+                            &mut panel.widgets,
+                            &mut Pass {
+                                live: true,
+                                focus: false,
+                            },
+                        );
                         events.push((panel.plugin.clone(), panel.id.clone(), outcome));
                     });
             }

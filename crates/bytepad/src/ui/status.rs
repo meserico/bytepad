@@ -1,4 +1,5 @@
 use super::{icons, icons::Icon, menu, theme, window};
+use crate::app::PLAIN_TEXT;
 use crate::{app::App, command::Action};
 use bytepad_core::text;
 use bytepad_i18n::t;
@@ -48,7 +49,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let head = selection.primary().head.min(doc.len());
     let line = doc.rope().char_to_line(head);
     let column = text::visual_column(doc.rope(), head, app.indent().width);
-    let language = open.language().map_or(t!("plain_text"), |l| l.name()).to_owned();
+    let language = open
+        .language()
+        .filter(|l| l.id() != PLAIN_TEXT)
+        .map_or(t!("plain_text"), |l| l.name())
+        .to_owned();
     let encoding = doc.encoding.label;
     let eol = doc.eol;
     let position = t!("status.position", line = line + 1, column = column + 1);

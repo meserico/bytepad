@@ -190,7 +190,7 @@ fn show(editor: &Editor, document: DocumentId) -> Result<(), Error> {
     if !found.files.is_empty() {
         widgets.push(Widget::Heading(editor.tr("files")));
         let files = found.files.iter().enumerate();
-        widgets.extend(files.map(|(index, file)| Widget::Label(format!("{}. {file}", index + 1))));
+        widgets.extend(files.map(|(index, file)| Widget::Label(format!("{}.\u{a0}{file}", index + 1))));
     }
     editor.show_panel(PANEL, title, widgets)
 }

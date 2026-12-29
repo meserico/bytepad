@@ -14,7 +14,6 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
 
 ### Known gaps
-- [ ] Look at every plugin on screen. All have end-to-end tests, only some were checked by eye.
 - [ ] Have native speakers review the translations.
 - [ ] Mirror the window layout for right-to-left languages and order right-to-left text in the editor area.
 - [ ] Shadow on X11: it depends on the window manager.
@@ -29,6 +28,13 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Done
 
 ### 2026-12-29
+**Every plugin looked at on screen**
+- All 30 plugins were started in Italian on a virtual screen with a fitting document, at least one main command each, in a light or a dark theme. None failed.
+- Dialogs of plugins did not put the caret in their first field: it had to be clicked before typing. Now it is ready, with the proposed text selected.
+- The horizontal scroll bar stayed after long lines became short, for example after formatting SQL or XML.
+- Table columns in the side panel are measured on the real text, so small tables are no longer cut.
+- "Plain text" was not translated for `.txt` files and appeared twice in the language menu.
+
 **Website and public repository**
 - The user made the repository public. It has a description on GitHub.
 - Website in `site/`, built by `pad-cmd.py site` and published on <https://meserico.github.io/bytepad/> by `pages.yml`, in English, Italian, German, Spanish and French. Themes, languages, plugins and interface languages are read from the sources, so they stay right by themselves. The screenshots are real ones of the app; no outside service is contacted.

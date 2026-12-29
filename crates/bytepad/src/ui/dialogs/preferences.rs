@@ -264,7 +264,7 @@ fn completion(s: &mut Settings, ui: &mut Ui) {
 
 fn files(app: &mut App, ui: &mut Ui) {
     let languages: Vec<(String, String)> = std::iter::once((String::new(), t!("plain_text").to_owned()))
-        .chain(app.registry.ids().into_iter().map(|l| (l.id, l.name)))
+        .chain(app.languages().into_iter().map(|l| (l.id, l.name)))
         .collect();
     let s = &mut app.settings;
     super::super::heading(ui, t!("pref.new_document"));

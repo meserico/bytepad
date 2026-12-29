@@ -2,6 +2,7 @@ use super::{
     icons::{Icon, IconButton},
     theme,
 };
+use crate::app::PLAIN_TEXT;
 use crate::{
     app::App,
     command::{Action, Command, Group, MarkAction},
@@ -700,10 +701,10 @@ pub fn languages(app: &mut App, ui: &mut Ui) {
         app,
         ui,
         t!("plain_text"),
-        current.is_empty(),
+        current.is_empty() || current == PLAIN_TEXT,
         Command::SetLanguage(String::new()),
     );
-    let all = app.registry.ids();
+    let all = app.languages();
     let mut start = 0;
     let initial = |name: &str| name.chars().next().map_or('#', |c| c.to_ascii_uppercase());
     while start < all.len() {

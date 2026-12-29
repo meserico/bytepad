@@ -1,6 +1,6 @@
 use super::{footer, primary, secondary, window};
 use crate::app::App;
-use crate::ui::widgets::{draw_all, has_text_area, values};
+use crate::ui::widgets::{Pass, draw_all, has_text_area, values};
 use bytepad_i18n::t;
 use eframe::egui;
 
@@ -240,7 +240,11 @@ fn plugin_dialog(app: &mut App, ctx: &egui::Context) {
         let room = ctx.content_rect().height() - 190.0;
         egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 7.0;
-            draw_all(ui, &theme, &mut dialog.widgets, true);
+            let mut pass = Pass {
+                live: false,
+                focus: dialog.fresh,
+            };
+            draw_all(ui, &theme, &mut dialog.widgets, &mut pass);
         });
         let enter = !has_text_area(&dialog.widgets) && ui.input(|i| i.key_pressed(egui::Key::Enter));
         let mut keep = true;

@@ -2,6 +2,7 @@ use super::Bench;
 use crate::settings::Step;
 use bytepad_core::selection::{Selection, Selections};
 use bytepad_plugin::Value;
+use eframe::egui;
 
 fn text(value: &str) -> Value {
     Value::Text(value.into())
@@ -233,6 +234,32 @@ fn notes_are_kept() {
     assert!(bench.shown().contains("Second"));
     bench.panel("delete", Value::Clicked).submit(&[]);
     assert!(!bench.shown().contains("keep me"));
+    no_errors(&mut bench);
+}
+
+#[test]
+fn a_dialog_takes_what_is_typed_right_away() {
+    let mut bench = Bench::new("notes", &[("a.txt", "text")]);
+    bench.run("panel").run("new").settle();
+    bench.harness.event(egui::Event::Text("Shopping".into()));
+    bench.harness.run_steps(2);
+    bench.harness.key_press(egui::Key::Enter);
+    bench.harness.run_steps(3);
+    assert!(bench.app().dialogs.plugin.is_none());
+    assert!(bench.shown().contains("Shopping"));
+    assert_eq!(bench.text(), "text");
+    no_errors(&mut bench);
+}
+
+#[test]
+fn a_dialog_replaces_the_proposed_text_when_typing() {
+    let mut bench = Bench::new("html-tags", &[("a.html", "<div>x</div>")]);
+    bench.select(2, 2).run("rename").settle();
+    bench.harness.event(egui::Event::Text("main".into()));
+    bench.harness.run_steps(2);
+    bench.harness.key_press(egui::Key::Enter);
+    bench.harness.run_steps(3);
+    assert_eq!(bench.text(), "<main>x</main>");
     no_errors(&mut bench);
 }
 

@@ -21,7 +21,7 @@ use crate::{
 };
 use bytepad_core::document::{Document, DocumentId, Pane};
 use bytepad_i18n::t;
-use bytepad_syntax::LanguageRegistry;
+use bytepad_syntax::{LanguageInfo, LanguageRegistry};
 use eframe::egui::{self, Event, Rect, Ui, ViewportCommand};
 use jobs::Jobs;
 use std::{
@@ -77,6 +77,8 @@ pub struct Closing {
     pub exit: bool,
     pub asking: Option<DocumentId>,
 }
+
+pub const PLAIN_TEXT: &str = "text";
 
 pub struct App {
     pub paths: Paths,
@@ -328,6 +330,12 @@ impl App {
             self.store_session();
             self.store_settings();
         }
+    }
+
+    pub fn languages(&self) -> Vec<LanguageInfo> {
+        let mut all = self.registry.ids();
+        all.retain(|language| language.id != PLAIN_TEXT);
+        all
     }
 
     fn take_shortcuts(&mut self, ctx: &egui::Context) -> Vec<Command> {

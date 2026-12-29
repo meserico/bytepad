@@ -4,17 +4,40 @@ use bytepad_plugin::{TreeNode, Value, Widget};
 use eframe::egui::{
     self, Align2, Button, ComboBox, CornerRadius, FontFamily, FontId, Rect, RichText, Sense, TextEdit, Ui, pos2, vec2,
 };
+use eframe::egui::{
+    text::{CCursor, CCursorRange},
+    text_edit::TextEditState,
+};
 use std::collections::HashSet;
 
 const ROW: f32 = 23.0;
-const MIN_COLUMN: f32 = 48.0;
+const MIN_COLUMN: f32 = 28.0;
 
 pub type Outcome = Option<(String, Value)>;
 
-pub fn draw_all(ui: &mut Ui, theme: &Theme, widgets: &mut [Widget], fields_only: bool) -> Outcome {
+#[derive(Default)]
+pub struct Pass {
+    pub live: bool,
+    pub focus: bool,
+}
+
+impl Pass {
+    fn give_focus(&mut self, ui: &Ui, field: &egui::Response, value: &str) {
+        if !std::mem::take(&mut self.focus) {
+            return;
+        }
+        field.request_focus();
+        let mut state = TextEditState::load(ui.ctx(), field.id).unwrap_or_default();
+        let all = CCursorRange::two(CCursor::new(0), CCursor::new(value.chars().count()));
+        state.cursor.set_char_range(Some(all));
+        state.store(ui.ctx(), field.id);
+    }
+}
+
+pub fn draw_all(ui: &mut Ui, theme: &Theme, widgets: &mut [Widget], pass: &mut Pass) -> Outcome {
     let mut outcome = None;
     for (index, widget) in widgets.iter_mut().enumerate() {
-        let result = ui.push_id(index, |ui| draw(ui, theme, widget, fields_only)).inner;
+        let result = ui.push_id(index, |ui| draw(ui, theme, widget, pass)).inner;
         outcome = outcome.or(result);
     }
     outcome
@@ -45,7 +68,7 @@ pub fn has_text_area(widgets: &[Widget]) -> bool {
     widgets.iter().any(|w| matches!(w, Widget::TextArea { .. }))
 }
 
-fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> Outcome {
+fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, pass: &mut Pass) -> Outcome {
     match widget {
         Widget::Row(children) => {
             let mut outcome = None;
@@ -53,9 +76,9 @@ fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> O
                 for (index, child) in children.iter_mut().enumerate() {
                     let result = match child {
                         Widget::Button { .. } | Widget::Checkbox { .. } | Widget::Label(_) => {
-                            draw(ui, theme, child, fields_only)
+                            draw(ui, theme, child, pass)
                         }
-                        _ => ui.push_id(index, |ui| draw(ui, theme, child, fields_only)).inner,
+                        _ => ui.push_id(index, |ui| draw(ui, theme, child, pass)).inner,
                     };
                     outcome = outcome.take().or(result);
                 }
@@ -87,7 +110,8 @@ fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> O
                 .desired_width(f32::INFINITY)
                 .margin(vec2(8.0, 5.0));
             let response = ui.add(field);
-            if response.changed() && !fields_only {
+            pass.give_focus(ui, &response, value);
+            if response.changed() && pass.live {
                 return Some((id.clone(), Value::Text(value.clone())));
             }
         }
@@ -101,7 +125,8 @@ fn draw(ui: &mut Ui, theme: &Theme, widget: &mut Widget, fields_only: bool) -> O
             let area = egui::ScrollArea::vertical()
                 .max_height(320.0)
                 .show(ui, |ui| ui.add(field));
-            if area.inner.changed() && !fields_only {
+            pass.give_focus(ui, &area.inner, value);
+            if area.inner.changed() && pass.live {
                 return Some((id.clone(), Value::Text(value.clone())));
             }
         }
@@ -254,7 +279,13 @@ fn tree(ui: &mut Ui, theme: &Theme, nodes: &[TreeNode]) -> Option<usize> {
 
 fn table(ui: &mut Ui, theme: &Theme, columns: &[String], data: &[Vec<String>]) -> Option<usize> {
     let font = FontId::proportional(12.5);
-    let measure = |text: &str| text.chars().take(40).count() as f32 * font.size * 0.56 + 14.0;
+    let measure = |text: &str| {
+        let start: String = text.chars().take_while(|c| *c != '\n').take(40).collect();
+        let galley = ui
+            .painter()
+            .layout_no_wrap(arrange(&start).into_owned(), font.clone(), theme.text);
+        galley.size().x + 14.0
+    };
     let widths: Vec<f32> = (0..columns.len())
         .map(|column| {
             let cells = data.iter().take(200).filter_map(|row| row.get(column));

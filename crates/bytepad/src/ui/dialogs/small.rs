@@ -459,7 +459,12 @@ pub fn palette(app: &mut App, ctx: &egui::Context) -> bool {
         }));
         if !wanted.is_empty() {
             let language = crate::command::Group::Language.label();
-            entries.extend(app.registry.ids().into_iter().map(|l| {
+            entries.push((
+                format!("{language}: {}", t!("plain_text")),
+                String::new(),
+                Command::SetLanguage(String::new()),
+            ));
+            entries.extend(app.languages().into_iter().map(|l| {
                 (
                     format!("{language}: {}", l.name),
                     String::new(),

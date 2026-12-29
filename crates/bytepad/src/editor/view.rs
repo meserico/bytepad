@@ -42,6 +42,7 @@ pub struct EditorView {
     reveal: bool,
     pub(super) blink_from: f64,
     pub(super) content_width: f32,
+    revision: u64,
     pub(super) column_block: Option<((usize, usize), (usize, usize))>,
     pub(super) preedit: String,
     metrics: Option<Metrics>,
@@ -111,6 +112,7 @@ impl EditorView {
             reveal: false,
             blink_from: 0.0,
             content_width: 0.0,
+            revision: 0,
             column_block: None,
             preedit: String::new(),
             metrics: None,
@@ -234,10 +236,12 @@ impl EditorView {
             pos2(rect.right() - SCROLLBAR, rect.bottom()),
         );
         let metrics = Self::measure(&ctx, settings, open, text_rect.width());
-        if self.metrics.as_ref() != Some(&metrics) {
+        let revision = open.doc.revision();
+        if self.metrics.as_ref() != Some(&metrics) || self.revision != revision {
             self.content_width = 0.0;
         }
         self.metrics = Some(metrics.clone());
+        self.revision = revision;
         let row_height = metrics.row_height;
         open.sync(pane, metrics.wrap);
 
