@@ -84,7 +84,6 @@ pub struct Document {
     saved_lines: Vec<usize>,
     revision: u64,
     dirty: Option<DirtyLines>,
-    journal: Option<Vec<Transaction>>,
     pub path: Option<PathBuf>,
     pub title: String,
     pub encoding: &'static TextEncoding,
@@ -111,7 +110,6 @@ impl Document {
             saved_lines: Vec::new(),
             revision: 0,
             dirty: Some(DirtyLines::default()),
-            journal: None,
             path: None,
             title: title.into(),
             encoding: &encoding::UTF_8,
@@ -213,16 +211,6 @@ impl Document {
 
     pub fn take_dirty_lines(&mut self) -> Option<DirtyLines> {
         self.dirty.take()
-    }
-
-    pub fn enable_journal(&mut self, enabled: bool) {
-        if enabled != self.journal.is_some() {
-            self.journal = enabled.then(Vec::new);
-        }
-    }
-
-    pub fn take_journal(&mut self) -> Vec<Transaction> {
-        self.journal.as_mut().map(std::mem::take).unwrap_or_default()
     }
 
     pub fn is_modified(&self) -> bool {
@@ -343,9 +331,6 @@ impl Document {
         self.unsaved_lines.extend(touched);
         self.unsaved_lines.sort_unstable();
         self.unsaved_lines.dedup();
-        if let Some(journal) = &mut self.journal {
-            journal.push(tx.clone());
-        }
     }
 
     fn touch(&mut self, first: usize, untouched_tail: usize) {

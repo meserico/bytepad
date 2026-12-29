@@ -11,7 +11,8 @@ workspace = true
 [dependencies]
 bytepad-core.workspace = true
 bytepad-i18n.workspace = true
-bytepad-plugin-api.workspace = true
+bytepad-plugin.workspace = true
+bytepad-plugin-runtime.workspace = true
 bytepad-syntax.workspace = true
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "glow", "links", "system_fonts", "wayland", "x11"] }
 serde.workspace = true

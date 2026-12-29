@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "plugins/*"]
+default-members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,7 +13,8 @@ publish = false
 bytepad-core = { path = "crates/bytepad-core" }
 bytepad-syntax = { path = "crates/bytepad-syntax" }
 bytepad-i18n = { path = "crates/bytepad-i18n" }
-bytepad-plugin-api = { path = "crates/bytepad-plugin-api" }
+bytepad-plugin = { path = "crates/bytepad-plugin" }
+bytepad-plugin-runtime = { path = "crates/bytepad-plugin-runtime" }
 regex = "1.13"
 ropey = { version = "1.6", default-features = false, features = ["simd", "cr_lines"] }
 serde = { version = "1", features = ["derive"] }
@@ -28,6 +30,12 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 opt-level = 1
+
+[profile.plugin]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+panic = "abort"
 
 [profile.release]
 opt-level = 3

@@ -1,6 +1,7 @@
 pub mod browse;
 pub mod lists;
 pub mod map;
+pub mod plugins;
 pub mod results;
 
 use super::{
@@ -55,6 +56,7 @@ fn describe(kind: Kind) -> (Icon, &'static str) {
         Kind::FunctionList => (Icon::Function, t!("panel.functions")),
         Kind::Clipboard => (Icon::Clipboard, t!("panel.clipboard")),
         Kind::Characters => (Icon::Character, t!("panel.characters")),
+        Kind::Plugins => (Icon::Plugin, t!("menu.plugins")),
     }
 }
 
@@ -88,6 +90,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 Kind::FunctionList => lists::functions(app, ui),
                 Kind::Clipboard => lists::clipboard(app, ui),
                 Kind::Characters => lists::characters(app, ui),
+                Kind::Plugins => plugins::show(app, ui),
             }
         });
     app.settings.panel_width = response.response.rect.width().round();

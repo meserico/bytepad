@@ -1,324 +1,218 @@
 use crate::{
-    app::{App, Tone},
-    command::{Action, Command, MarkAction},
-    settings::{Paths, Settings},
+    app::{App, Tone, files::file_name},
+    command::{Action, Command, Group},
+    editor::OpenDocument,
+    settings::Panel,
     shortcut::Shortcut,
 };
 use bytepad_core::{
-    document::{Document, DocumentId, Pane},
-    encoding,
+    document::{Document, DocumentId, MARK_STYLES, Pane},
+    encoding, file,
     history::EditKind,
     selection::{Selection, Selections},
     text::{self, Eol},
-    transaction::{Bias, Transaction},
+    transaction::Transaction,
 };
 use bytepad_i18n::t;
-use bytepad_plugin_api::{
-    BufferId, BufferInfo, CommandId, CompletionList, EditorNotification, Encoding, HostCommand, HostConfig, Language,
-    LoadFailure, NotificationTicket, Panel, PluginClient, PluginEvent, PluginInfo, StatusField, TextPort, ViewId,
-    ViewPort, WorkspacePort, host_messages::BOOKMARK_MARKER,
-};
+use bytepad_plugin::{self as api, Event, Permission, Request, Response, Widget};
+use bytepad_plugin_runtime::{Failure, Host, Manifest, PluginRegistry};
 use eframe::egui;
 use std::{
+    collections::{BTreeMap, VecDeque},
     ops::Range,
-    path::{Path, PathBuf},
+    path::Path,
     time::{Duration, Instant},
 };
 
-const BUDGET: Duration = Duration::from_millis(12);
-const APPROVAL: Duration = Duration::from_millis(400);
+const QUEUE: usize = 64;
+const SETTLE: Duration = Duration::from_millis(150);
+const MAX_LIST: usize = 10_000;
+const MAX_DATA: usize = 8 * 1024 * 1024;
 
-#[derive(Clone, Debug)]
-pub enum Notice {
-    Opened(DocumentId),
-    BeforeSave(DocumentId),
-    Saved(DocumentId),
-    Closing(DocumentId),
-    Closed(DocumentId),
-    Activated(DocumentId),
-    Language(DocumentId),
-    Theme(bool),
-    Typed(char),
-    ListChosen(i32, String),
+pub struct PluginPanel {
+    pub plugin: String,
+    pub id: String,
+    pub title: String,
+    pub widgets: Vec<Widget>,
 }
 
-pub struct PluginHost {
-    client: PluginClient,
-    ready: bool,
-    pub failures: Vec<(String, String)>,
+#[derive(Default)]
+pub struct Plugins {
+    pub registry: PluginRegistry,
+    pub panels: Vec<PluginPanel>,
     pub status: Option<String>,
-    selection: Option<(DocumentId, Selections)>,
-    modified: Option<(DocumentId, bool)>,
+    busy: bool,
+    queue: VecDeque<Event>,
+    seen: Option<(DocumentId, u64, Selections)>,
+    changed_at: Option<Instant>,
 }
 
-pub fn host_path() -> Option<PathBuf> {
-    let directory = std::env::current_exe().ok()?.parent()?.to_owned();
-    Some(directory.join("bytepad-plugin-host.exe")).filter(|p| p.is_file())
+pub struct PluginCommand {
+    pub plugin: String,
+    pub title: String,
+    pub shortcut: Option<Shortcut>,
+    pub command: Command,
 }
 
-pub fn find_launcher(settings: &Settings) -> Option<PathBuf> {
-    if let Some(launcher) = &settings.plugin_launcher {
-        return Some(launcher.clone());
-    }
-    let search = std::env::var_os("PATH")?;
-    std::env::split_paths(&search)
-        .map(|p| p.join("wine"))
-        .find(|p| p.is_file())
+pub fn shortcut_key(plugin: &str, command: &str) -> String {
+    format!("plugin:{plugin}/{command}")
 }
 
-pub fn installed(paths: &Paths) -> Vec<String> {
-    let Ok(entries) = std::fs::read_dir(paths.plugins()) else {
-        return Vec::new();
-    };
-    let mut names: Vec<String> = entries
-        .flatten()
-        .filter_map(|e| e.file_name().into_string().ok())
-        .filter(|name| paths.plugins().join(name).join(format!("{name}.dll")).is_file())
-        .collect();
-    names.sort();
-    names
-}
-
-impl PluginHost {
-    pub fn start(paths: &Paths, settings: &Settings, dark: bool, ctx: &egui::Context) -> Option<Self> {
-        if installed(paths).is_empty() {
-            return None;
-        }
-        let launcher = if cfg!(windows) {
-            None
-        } else {
-            Some(find_launcher(settings)?)
-        };
-        std::fs::create_dir_all(paths.plugin_config()).ok()?;
-        let config = HostConfig {
-            host: host_path()?,
-            launcher,
-            plugins_dir: paths.plugins(),
-            config_dir: paths.plugin_config(),
-            settings_dir: paths.config.clone(),
-            app_path: std::env::current_exe().ok()?,
-            locale: bytepad_i18n::current().code.into(),
-            dark,
-            disabled: Vec::new(),
-        };
-        let ctx = ctx.clone();
-        let client = PluginClient::spawn(config, Box::new(move || ctx.request_repaint())).ok()?;
-        Some(Self {
-            client,
-            ready: false,
-            failures: Vec::new(),
-            status: None,
-            selection: None,
-            modified: None,
-        })
-    }
-
-    pub fn list(&self) -> &[PluginInfo] {
-        self.client.plugins()
-    }
-
-    pub fn run(&mut self, id: u32) {
-        self.client.run_command(CommandId(id as i32));
-    }
-
-    pub fn stop(self) {
-        self.client.shutdown();
+pub fn permission_label(permission: Permission) -> &'static str {
+    match permission {
+        Permission::Files => t!("plugin.files"),
+        Permission::Clipboard => t!("plugin.clipboard"),
     }
 }
 
-pub fn shortcut_label(shortcut: &bytepad_plugin_api::Shortcut) -> Option<String> {
-    let key = egui::Key::from_name(&char::from(shortcut.key).to_string()).or_else(|| {
-        (0x70..0x7C)
-            .contains(&shortcut.key)
-            .then(|| egui::Key::from_name(&format!("F{}", shortcut.key - 0x6F)))
-            .flatten()
-    })?;
-    let modifiers = egui::Modifiers {
-        alt: shortcut.alt,
-        ctrl: false,
-        shift: shortcut.shift,
-        mac_cmd: false,
-        command: shortcut.ctrl,
-    };
-    Some(Shortcut { modifiers, key }.label())
-}
-
-fn failure_text(reason: &LoadFailure) -> String {
-    match reason {
-        LoadFailure::NotALibrary => t!("plugin.not_library").into(),
-        LoadFailure::WrongArchitecture { expected, found } => {
-            t!(
-                "plugin.architecture",
-                expected = format!("{expected:?}"),
-                found = format!("{found:?}")
-            )
-        }
-        LoadFailure::System(code) => t!("plugin.system", code = code),
-        LoadFailure::NotUnicode => t!("plugin.not_unicode").into(),
-        LoadFailure::MissingExport(name) => t!("plugin.missing_export", name = name),
-        LoadFailure::NoCommands => t!("plugin.no_commands").into(),
-    }
-}
-
-fn buffer(id: DocumentId) -> BufferId {
-    BufferId(id.0)
-}
-
-fn view_of(pane: Pane) -> ViewId {
-    match pane {
-        Pane::Main => ViewId::Main,
-        Pane::Second => ViewId::Second,
-    }
-}
-
-fn pane_of(view: ViewId) -> Pane {
-    match view {
-        ViewId::Main => Pane::Main,
-        ViewId::Second => Pane::Second,
-    }
+pub fn plugin_id(id: DocumentId) -> api::DocumentId {
+    api::DocumentId(id.0)
 }
 
 impl App {
-    pub fn notify(&mut self, notice: Notice) {
-        let Some(plugins) = self.plugins.as_mut().filter(|p| p.ready) else {
-            return;
-        };
-        let view = view_of(self.focused);
-        let notification = match notice {
-            Notice::Opened(id) => EditorNotification::FileOpened(buffer(id)),
-            Notice::BeforeSave(id) => EditorNotification::FileBeforeSave(buffer(id)),
-            Notice::Saved(id) => EditorNotification::FileSaved(buffer(id)),
-            Notice::Closing(id) => EditorNotification::FileBeforeClose(buffer(id)),
-            Notice::Closed(id) => EditorNotification::FileClosed(buffer(id)),
-            Notice::Activated(id) => EditorNotification::BufferActivated(buffer(id)),
-            Notice::Language(id) => EditorNotification::LanguageChanged(buffer(id)),
-            Notice::Theme(dark) => EditorNotification::DarkModeChanged(dark),
-            Notice::Typed(character) => EditorNotification::CharAdded { view, character },
-            Notice::ListChosen(list, text) => EditorNotification::UserListSelected {
-                view,
-                list,
-                position: 0,
-                text,
-            },
-        };
-        if let Some(ticket) = plugins.client.notify(notification) {
-            self.await_plugins(ticket);
+    pub fn load_plugins(&mut self) {
+        self.plugins = Plugins::default();
+        if self.settings.plugins_enabled {
+            self.plugins.registry = PluginRegistry::discover(&self.paths.plugins(), &self.settings.disabled_plugins);
+        }
+        self.rebuild_shortcuts();
+        self.notify(Event::Startup {
+            locale: bytepad_i18n::current().code.into(),
+            dark: self.theme.dark,
+        });
+    }
+
+    pub fn plugin_commands(&self) -> Vec<PluginCommand> {
+        let locale = bytepad_i18n::current().code;
+        let active = self.plugins.registry.entries.iter().filter(|e| e.is_active());
+        active
+            .flat_map(|entry| {
+                entry.manifest.commands.iter().map(|definition| {
+                    let key = shortcut_key(&entry.manifest.id, &definition.id);
+                    let declared = definition.shortcut.as_deref().and_then(Shortcut::parse);
+                    PluginCommand {
+                        plugin: entry.manifest.name.clone(),
+                        title: definition.title(locale).to_owned(),
+                        shortcut: self.settings.shortcuts.get(&key).copied().unwrap_or(declared),
+                        command: Command::Plugin {
+                            plugin: entry.manifest.id.clone(),
+                            command: definition.id.clone(),
+                        },
+                    }
+                })
+            })
+            .collect()
+    }
+
+    pub fn run_plugin(&mut self, plugin: &str, command: String) {
+        self.send_to_plugin(plugin, Event::Command { id: command });
+    }
+
+    pub fn send_to_plugin(&mut self, plugin: &str, event: Event) {
+        self.with_plugins(|registry, host| registry.send(plugin, &event, host).err().into_iter().collect());
+    }
+
+    pub fn notify(&mut self, event: Event) {
+        if self.plugins.busy {
+            if self.plugins.queue.len() < QUEUE {
+                self.plugins.queue.push_back(event);
+            }
+        } else if self.plugins.registry.wants(&event) {
+            self.with_plugins(|registry, host| registry.broadcast(&event, host));
         }
     }
 
     pub fn notify_activation(&mut self) {
         if let Some(id) = self.current_id() {
-            self.notify(Notice::Activated(id));
+            self.notify(Event::DocumentActivated {
+                document: plugin_id(id),
+            });
         }
     }
 
-    fn await_plugins(&mut self, ticket: NotificationTicket) {
-        let deadline = Instant::now() + APPROVAL;
-        while Instant::now() < deadline {
-            if self.poll_events().contains(&PluginEvent::NotificationHandled(ticket)) {
-                return;
-            }
-            if self.plugins.is_none() {
-                return;
-            }
-        }
-    }
-
-    fn changes(&mut self) -> Vec<EditorNotification> {
-        let mut out = Vec::new();
-        for pane in Pane::ALL {
-            let Some(id) = self.panes[pane as usize].current() else {
-                continue;
-            };
-            let Some(open) = self.docs.get_mut(&id) else {
-                continue;
-            };
-            for tx in open.doc.take_journal() {
-                for change in tx.changes().iter().rev() {
-                    out.push(EditorNotification::Modified {
-                        view: view_of(pane),
-                        position: change.start_byte(),
-                        inserted: change.inserted().to_owned(),
-                        deleted: change.removed().to_owned(),
-                        line: change.start_line(),
-                        origin: Default::default(),
-                    });
-                }
-            }
-        }
-        out
-    }
-
-    pub fn poll_plugins(&mut self) {
-        if self.plugins.is_none() {
+    fn with_plugins(&mut self, f: impl FnOnce(&mut PluginRegistry, &mut dyn Host) -> Vec<Failure>) {
+        if self.plugins.busy {
             return;
         }
-        let changes = self.changes();
-        let state = self.current().map(|open| {
-            let id = open.doc.id();
-            (
-                (id, open.doc.selections(self.focused).clone()),
-                (id, open.doc.is_modified()),
-            )
-        });
-        let view = view_of(self.focused);
-        if let Some(plugins) = self.plugins.as_mut().filter(|p| p.ready) {
-            for change in changes {
-                plugins.client.notify(change);
-            }
-            if let Some((selection, modified)) = state {
-                if plugins.selection.as_ref() != Some(&selection) {
-                    plugins.selection = Some(selection);
-                    plugins.client.notify(EditorNotification::SelectionChanged(view));
-                }
-                if plugins.modified != Some(modified) {
-                    let left = modified.1;
-                    plugins.modified = Some(modified);
-                    plugins.client.notify(if left {
-                        EditorNotification::SavePointLeft(view)
-                    } else {
-                        EditorNotification::SavePointReached(view)
-                    });
-                }
+        self.plugins.busy = true;
+        let mut registry = std::mem::take(&mut self.plugins.registry);
+        for open in self.docs.values_mut() {
+            open.doc.begin_group();
+        }
+        let grouped: Vec<DocumentId> = self.docs.keys().copied().collect();
+        let failures = f(&mut registry, &mut Port { app: self });
+        for id in grouped {
+            if let Some(open) = self.docs.get_mut(&id) {
+                open.doc.end_group();
             }
         }
-        self.poll_events();
+        self.plugins.registry = registry;
+        self.plugins.busy = false;
+        self.plugins.seen = self.observe();
+        for Failure { plugin, error } in failures {
+            let text = if error.is_fatal() {
+                self.plugins.panels.retain(|p| p.plugin != plugin);
+                t!("plugin.crashed", name = plugin)
+            } else {
+                format!("{plugin}: {error}")
+            };
+            self.toast(Tone::Error, text);
+        }
     }
 
-    fn poll_events(&mut self) -> Vec<PluginEvent> {
-        let Some(mut plugins) = self.plugins.take() else {
-            return Vec::new();
-        };
-        let events = plugins.client.poll(&mut Port { app: self }, BUDGET);
-        let mut alive = true;
-        for event in &events {
-            match event {
-                PluginEvent::Ready => {
-                    plugins.ready = true;
-                    plugins.client.notify(EditorNotification::Ready);
-                }
-                PluginEvent::LoadFailed { file, reason } => {
-                    plugins.failures.push((file.clone(), failure_text(reason)));
-                }
-                PluginEvent::IncompatibleHost { .. } => {
-                    self.toast(Tone::Error, t!("plugin.incompatible"));
-                    alive = false;
-                }
-                PluginEvent::Crashed { plugin } => {
-                    let name = plugin.clone().unwrap_or_else(|| "?".into());
-                    self.toast(Tone::Error, t!("plugin.crashed", name = name));
-                    alive = false;
-                }
-                PluginEvent::StatusText { text, .. } => plugins.status = Some(text.clone()),
-                _ => {}
+    fn observe(&self) -> Option<(DocumentId, u64, Selections)> {
+        let open = self.current()?;
+        Some((
+            open.doc.id(),
+            open.doc.revision(),
+            open.doc.selections(self.focused).clone(),
+        ))
+    }
+
+    pub fn poll_plugins(&mut self, ctx: &egui::Context) {
+        for _ in 0..self.plugins.queue.len() {
+            if let Some(event) = self.plugins.queue.pop_front() {
+                self.notify(event);
             }
         }
-        if alive {
-            self.plugins = Some(plugins);
-        } else {
-            plugins.stop();
+        if self.plugins.registry.entries.is_empty() {
+            return;
         }
-        events
+        let now = self.observe();
+        if now == self.plugins.seen {
+            self.plugins.changed_at = None;
+            return;
+        }
+        let since = *self.plugins.changed_at.get_or_insert_with(Instant::now);
+        if since.elapsed() < SETTLE {
+            ctx.request_repaint_after(SETTLE);
+            return;
+        }
+        self.plugins.changed_at = None;
+        let before = std::mem::replace(&mut self.plugins.seen, now.clone());
+        let Some((id, revision, selections)) = now else { return };
+        let document = plugin_id(id);
+        let same = before.filter(|b| b.0 == id);
+        if same.as_ref().is_some_and(|b| b.1 != revision) {
+            self.notify(Event::TextChanged { document });
+        } else if same.is_some_and(|b| b.2 != selections) {
+            self.notify(Event::SelectionChanged { document });
+        }
+    }
+
+    pub fn review_plugin(&mut self, path: &Path) {
+        let folder = path.parent().unwrap_or(path);
+        match Manifest::load(folder) {
+            Ok(manifest) => self.dialogs.install_plugin = Some((path.to_owned(), manifest)),
+            Err(error) => self.toast(Tone::Error, t!("plugin.invalid", error = error)),
+        }
+    }
+
+    pub fn install_plugin(&mut self, path: &Path) {
+        match bytepad_plugin_runtime::install(path, &self.paths.plugins()) {
+            Ok(()) => self.load_plugins(),
+            Err(error) => self.toast(Tone::Error, t!("plugin.invalid", error = error)),
+        }
     }
 }
 
@@ -326,677 +220,310 @@ struct Port<'a> {
     app: &'a mut App,
 }
 
+fn is_allowed(action: Action) -> bool {
+    let group = matches!(action.group(), Group::Edit | Group::Search | Group::View | Group::Tools);
+    let reaches_out = matches!(
+        action,
+        Action::Cut
+            | Action::Copy
+            | Action::Paste
+            | Action::CutLine
+            | Action::CopyLine
+            | Action::CopyPath
+            | Action::CopyName
+            | Action::CopyDir
+            | Action::CopyAllNames
+            | Action::CopyAllPaths
+            | Action::CopyBinary
+            | Action::PasteBinary
+            | Action::PasteHtml
+            | Action::CopyMarked
+            | Action::CutBookmarked
+            | Action::CopyBookmarked
+            | Action::PasteBookmarked
+            | Action::HashMd5
+            | Action::HashSha1
+            | Action::HashSha256
+            | Action::HashSha512
+            | Action::OpenSelection
+            | Action::SearchWeb
+            | Action::FileReadOnly
+            | Action::MoveToInstance
+            | Action::OpenInInstance
+    );
+    group && !reaches_out
+}
+
+fn to_chars(doc: &Document, range: &Range<usize>) -> Range<usize> {
+    let end = doc.rope().len_bytes();
+    let start = doc.rope().byte_to_char(range.start.min(end));
+    start..doc.rope().byte_to_char(range.end.min(end)).max(start)
+}
+
+fn describe(doc: &Document) -> api::DocumentInfo {
+    api::DocumentInfo {
+        id: plugin_id(doc.id()),
+        title: doc.title.clone(),
+        path: doc.path.as_ref().map(|p| p.display().to_string()),
+        language: doc.language.clone(),
+        encoding: doc.encoding.id.into(),
+        line_ending: match doc.eol {
+            Eol::Crlf => "crlf",
+            Eol::Lf => "lf",
+            Eol::Cr => "cr",
+        }
+        .into(),
+        modified: doc.is_modified(),
+        read_only: doc.is_read_only(),
+        length: doc.rope().len_bytes(),
+        lines: doc.rope().len_lines(),
+    }
+}
+
+impl Host for Port<'_> {
+    fn answer(&mut self, plugin: &str, request: Request) -> Response {
+        self.handle(plugin, request).unwrap_or_else(Response::Failed)
+    }
+}
+
+type Answer = Result<Response, String>;
+
 impl Port<'_> {
-    fn id(&self, view: ViewId) -> Option<DocumentId> {
-        self.app.panes[pane_of(view) as usize].current()
+    fn pane(&self, id: DocumentId) -> Pane {
+        let focused = self.app.focused;
+        let shown = |pane: Pane| self.app.panes[pane as usize].tabs.contains(&id);
+        if shown(focused) { focused } else { focused.other() }
     }
 
-    fn doc(&self, view: ViewId) -> Option<&Document> {
-        self.app.docs.get(&self.id(view)?).map(|open| &open.doc)
-    }
-
-    fn with<R: Default>(&mut self, view: ViewId, f: impl FnOnce(&mut Document, Pane) -> R) -> R {
-        let id = self.id(view);
-        let open = id.and_then(|id| self.app.docs.get_mut(&id));
-        open.map(|open| f(&mut open.doc, pane_of(view))).unwrap_or_default()
-    }
-
-    fn act(&mut self, action: Action) {
-        let ctx = self.app.jobs_ctx();
-        self.app.run(&ctx, action.into());
-    }
-
-    fn document(&self, id: BufferId) -> Option<DocumentId> {
+    fn open(&mut self, id: api::DocumentId) -> Result<(&mut OpenDocument, Pane), String> {
         let id = DocumentId(id.0);
-        self.app.docs.contains_key(&id).then_some(id)
-    }
-}
-
-fn to_char(doc: &Document, byte: usize) -> usize {
-    doc.rope().byte_to_char(byte.min(doc.rope().len_bytes()))
-}
-
-fn eol_out(eol: Eol) -> bytepad_plugin_api::Eol {
-    match eol {
-        Eol::Crlf => bytepad_plugin_api::Eol::CrLf,
-        Eol::Lf => bytepad_plugin_api::Eol::Lf,
-        Eol::Cr => bytepad_plugin_api::Eol::Cr,
-    }
-}
-
-fn eol_in(eol: bytepad_plugin_api::Eol) -> Eol {
-    match eol {
-        bytepad_plugin_api::Eol::CrLf => Eol::Crlf,
-        bytepad_plugin_api::Eol::Lf => Eol::Lf,
-        bytepad_plugin_api::Eol::Cr => Eol::Cr,
-    }
-}
-
-const ENCODINGS: [(Encoding, &str); 6] = [
-    (Encoding::Utf8, "utf-8"),
-    (Encoding::Utf8Bom, "utf-8-bom"),
-    (Encoding::Utf16LeBom, "utf-16le-bom"),
-    (Encoding::Utf16BeBom, "utf-16be-bom"),
-    (Encoding::Utf16Le, "utf-16le"),
-    (Encoding::Utf16Be, "utf-16be"),
-];
-
-impl TextPort for Port<'_> {
-    fn length(&self, view: ViewId) -> usize {
-        self.doc(view).map_or(0, |d| d.rope().len_bytes())
+        let pane = self.pane(id);
+        let open = self.app.docs.get_mut(&id).ok_or("unknown document")?;
+        Ok((open, pane))
     }
 
-    fn text(&self, view: ViewId, range: Range<usize>) -> String {
-        self.doc(view)
-            .map_or_else(String::new, |d| d.slice(to_char(d, range.start)..to_char(d, range.end)))
+    fn with(&mut self, id: api::DocumentId, f: impl FnOnce(&mut Document, Pane) -> Response) -> Answer {
+        self.open(id).map(|(open, pane)| f(&mut open.doc, pane))
     }
 
-    fn floor_boundary(&self, view: ViewId, position: usize) -> usize {
-        self.doc(view)
-            .map_or(0, |d| d.rope().char_to_byte(to_char(d, position)))
-    }
-
-    fn line_count(&self, view: ViewId) -> usize {
-        self.doc(view).map_or(1, |d| d.rope().len_lines())
-    }
-
-    fn line_from_position(&self, view: ViewId, position: usize) -> usize {
-        self.doc(view)
-            .map_or(0, |d| d.rope().byte_to_line(position.min(d.rope().len_bytes())))
-    }
-
-    fn position_from_line(&self, view: ViewId, line: usize) -> usize {
-        self.doc(view)
-            .map_or(0, |d| d.rope().line_to_byte(line.min(d.rope().len_lines())))
-    }
-
-    fn line_end_position(&self, view: ViewId, line: usize) -> usize {
-        self.doc(view)
-            .map_or(0, |d| d.rope().char_to_byte(text::line_end(d.rope(), line)))
-    }
-
-    fn selections(&self, view: ViewId) -> Vec<(usize, usize)> {
-        let Some(doc) = self.doc(view) else {
-            return vec![(0, 0)];
-        };
-        let byte = |at: usize| doc.rope().char_to_byte(at.min(doc.len()));
-        doc.selections(pane_of(view))
-            .iter()
-            .map(|s| (byte(s.anchor), byte(s.head)))
-            .collect()
-    }
-
-    fn main_selection(&self, view: ViewId) -> usize {
-        self.doc(view)
-            .map_or(0, |d| d.selections(pane_of(view)).primary_index())
-    }
-
-    fn set_selections(&mut self, view: ViewId, selections: Vec<(usize, usize)>, main: usize) {
-        self.with(view, |doc, pane| {
-            let ranges = selections
-                .into_iter()
-                .map(|(anchor, head)| Selection::new(to_char(doc, anchor), to_char(doc, head)))
-                .collect();
-            doc.set_selections(pane, Selections::from_ranges(ranges, main));
-        });
-    }
-
-    fn replace(&mut self, view: ViewId, range: Range<usize>, text: &str) {
-        self.with(view, |doc, pane| {
-            let tx = Transaction::replace(doc.rope(), to_char(doc, range.start), to_char(doc, range.end), text);
-            let after = doc.selections(pane).mapped(&tx, Bias::Before);
-            doc.apply(pane, tx, Some(after), EditKind::Other);
-        });
-    }
-
-    fn begin_undo(&mut self, view: ViewId) {
-        self.with(view, |doc, _| doc.begin_group());
-    }
-
-    fn end_undo(&mut self, view: ViewId) {
-        self.with(view, |doc, _| doc.end_group());
-    }
-
-    fn undo(&mut self, view: ViewId) {
-        self.with(view, |doc, pane| doc.undo(pane));
-    }
-
-    fn redo(&mut self, view: ViewId) {
-        self.with(view, |doc, pane| doc.redo(pane));
-    }
-
-    fn can_undo(&self, view: ViewId) -> bool {
-        self.doc(view).is_some_and(Document::can_undo)
-    }
-
-    fn can_redo(&self, view: ViewId) -> bool {
-        self.doc(view).is_some_and(Document::can_redo)
-    }
-
-    fn read_only(&self, view: ViewId) -> bool {
-        self.doc(view).is_some_and(Document::is_read_only)
-    }
-
-    fn set_read_only(&mut self, view: ViewId, read_only: bool) {
-        self.with(view, |doc, _| doc.user_read_only = read_only);
-    }
-
-    fn modified(&self, view: ViewId) -> bool {
-        self.doc(view).is_some_and(Document::is_modified)
-    }
-
-    fn set_save_point(&mut self, view: ViewId) {
-        self.with(view, |doc, _| doc.mark_saved());
-    }
-
-    fn clear_undo_history(&mut self, view: ViewId) {
-        self.with(view, |doc, _| doc.clear_history());
-    }
-
-    fn eol(&self, view: ViewId) -> bytepad_plugin_api::Eol {
-        eol_out(self.doc(view).map_or_else(Eol::native, |d| d.eol))
-    }
-
-    fn set_eol(&mut self, view: ViewId, eol: bytepad_plugin_api::Eol) {
-        self.with(view, |doc, _| doc.eol = eol_in(eol));
-    }
-
-    fn tab_width(&self, _: ViewId) -> usize {
-        self.app.indent().width
-    }
-
-    fn use_tabs(&self, _: ViewId) -> bool {
-        !self.app.indent().use_spaces
-    }
-
-    fn clipboard(&mut self) -> Option<String> {
-        crate::platform::clipboard_text()
-    }
-
-    fn set_clipboard(&mut self, text: String) {
-        self.app.copy_text(text);
-    }
-}
-
-impl ViewPort for Port<'_> {
-    fn first_visible_line(&self, view: ViewId) -> usize {
-        self.doc(view).map_or(0, |d| d.view(pane_of(view)).scroll.1 as usize)
-    }
-
-    fn set_first_visible_line(&mut self, view: ViewId, line: usize) {
-        self.with(view, |doc, pane| doc.view_mut(pane).scroll.1 = line as f64);
-    }
-
-    fn lines_on_screen(&self, view: ViewId) -> usize {
-        self.app.panes[pane_of(view) as usize].view.rows_visible
-    }
-
-    fn scroll_to_caret(&mut self, view: ViewId) {
-        self.app.panes[pane_of(view) as usize].view.reveal();
-    }
-
-    fn zoom(&self, _: ViewId) -> i32 {
-        self.app.settings.zoom
-    }
-
-    fn set_zoom(&mut self, _: ViewId, zoom: i32) {
-        self.app.settings.zoom = zoom.clamp(-10, 40);
-    }
-
-    fn wrap(&self, _: ViewId) -> bool {
-        self.app.settings.word_wrap
-    }
-
-    fn set_wrap(&mut self, _: ViewId, wrap: bool) {
-        self.app.settings.word_wrap = wrap;
-    }
-
-    fn show_whitespace(&self, _: ViewId) -> bool {
-        self.app.settings.show_spaces
-    }
-
-    fn set_show_whitespace(&mut self, _: ViewId, show: bool) {
-        self.app.settings.show_spaces = show;
-    }
-
-    fn show_eol(&self, _: ViewId) -> bool {
-        self.app.settings.show_eol
-    }
-
-    fn set_show_eol(&mut self, _: ViewId, show: bool) {
-        self.app.settings.show_eol = show;
-    }
-
-    fn overtype(&self, _: ViewId) -> bool {
-        self.app.overtype
-    }
-
-    fn set_overtype(&mut self, _: ViewId, overtype: bool) {
-        self.app.overtype = overtype;
-    }
-
-    fn focused(&self, view: ViewId) -> bool {
-        self.app.focused == pane_of(view)
-    }
-
-    fn focus(&mut self, view: ViewId) {
-        let pane = pane_of(view);
-        self.app.activate(pane, self.app.panes[pane as usize].active);
-    }
-
-    fn markers(&self, view: ViewId, line: usize) -> u32 {
-        self.doc(view)
-            .map_or(0, |d| u32::from(d.is_bookmarked(line)) << BOOKMARK_MARKER)
-    }
-
-    fn set_markers(&mut self, view: ViewId, line: usize, mask: u32) {
-        let wanted = mask >> BOOKMARK_MARKER & 1 == 1;
-        self.with(view, |doc, _| {
-            if line < doc.rope().len_lines() && doc.is_bookmarked(line) != wanted {
-                doc.toggle_bookmark(line);
+    fn handle(&mut self, plugin: &str, request: Request) -> Answer {
+        match request {
+            Request::Active => Ok(Response::Document(self.app.current_id().map(plugin_id))),
+            Request::Documents => {
+                let mut list: Vec<_> = self.app.docs.values().map(|d| describe(&d.doc)).collect();
+                list.sort_by_key(|d| d.id.0);
+                Ok(Response::Documents(list))
             }
-        });
-    }
-
-    fn default_colors(&self) -> (u32, u32) {
-        let pack = |c: egui::Color32| u32::from(c.r()) | u32::from(c.g()) << 8 | u32::from(c.b()) << 16;
-        (pack(self.app.theme.text), pack(self.app.theme.editor))
-    }
-
-    fn line_visible(&self, view: ViewId, line: usize) -> bool {
-        let open = self.id(view).and_then(|id| self.app.docs.get(&id));
-        open.is_none_or(|open| open.map(pane_of(view)).is_visible(line))
-    }
-
-    fn reveal_line(&mut self, view: ViewId, line: usize) {
-        if let Some(open) = self.id(view).and_then(|id| self.app.docs.get_mut(&id))
-            && line < open.doc.rope().len_lines()
-        {
-            open.reveal_line(pane_of(view), line);
+            Request::Info(id) => self.with(id, |doc, _| Response::Info(describe(doc))),
+            Request::Activate(id) => match self.app.activate_document(DocumentId(id.0)) {
+                true => Ok(Response::Done),
+                false => Err("unknown document".into()),
+            },
+            Request::NewDocument { text, language } => {
+                let id = self.app.new_document();
+                self.app.set_language(id, &language);
+                self.app.edit(|doc, pane| doc.paste(pane, &text));
+                Ok(Response::Document(Some(plugin_id(id))))
+            }
+            Request::SetLanguage { document, language } => {
+                self.open(document)?;
+                self.app.set_language(DocumentId(document.0), &language);
+                Ok(Response::Done)
+            }
+            Request::Text { document, range } => self.with(document, |doc, _| {
+                let range = range.map_or(0..doc.len(), |r| to_chars(doc, &r));
+                Response::Text(Some(doc.slice(range)))
+            }),
+            Request::Lines { document, range } => self.with(document, |doc, _| {
+                let last = range.end.min(doc.rope().len_lines());
+                Response::Names(
+                    (range.start..last)
+                        .map(|line| text::line_text(doc.rope(), line))
+                        .collect(),
+                )
+            }),
+            Request::LineAt { document, position } => self.with(document, |doc, _| {
+                Response::Number(doc.rope().byte_to_line(position.min(doc.rope().len_bytes())))
+            }),
+            Request::LineStart { document, line } => self.with(document, |doc, _| {
+                Response::Number(doc.rope().line_to_byte(line.min(doc.rope().len_lines())))
+            }),
+            Request::Edit { document, edits } => self.edit(document, edits),
+            Request::Selections(document) => self.with(document, |doc, pane| {
+                let byte = |at: usize| doc.rope().char_to_byte(at.min(doc.len()));
+                let list = doc.selections(pane).iter();
+                Response::Selections(
+                    list.map(|s| api::Selection {
+                        anchor: byte(s.anchor),
+                        caret: byte(s.head),
+                    })
+                    .collect(),
+                )
+            }),
+            Request::SetSelections { document, selections } => {
+                let answer = self.with(document, |doc, pane| {
+                    let char = |at: usize| to_chars(doc, &(at..at)).start;
+                    let list = selections
+                        .iter()
+                        .take(MAX_LIST)
+                        .map(|s| Selection::new(char(s.anchor), char(s.caret)));
+                    doc.set_selections(pane, Selections::from_ranges(list.collect(), 0));
+                    Response::Done
+                });
+                self.app.pane_mut().view.reveal();
+                answer
+            }
+            Request::Mark {
+                document,
+                style,
+                ranges,
+            } => self.with(document, |doc, _| {
+                let list: Vec<_> = ranges.iter().map(|r| to_chars(doc, r)).collect();
+                doc.add_marks(usize::from(style) % MARK_STYLES, list);
+                Response::Done
+            }),
+            Request::ClearMarks { document, style } => self.with(document, |doc, _| {
+                doc.clear_marks(Some(usize::from(style) % MARK_STYLES));
+                Response::Done
+            }),
+            Request::Bookmarks(document) => {
+                self.with(document, |doc, _| Response::Numbers(doc.bookmarked_lines().collect()))
+            }
+            Request::SetBookmarks { document, lines } => self.with(document, |doc, _| {
+                doc.clear_bookmarks();
+                let count = doc.rope().len_lines();
+                for line in lines.into_iter().filter(|line| *line < count).take(MAX_LIST) {
+                    doc.set_bookmark(line);
+                }
+                Response::Done
+            }),
+            Request::Notify { text, tone } => {
+                let tone = match tone {
+                    api::Tone::Info => Tone::Info,
+                    api::Tone::Success => Tone::Success,
+                    api::Tone::Error => Tone::Error,
+                };
+                self.app.toast(tone, text.chars().take(500).collect::<String>());
+                Ok(Response::Done)
+            }
+            Request::SetStatus(status) => {
+                let status: String = status.chars().take(80).collect();
+                self.app.plugins.status = (!status.is_empty()).then_some(status);
+                Ok(Response::Done)
+            }
+            Request::ShowPanel {
+                panel,
+                title,
+                mut widgets,
+            } => {
+                widgets.truncate(MAX_LIST);
+                self.show_panel(plugin, panel, title, widgets);
+                Ok(Response::Done)
+            }
+            Request::HidePanel(panel) => {
+                self.app
+                    .plugins
+                    .panels
+                    .retain(|p| !(p.plugin == plugin && p.id == panel));
+                if self.app.plugins.panels.is_empty() && self.app.settings.panel == Some(Panel::Plugins) {
+                    self.app.settings.panel = None;
+                }
+                Ok(Response::Done)
+            }
+            Request::RunAction(id) => {
+                let action = Action::ALL.iter().copied().find(|a| a.id() == id && is_allowed(*a));
+                let action = action.ok_or_else(|| format!("action not available: {id}"))?;
+                let ctx = self.app.jobs.ctx().clone();
+                self.app.run(&ctx, action.into());
+                Ok(Response::Done)
+            }
+            Request::LoadData(key) => Ok(Response::Text(self.data(plugin).remove(&key))),
+            Request::StoreData { key, value } => self.store_data(plugin, key, value),
+            Request::ReadClipboard => Ok(Response::Text(crate::platform::clipboard_text())),
+            Request::WriteClipboard(text) => {
+                self.app.copy_text(text);
+                Ok(Response::Done)
+            }
+            Request::ReadFile(path) => {
+                let limit = self.app.settings.large_file_mb * 1024 * 1024;
+                let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
+                if size > limit.min(64 * 1024 * 1024) {
+                    return Err("file too large".into());
+                }
+                let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+                Ok(Response::Text(Some(
+                    encoding::detect(&bytes).decode(&bytes).into_owned(),
+                )))
+            }
+            Request::WriteFile { path, text } => {
+                file::write_atomic(Path::new(&path), text.as_bytes()).map_err(|e| e.to_string())?;
+                Ok(Response::Done)
+            }
+            Request::ListFolder(path) => {
+                let entries = std::fs::read_dir(path).map_err(|e| e.to_string())?;
+                let mut names: Vec<String> = entries.flatten().take(MAX_LIST).map(|e| file_name(&e.path())).collect();
+                names.sort();
+                Ok(Response::Names(names))
+            }
+            Request::OpenFile(path) => {
+                let id = self
+                    .app
+                    .open_path(Path::new(&path))
+                    .ok_or("the file cannot be opened")?;
+                Ok(Response::Document(Some(plugin_id(id))))
+            }
         }
     }
 
-    fn show_completion(&mut self, view: ViewId, list: CompletionList) {
-        let head = self.doc(view).map_or(0, |d| d.selections(pane_of(view)).primary().head);
-        if list.items.is_empty() {
-            return;
+    fn edit(&mut self, document: api::DocumentId, edits: Vec<api::Edit>) -> Answer {
+        let (open, pane) = self.open(document)?;
+        if open.doc.is_read_only() {
+            return Err("the document is read-only".into());
         }
-        self.app.completion = Some(crate::app::completion::Popup {
-            items: list.items,
-            selected: 0,
-            start: head.saturating_sub(list.typed),
-            source: crate::app::completion::Source::Words,
-            plugin_list: list.user_list,
-        });
-    }
-
-    fn cancel_completion(&mut self, _: ViewId) {
-        self.app.completion = None;
-    }
-
-    fn accept_completion(&mut self, _: ViewId) {
-        self.app.accept_completion();
-    }
-
-    fn completion(&self, _: ViewId) -> Option<String> {
-        self.app
-            .completion
-            .as_ref()
-            .and_then(|p| p.items.get(p.selected).cloned())
-    }
-
-    fn show_call_tip(&mut self, _: ViewId, _: usize, text: &str) {
-        self.app.hint = Some(crate::app::completion::Hint {
-            signatures: vec![text.to_owned()],
-            index: 0,
-            argument: usize::MAX,
-        });
-    }
-
-    fn cancel_call_tip(&mut self, _: ViewId) {
-        self.app.hint = None;
-    }
-
-    fn call_tip_active(&self, _: ViewId) -> bool {
-        self.app.hint.is_some()
-    }
-}
-
-fn alias(name: &str) -> Option<Command> {
-    let action = match name {
-        "new-file" => Action::New,
-        "open-file" => Action::Open,
-        "close-file" => Action::Close,
-        "close-all-to-left" => Action::CloseLeft,
-        "close-all-to-right" => Action::CloseRight,
-        "print-now" => Action::Print,
-        "save-copy-as" => Action::SaveCopy,
-        "delete-file" => Action::Trash,
-        "rename-file" => Action::Rename,
-        "open-containing-folder" => Action::OpenContaining,
-        "open-alternate-terminal" => Action::OpenTerminal,
-        "restore-last-closed" => Action::RestoreClosed,
-        "open-folder-as-workspace" => Action::OpenFolder,
-        "open-in-default-viewer" => Action::OpenDefault,
-        "indent" => Action::IndentMore,
-        "unindent" => Action::IndentLess,
-        "upper-case" => Action::CaseUpper,
-        "lower-case" => Action::CaseLower,
-        "proper-case" => Action::CaseProper,
-        "proper-case-blend" => Action::CaseProperBlend,
-        "sentence-case" => Action::CaseSentence,
-        "sentence-case-blend" => Action::CaseSentenceBlend,
-        "invert-case" => Action::CaseInvert,
-        "random-case" => Action::CaseRandom,
-        "toggle-line-comment" => Action::CommentToggle,
-        "set-line-comment" => Action::CommentAdd,
-        "remove-line-comment" => Action::CommentRemove,
-        "remove-block-comment" => Action::BlockUncomment,
-        "trim-all" => Action::TrimAndJoin,
-        "leading-spaces-to-tabs" => Action::SpacesToTabsLeading,
-        "toggle-read-only" => Action::ReadOnly,
-        "toggle-file-read-only" => Action::FileReadOnly,
-        "copy-full-path" => Action::CopyPath,
-        "copy-file-name" => Action::CopyName,
-        "copy-directory" => Action::CopyDir,
-        "clipboard-history" => Action::ClipboardPanel,
-        "remove-empty-lines" => Action::RemoveEmpty,
-        "remove-blank-lines" => Action::RemoveBlank,
-        "insert-line-above" => Action::InsertAbove,
-        "insert-line-below" => Action::InsertBelow,
-        "remove-consecutive-duplicates" => Action::RemoveConsecutive,
-        "remove-duplicate-lines" => Action::RemoveDuplicates,
-        "sort-lexical-ascending" => Action::SortLexAsc,
-        "sort-lexical-descending" => Action::SortLexDesc,
-        "sort-caseless-ascending" => Action::SortCaseAsc,
-        "sort-caseless-descending" => Action::SortCaseDesc,
-        "sort-locale-ascending" => Action::SortLocaleAsc,
-        "sort-locale-descending" => Action::SortLocaleDesc,
-        "sort-integer-ascending" => Action::SortIntAsc,
-        "sort-integer-descending" => Action::SortIntDesc,
-        "sort-decimal-comma-ascending" => Action::SortCommaAsc,
-        "sort-decimal-comma-descending" => Action::SortCommaDesc,
-        "sort-decimal-dot-ascending" => Action::SortDotAsc,
-        "sort-decimal-dot-descending" => Action::SortDotDesc,
-        "sort-length-ascending" => Action::SortLenAsc,
-        "sort-length-descending" => Action::SortLenDesc,
-        "sort-random" => Action::ShuffleLines,
-        "insert-short-date" | "insert-custom-date" => Action::InsertDateShort,
-        "insert-long-date" => Action::InsertDateLong,
-        "open-selected-file" => Action::OpenSelection,
-        "search-on-internet" => Action::SearchWeb,
-        "select-all-occurrences" => Action::MultiSelectAll,
-        "select-next-occurrence" => Action::MultiSelectNext,
-        "undo-last-occurrence" => Action::MultiSelectUndo,
-        "skip-occurrence" => Action::MultiSelectSkip,
-        "function-completion" => Action::CompleteFunction,
-        "word-completion" => Action::CompleteWord,
-        "path-completion" => Action::CompletePath,
-        "start-recording" | "stop-recording" => Action::MacroRecord,
-        "play-macro" => Action::MacroPlay,
-        "save-macro" => Action::MacroSave,
-        "run-macro-multiple" => Action::MacroRepeat,
-        "go-to-line" => Action::GoTo,
-        "go-to-matching-brace" => Action::GoToBrace,
-        "select-between-braces" => Action::SelectBrace,
-        "find-next-volatile" => Action::FindNext,
-        "find-previous-volatile" => Action::FindPrevious,
-        "select-and-find-next" => Action::SelectFindNext,
-        "select-and-find-previous" => Action::SelectFindPrevious,
-        "cut-bookmarked-lines" => Action::CutBookmarked,
-        "copy-bookmarked-lines" => Action::CopyBookmarked,
-        "paste-to-bookmarked-lines" => Action::PasteBookmarked,
-        "delete-bookmarked-lines" => Action::RemoveBookmarked,
-        "delete-unbookmarked-lines" => Action::RemoveUnbookmarked,
-        "mark" => Action::MarkDialog,
-        "clear-all-styles" => Action::ClearMarks,
-        "find-characters-in-range" => Action::FindCharacters,
-        "next-search-result" => Action::NextResult,
-        "previous-search-result" => Action::PreviousResult,
-        "search-results" => Action::ResultsPanel,
-        "clear-change-history" => Action::ClearChanges,
-        "show-whitespace" => Action::ShowSpaces,
-        "sync-vertical-scroll" => Action::SyncVertical,
-        "sync-horizontal-scroll" => Action::SyncHorizontal,
-        "folder-panel" => Action::WorkspacePanel,
-        "project-panel1" | "project-panel2" | "project-panel3" => Action::ProjectPanel,
-        "focus-other-view" => Action::FocusOther,
-        "move-to-other-view" => Action::MoveToOther,
-        "clone-to-other-view" => Action::CloneToOther,
-        "move-to-new-instance" => Action::MoveToInstance,
-        "open-in-new-instance" => Action::OpenInInstance,
-        "follow-file" => Action::Monitor,
-        "convert-to-cr-lf" => Action::EolCrlf,
-        "convert-to-lf" => Action::EolLf,
-        "convert-to-cr" => Action::EolCr,
-        "style-settings" => Action::StyleConfigurator,
-        "user-language-editor" => Action::DefineLanguage,
-        "shortcut-settings" => Action::ShortcutMapper,
-        "encode-utf8" => return Some(Command::SetEncoding("utf-8".into())),
-        "encode-utf8-bom" => return Some(Command::SetEncoding("utf-8-bom".into())),
-        "encode-utf16-be" => return Some(Command::SetEncoding("utf-16be-bom".into())),
-        "encode-utf16-le" => return Some(Command::SetEncoding("utf-16le-bom".into())),
-        "convert-to-legacy" => return Some(Command::ConvertEncoding("windows-1252".into())),
-        "convert-to-utf8" => return Some(Command::ConvertEncoding("utf-8".into())),
-        "convert-to-utf8-bom" => return Some(Command::ConvertEncoding("utf-8-bom".into())),
-        "convert-to-utf16-be" => return Some(Command::ConvertEncoding("utf-16be-bom".into())),
-        "convert-to-utf16-le" => return Some(Command::ConvertEncoding("utf-16le-bom".into())),
-        _ => {
-            let style = name.strip_prefix("mark-all-style").map(|n| (MarkAction::All, n));
-            let clear = name.strip_prefix("clear-style").map(|n| (MarkAction::Clear, n));
-            let (action, number) = style.or(clear)?;
-            return Some(Command::Mark(action, number.parse::<u8>().ok()?.checked_sub(1)?));
-        }
-    };
-    Some(action.into())
-}
-
-fn translate(command: HostCommand) -> Option<Command> {
-    match command {
-        HostCommand::FoldLevel(level) => Some(Command::FoldLevel(level)),
-        HostCommand::UnfoldLevel(level) => Some(Command::UnfoldLevel(level)),
-        HostCommand::SelectTab(n) => Some(Command::SelectTab(n.max(1))),
-        HostCommand::SetLanguage(language) => Some(Command::SetLanguage(language.name().to_lowercase())),
-        HostCommand::SetUserLanguage(_) | HostCommand::SetCharacterSet(_) => None,
-        named => {
-            let id = named.name().replace('-', "_");
-            let same = Action::ALL.iter().copied().find(|a| a.id() == id);
-            same.map(Command::Action).or_else(|| alias(named.name()))
-        }
-    }
-}
-
-impl WorkspacePort for Port<'_> {
-    fn active_view(&self) -> ViewId {
-        view_of(self.app.focused)
-    }
-
-    fn active_buffer(&self) -> BufferId {
-        self.app.current_id().map(buffer).unwrap_or_default()
-    }
-
-    fn buffers(&self, view: ViewId) -> Vec<BufferId> {
-        self.app.panes[pane_of(view) as usize]
-            .tabs
-            .iter()
-            .copied()
-            .map(buffer)
-            .collect()
-    }
-
-    fn active_index(&self, view: ViewId) -> Option<usize> {
-        let pane = &self.app.panes[pane_of(view) as usize];
-        pane.current().map(|_| pane.active)
-    }
-
-    fn buffer_info(&self, id: BufferId) -> Option<BufferInfo> {
-        let doc = &self.app.docs.get(&self.document(id)?)?.doc;
-        let encoding = ENCODINGS
-            .iter()
-            .find(|e| e.1 == doc.encoding.id)
-            .map_or(Encoding::Legacy, |e| e.0);
-        let path = doc.path.as_ref().map(|p| p.display().to_string());
-        Some(BufferInfo {
-            untitled: path.is_none(),
-            path: path.unwrap_or_else(|| doc.title.clone()),
-            language: Language::from_name(&doc.language).unwrap_or(Language::PLAIN),
-            encoding,
-            eol: eol_out(doc.eol),
-            dirty: doc.is_modified(),
-            read_only: doc.is_read_only(),
-        })
-    }
-
-    fn open(&mut self, path: &str) -> bool {
-        self.app.open_path(Path::new(path)).is_some()
-    }
-
-    fn activate(&mut self, view: ViewId, index: usize) -> bool {
-        let pane = pane_of(view);
-        let exists = index < self.app.panes[pane as usize].tabs.len();
-        self.app.activate(pane, index);
-        exists
-    }
-
-    fn save(&mut self, id: BufferId) -> bool {
-        self.document(id).is_some_and(|id| self.app.save(id))
-    }
-
-    fn save_all(&mut self) -> bool {
-        self.app.save_all();
-        true
-    }
-
-    fn save_as(&mut self, id: BufferId, path: &str, copy: bool) -> bool {
-        let Some(id) = self.document(id) else {
-            return false;
-        };
-        if copy {
-            self.app.save_copy(id, Path::new(path));
-            return true;
-        }
-        self.app.save_to(id, PathBuf::from(path))
-    }
-
-    fn reload(&mut self, id: BufferId, confirm: bool) -> bool {
-        let Some(id) = self.document(id) else {
-            return false;
-        };
-        let dirty = self.app.docs.get(&id).is_some_and(|d| d.doc.is_modified());
-        if confirm && dirty {
-            self.app.dialogs.changed_files.push(id);
-            return false;
-        }
-        self.app.reload(id, None);
-        true
-    }
-
-    fn set_language(&mut self, id: BufferId, language: Language) -> bool {
-        let Some(id) = self.document(id) else {
-            return false;
-        };
-        let name = language.name().to_lowercase();
-        self.app.set_language(id, if name == "normal" { "" } else { &name });
-        true
-    }
-
-    fn set_encoding(&mut self, id: BufferId, wanted: Encoding) -> bool {
-        let name = ENCODINGS.iter().find(|e| e.0 == wanted).map(|e| e.1);
-        let chosen = name.and_then(encoding::by_id);
-        let open = self.document(id).and_then(|id| self.app.docs.get_mut(&id));
-        let (Some(chosen), Some(open)) = (chosen, open) else {
-            return false;
-        };
-        open.doc.encoding = chosen;
-        open.doc.mark_unsaved();
-        true
-    }
-
-    fn set_buffer_eol(&mut self, id: BufferId, eol: bytepad_plugin_api::Eol) -> bool {
-        let Some(open) = self.document(id).and_then(|id| self.app.docs.get_mut(&id)) else {
-            return false;
-        };
-        open.doc.set_eol(Pane::Main, eol_in(eol));
-        true
-    }
-
-    fn mark_dirty(&mut self, id: BufferId) {
-        if let Some(open) = self.document(id).and_then(|id| self.app.docs.get_mut(&id)) {
-            open.doc.mark_unsaved();
-        }
-    }
-
-    fn rename_untitled(&mut self, id: BufferId, name: &str) -> bool {
-        let Some(open) = self.document(id).and_then(|id| self.app.docs.get_mut(&id)) else {
-            return false;
-        };
-        if open.doc.path.is_none() {
-            open.doc.title = name.to_owned();
-        }
-        open.doc.path.is_none()
-    }
-
-    fn run_command(&mut self, command: HostCommand) -> bool {
-        let Some(command) = translate(command) else {
-            return false;
-        };
-        let ctx = self.app.jobs_ctx();
-        self.app.run(&ctx, command);
-        true
-    }
-
-    fn set_status(&mut self, _: StatusField, text: &str) {
-        self.app.toast(Tone::Info, text);
-    }
-
-    fn panel_visible(&self, panel: Panel) -> bool {
-        match panel {
-            Panel::Toolbar => self.app.settings.show_toolbar,
-            Panel::StatusBar => self.app.settings.show_status_bar,
-            Panel::DocumentList => self.app.is_checked(Action::DocumentList),
-            Panel::TabBar | Panel::MenuBar => true,
-        }
-    }
-
-    fn set_panel_visible(&mut self, panel: Panel, visible: bool) {
-        match panel {
-            Panel::Toolbar => self.app.settings.show_toolbar = visible,
-            Panel::StatusBar => self.app.settings.show_status_bar = visible,
-            Panel::DocumentList if self.panel_visible(panel) != visible => self.act(Action::DocumentList),
-            _ => {}
-        }
-    }
-
-    fn find_in_files(&mut self, directory: &str, filter: &str) {
-        self.app.find.directory = directory.to_owned();
-        self.app.find.filters = filter.to_owned();
-        self.app.open_find(crate::ui::dialogs::FindTab::Files);
-    }
-
-    fn auto_indent(&self) -> bool {
-        self.app.settings.auto_indent
-    }
-
-    fn macro_status(&self) -> i64 {
-        i64::from(self.app.recorder.active)
-    }
-
-    fn take_notifications(&mut self) -> Vec<EditorNotification> {
-        self.app.changes()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn most_host_commands_have_an_equivalent() {
-        let missing: Vec<_> = HostCommand::NAMED
-            .iter()
-            .filter(|c| translate(**c).is_none())
-            .map(|c| c.name())
+        let edits: Vec<_> = edits
+            .into_iter()
+            .map(|edit| {
+                let range = to_chars(&open.doc, &edit.range);
+                (range.start, range.end, open.doc.eol.convert(&edit.text))
+            })
             .collect();
-        assert!(missing.len() <= 20, "{missing:?}");
+        let tx = Transaction::replace_all(open.doc.rope(), edits);
+        open.doc.apply(pane, tx, None, EditKind::Other);
+        Ok(Response::Done)
+    }
+
+    fn show_panel(&mut self, plugin: &str, id: String, title: String, widgets: Vec<Widget>) {
+        let panels = &mut self.app.plugins.panels;
+        let new = PluginPanel {
+            plugin: plugin.to_owned(),
+            id,
+            title,
+            widgets,
+        };
+        match panels.iter_mut().find(|p| p.plugin == new.plugin && p.id == new.id) {
+            Some(panel) => *panel = new,
+            None => {
+                panels.push(new);
+                self.app.settings.panel = Some(Panel::Plugins);
+            }
+        }
+    }
+
+    fn data(&self, plugin: &str) -> BTreeMap<String, String> {
+        crate::settings::load(&self.app.paths.plugin_config().join(format!("{plugin}.json")))
+    }
+
+    fn store_data(&mut self, plugin: &str, key: String, value: Option<String>) -> Answer {
+        let mut data = self.data(plugin);
+        match value {
+            Some(value) => data.insert(key, value),
+            None => data.remove(&key),
+        };
+        if data.iter().map(|(k, v)| k.len() + v.len()).sum::<usize>() > MAX_DATA {
+            return Err("too much stored data".into());
+        }
+        let path = self.app.paths.plugin_config().join(format!("{plugin}.json"));
+        crate::settings::store(&path, &data).map_err(|e| e.to_string())?;
+        Ok(Response::Done)
     }
 }

@@ -1,11 +1,13 @@
 use super::{App, Tone, jobs::Purpose};
-use crate::{cli::FileTarget, editor::OpenDocument, plugins::Notice, settings::FileWatch};
+use crate::plugins::plugin_id;
+use crate::{cli::FileTarget, editor::OpenDocument, settings::FileWatch};
 use bytepad_core::{
     document::{DiskStamp, Document, DocumentId, Pane},
     encoding::{self, TextEncoding},
     file, text,
 };
 use bytepad_i18n::t;
+use bytepad_plugin::Event;
 use std::{
     collections::VecDeque,
     fs,
@@ -57,8 +59,7 @@ impl App {
         id
     }
 
-    pub fn insert_document(&mut self, mut doc: Document, pane: Pane) {
-        doc.enable_journal(self.plugins.is_some());
+    pub fn insert_document(&mut self, doc: Document, pane: Pane) {
         let id = doc.id();
         let open = OpenDocument::new(doc, &self.registry);
         self.docs.insert(id, open);
@@ -117,7 +118,9 @@ impl App {
             self.remove_document(old);
         }
         self.remember(path);
-        self.notify(Notice::Opened(id));
+        self.notify(Event::DocumentOpened {
+            document: plugin_id(id),
+        });
         Some(id)
     }
 
@@ -187,7 +190,9 @@ impl App {
     pub fn set_language(&mut self, id: DocumentId, language: &str) {
         if let Some(open) = self.docs.get_mut(&id) {
             open.set_language(language, &self.registry);
-            self.notify(Notice::Language(id));
+            self.notify(Event::LanguageChanged {
+                document: plugin_id(id),
+            });
         }
     }
 
@@ -241,6 +246,9 @@ impl App {
     }
 
     pub fn save_to(&mut self, id: DocumentId, path: PathBuf) -> bool {
+        self.notify(Event::BeforeSave {
+            document: plugin_id(id),
+        });
         let Some(open) = self.docs.get(&id) else {
             return false;
         };
@@ -255,7 +263,6 @@ impl App {
     }
 
     pub fn write_document(&mut self, id: DocumentId, path: PathBuf, bytes: &[u8]) -> bool {
-        self.notify(Notice::BeforeSave(id));
         if self.settings.backup && path.exists() {
             let mut backup = path.clone().into_os_string();
             backup.push(".bak");
@@ -288,7 +295,9 @@ impl App {
         if renamed {
             self.remember(path);
         }
-        self.notify(Notice::Saved(id));
+        self.notify(Event::DocumentSaved {
+            document: plugin_id(id),
+        });
         true
     }
 
@@ -523,7 +532,6 @@ impl App {
     }
 
     pub fn remove_document(&mut self, id: DocumentId) {
-        self.notify(Notice::Closing(id));
         for pane in Pane::ALL {
             self.remove_tab(pane, id);
         }
@@ -533,7 +541,9 @@ impl App {
             self.remember(path);
         }
         self.snapshot_revisions.remove(&id);
-        self.notify(Notice::Closed(id));
+        self.notify(Event::DocumentClosed {
+            document: plugin_id(id),
+        });
         if self.panes[0].tabs.is_empty() {
             self.new_document();
         } else {

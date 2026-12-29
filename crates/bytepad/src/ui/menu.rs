@@ -810,28 +810,22 @@ fn runs(app: &mut App, ui: &mut Ui) {
 }
 
 fn plugins(app: &mut App, ui: &mut Ui) {
-    let list = app.plugins.as_ref().map(|p| p.list().to_vec()).unwrap_or_default();
-    for plugin in &list {
-        submenu(ui, plugin.name.as_str(), |ui| {
-            for command in &plugin.commands {
-                if command.separator {
-                    separator(ui);
-                    continue;
-                }
-                let hint = command
-                    .shortcut
-                    .as_ref()
-                    .and_then(crate::plugins::shortcut_label)
-                    .unwrap_or_default();
-                if item(ui, &command.name, &hint, command.checked, true) {
-                    app.run(&ui.ctx().clone(), Command::Plugin(command.id.0 as u32));
+    let entries = app.plugin_commands();
+    if entries.is_empty() {
+        return;
+    }
+    for group in entries.chunk_by(|a, b| a.plugin == b.plugin) {
+        submenu(ui, &group[0].plugin, |ui| {
+            for entry in group {
+                let hint = entry.shortcut.map(|s| s.label()).unwrap_or_default();
+                if item(ui, &entry.title, &hint, false, true) {
+                    app.focus_editor = true;
+                    app.run(&ui.ctx().clone(), entry.command.clone());
                 }
             }
         });
     }
-    if !list.is_empty() {
-        separator(ui);
-    }
+    separator(ui);
 }
 
 pub fn editor_context(app: &mut App, ui: &mut Ui) {

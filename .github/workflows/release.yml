@@ -21,18 +21,16 @@ jobs:
       - uses: actions/checkout@v4
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libgtk-3-dev
-      - run: rustup toolchain install stable --profile minimal
+      - run: rustup toolchain install stable --profile minimal -t wasm32-unknown-unknown
       - run: cargo test --workspace
       - run: cargo build --release -p bytepad
-      - if: runner.os == 'Windows'
-        run: cargo build --release -p bytepad-plugin-host
       - name: Package
         shell: bash
         run: |
           mkdir -p dist/BytePad
           case "$RUNNER_OS" in
             Windows)
-              cp target/release/bytepad.exe target/release/bytepad-plugin-host.exe dist/BytePad/
+              cp target/release/bytepad.exe dist/BytePad/
               (cd dist && 7z a ../bytepad-${{ matrix.name }}.zip BytePad) ;;
             macOS)
               app=dist/BytePad/BytePad.app/Contents

@@ -8,6 +8,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     changed_file(app, ctx);
     lossy(app, ctx);
     replace_everywhere(app, ctx);
+    install_plugin(app, ctx);
 }
 
 fn unsaved(app: &mut App, ctx: &egui::Context) {
@@ -180,4 +181,48 @@ pub fn save_all(app: &mut App, ctx: &egui::Context) -> bool {
             keep
         },
     )
+}
+
+fn install_plugin(app: &mut App, ctx: &egui::Context) {
+    let Some((path, manifest)) = app.dialogs.install_plugin.clone() else {
+        return;
+    };
+    let keep = window(
+        app,
+        ctx,
+        "install_plugin",
+        t!("plugin.install_title"),
+        460.0,
+        |app, ui| {
+            ui.label(t!(
+                "plugin.install_question",
+                name = manifest.name,
+                version = manifest.version
+            ));
+            if !manifest.description.is_empty() {
+                super::super::muted(ui, manifest.description.as_str());
+            }
+            ui.add_space(8.0);
+            if manifest.permissions.is_empty() {
+                ui.label(t!("plugin.no_permissions"));
+            } else {
+                ui.colored_label(app.theme.warning, t!("plugin.permissions"));
+                for permission in &manifest.permissions {
+                    ui.label(format!("• {}", crate::plugins::permission_label(*permission)));
+                }
+            }
+            let mut keep = true;
+            footer(ui, |ui| {
+                if primary(ui, app, t!("plugin.confirm"), true) {
+                    app.install_plugin(&path);
+                    keep = false;
+                }
+                keep &= !secondary(ui, t!("prompt.cancel"));
+            });
+            keep
+        },
+    );
+    if !keep {
+        app.dialogs.install_plugin = None;
+    }
 }

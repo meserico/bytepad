@@ -26,6 +26,11 @@ fn assign(app: &mut App, command: &Command, shortcut: Option<Shortcut>) {
                 app.settings.shortcuts.insert(action.id().into(), shortcut);
             }
         }
+        Command::Plugin { plugin, command } => {
+            app.settings
+                .shortcuts
+                .insert(crate::plugins::shortcut_key(plugin, command), shortcut);
+        }
         Command::RunMacro(name) => {
             if let Some(saved) = app.automation.macros.get_mut(name) {
                 saved.shortcut = shortcut;
@@ -43,11 +48,15 @@ fn assign(app: &mut App, command: &Command, shortcut: Option<Shortcut>) {
     app.rebuild_shortcuts();
 }
 
-fn describe(command: &Command) -> String {
+fn describe(app: &App, command: &Command) -> String {
     match command {
         Command::Action(action) => format!("{}: {}", action.group().label(), action.label()),
         Command::RunMacro(name) => format!("{}: {name}", t!("menu.macro")),
         Command::RunSaved(name) => format!("{}: {name}", t!("menu.run")),
+        Command::Plugin { .. } => {
+            let entry = app.plugin_commands().into_iter().find(|e| e.command == *command);
+            entry.map(|e| format!("{}: {}", e.plugin, e.title)).unwrap_or_default()
+        }
         _ => String::new(),
     }
 }
@@ -85,7 +94,9 @@ fn capture(app: &mut App, ui: &Ui, command: &Command) {
         return;
     }
     let other = app.shortcuts.get(&shortcut).filter(|c| *c != command).cloned();
-    app.dialogs.shortcuts.conflict = other.as_ref().map(|o| t!("shortcuts.replaced", command = describe(o)));
+    app.dialogs.shortcuts.conflict = other
+        .as_ref()
+        .map(|o| t!("shortcuts.replaced", command = describe(app, o)));
     if let Some(other) = other {
         assign(app, &other, None);
     }
@@ -119,11 +130,13 @@ pub fn show(app: &mut App, ctx: &egui::Context) -> bool {
             .runs
             .iter()
             .map(|(n, r)| (Command::RunSaved(n.clone()), r.shortcut));
+        let plugins = app.plugin_commands().into_iter().map(|e| (e.command, e.shortcut));
         let rows: Vec<(Command, Option<Shortcut>, String)> = actions
+            .chain(plugins)
             .chain(macros)
             .chain(runs)
             .map(|(command, shortcut)| {
-                let label = describe(&command);
+                let label = describe(app, &command);
                 (command, shortcut, label)
             })
             .filter(|(_, shortcut, label)| {

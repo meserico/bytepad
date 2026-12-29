@@ -1,7 +1,6 @@
 use super::{App, Tone, files::CloseScope, jobs::Purpose, tools};
 use crate::{
     command::{Action, Command, MarkAction},
-    plugins::Notice,
     settings::{Panel, Step},
     ui::dialogs::Dialog,
 };
@@ -169,7 +168,7 @@ impl App {
     pub fn run(&mut self, ctx: &egui::Context, command: Command) {
         let recordable = match &command {
             Command::Action(action) => Self::records(*action),
-            Command::Mark(..) | Command::FoldLevel(_) | Command::UnfoldLevel(_) => true,
+            Command::Mark(..) | Command::FoldLevel(_) | Command::UnfoldLevel(_) | Command::Plugin { .. } => true,
             _ => false,
         };
         if self.recorder.active && recordable {
@@ -222,7 +221,7 @@ impl App {
                 }
                 self.settings.theme = id;
                 self.apply_appearance(ctx);
-                self.notify(Notice::Theme(self.theme.dark));
+                self.notify(bytepad_plugin::Event::ThemeChanged { dark: self.theme.dark });
             }
             Command::OpenPath(path) => {
                 self.open_path(&path);
@@ -237,11 +236,7 @@ impl App {
                     self.launch(&command);
                 }
             }
-            Command::Plugin(id) => {
-                if let Some(plugins) = &mut self.plugins {
-                    plugins.run(id);
-                }
-            }
+            Command::Plugin { plugin, command } => self.run_plugin(&plugin, command),
         }
         ctx.request_repaint();
     }

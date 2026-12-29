@@ -24,16 +24,16 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 | `bytepad-core` | UI-free editing engine: text, selections, undo, encodings, search, line operations, sessions, settings |
 | `bytepad-syntax` | Language definitions, highlighting, folding, completion words, symbols, user languages |
 | `bytepad-i18n` | Message catalogs and lookup |
-| `bytepad-plugin-api` | Plugin wire protocol, editor port, native-message adapter |
-| `bytepad-plugin-host` | Separate Windows process that loads binary plugins |
-| `bytepad-plugin-sample` | Tiny binary plugin used by the host tests |
+| `bytepad-plugin` | Plugin SDK and the event, request and response types |
+| `bytepad-plugin-runtime` | Loads plugins and runs them in a WebAssembly sandbox |
 | `bytepad` | The desktop application (egui) |
+| `plugins/text-tools` | Example plugin, also used by the tests |
 
 ## Commands
 
 ```sh
 cargo test --workspace
 cargo clippy --workspace --all-targets
-cargo check --target x86_64-pc-windows-gnu -p bytepad-plugin-host
+cargo build --profile plugin --target wasm32-unknown-unknown -p text-tools
 cargo run -p bytepad
 ```

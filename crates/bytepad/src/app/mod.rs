@@ -107,7 +107,7 @@ pub struct App {
     pub shortcuts: HashMap<Shortcut, Command>,
     pub begin_select: Option<usize>,
     pub added_carets: Vec<bytepad_core::selection::Selections>,
-    pub plugins: Option<crate::plugins::PluginHost>,
+    pub plugins: crate::plugins::Plugins,
     pub window_title: String,
     pub next_id: u64,
     pub untitled: u32,
@@ -164,7 +164,7 @@ impl App {
             shortcuts: HashMap::new(),
             begin_select: None,
             added_carets: Vec::new(),
-            plugins: None,
+            plugins: Default::default(),
             window_title: String::new(),
             next_id: 1,
             untitled: 0,
@@ -189,9 +189,7 @@ impl App {
         for (path, error) in broken {
             app.toast(Tone::Error, format!("{}: {error}", path.display()));
         }
-        if app.settings.plugins_enabled {
-            app.plugins = crate::plugins::PluginHost::start(&app.paths, &app.settings, app.theme.dark, ctx);
-        }
+        app.load_plugins();
         app
     }
 
@@ -216,7 +214,11 @@ impl App {
             .iter()
             .filter_map(|(name, saved)| Some((saved.shortcut?, Command::RunSaved(name.clone()))));
         let tabs = (1..=9u8).filter_map(|n| Some((Shortcut::parse(&format!("Ctrl+{n}"))?, Command::SelectTab(n))));
-        self.shortcuts = tabs.chain(actions).chain(macros).chain(runs).collect();
+        let plugins = self
+            .plugin_commands()
+            .into_iter()
+            .filter_map(|entry| Some((entry.shortcut?, entry.command)));
+        self.shortcuts = tabs.chain(plugins).chain(actions).chain(macros).chain(runs).collect();
     }
 
     pub fn shortcut(&self, action: Action) -> Option<Shortcut> {
@@ -304,7 +306,7 @@ impl App {
 
     fn poll_background(&mut self, ctx: &egui::Context) {
         self.handle_jobs(ctx);
-        self.poll_plugins();
+        self.poll_plugins(ctx);
         let now = Instant::now();
         self.toasts.retain(|t| t.until > now);
         if let Some(next) = self.toasts.iter().map(|t| t.until).min() {
@@ -661,9 +663,6 @@ impl eframe::App for App {
         if self.persist {
             self.store_session();
             self.store_settings();
-        }
-        if let Some(plugins) = self.plugins.take() {
-            plugins.stop();
         }
     }
 }

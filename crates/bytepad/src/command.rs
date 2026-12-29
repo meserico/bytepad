@@ -339,7 +339,7 @@ pub enum Command {
     OpenPath(std::path::PathBuf),
     RunMacro(String),
     RunSaved(String),
-    Plugin(u32),
+    Plugin { plugin: String, command: String },
 }
 
 impl From<Action> for Command {

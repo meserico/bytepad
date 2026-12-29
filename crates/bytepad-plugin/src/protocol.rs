@@ -1,0 +1,287 @@
+use serde::{Deserialize, Serialize};
+use std::ops::Range;
+
+pub const API_VERSION: u32 = 1;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
+pub struct DocumentId(pub u64);
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EventKind {
+    Startup,
+    DocumentOpened,
+    DocumentActivated,
+    DocumentClosed,
+    BeforeSave,
+    DocumentSaved,
+    LanguageChanged,
+    TextChanged,
+    SelectionChanged,
+    CharacterTyped,
+    ThemeChanged,
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Event {
+    Startup {
+        locale: String,
+        dark: bool,
+    },
+    Command {
+        id: String,
+    },
+    Panel {
+        panel: String,
+        widget: String,
+        value: Value,
+    },
+    DocumentOpened {
+        document: DocumentId,
+    },
+    DocumentActivated {
+        document: DocumentId,
+    },
+    DocumentClosed {
+        document: DocumentId,
+    },
+    BeforeSave {
+        document: DocumentId,
+    },
+    DocumentSaved {
+        document: DocumentId,
+    },
+    LanguageChanged {
+        document: DocumentId,
+    },
+    TextChanged {
+        document: DocumentId,
+    },
+    SelectionChanged {
+        document: DocumentId,
+    },
+    CharacterTyped {
+        character: char,
+    },
+    ThemeChanged {
+        dark: bool,
+    },
+}
+
+impl Event {
+    pub fn kind(&self) -> Option<EventKind> {
+        Some(match self {
+            Self::Command { .. } | Self::Panel { .. } => return None,
+            Self::Startup { .. } => EventKind::Startup,
+            Self::DocumentOpened { .. } => EventKind::DocumentOpened,
+            Self::DocumentActivated { .. } => EventKind::DocumentActivated,
+            Self::DocumentClosed { .. } => EventKind::DocumentClosed,
+            Self::BeforeSave { .. } => EventKind::BeforeSave,
+            Self::DocumentSaved { .. } => EventKind::DocumentSaved,
+            Self::LanguageChanged { .. } => EventKind::LanguageChanged,
+            Self::TextChanged { .. } => EventKind::TextChanged,
+            Self::SelectionChanged { .. } => EventKind::SelectionChanged,
+            Self::CharacterTyped { .. } => EventKind::CharacterTyped,
+            Self::ThemeChanged { .. } => EventKind::ThemeChanged,
+        })
+    }
+}
+
+#[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Value {
+    #[default]
+    Clicked,
+    Text(String),
+    Checked(bool),
+    Selected(usize),
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Widget {
+    Heading(String),
+    Label(String),
+    Separator,
+    Button {
+        id: String,
+        label: String,
+    },
+    Input {
+        id: String,
+        label: String,
+        value: String,
+    },
+    Checkbox {
+        id: String,
+        label: String,
+        value: bool,
+    },
+    List {
+        id: String,
+        items: Vec<String>,
+        selected: Option<usize>,
+    },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct Selection {
+    pub anchor: usize,
+    pub caret: usize,
+}
+
+impl Selection {
+    pub fn range(&self) -> Range<usize> {
+        self.anchor.min(self.caret)..self.anchor.max(self.caret)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.anchor == self.caret
+    }
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub struct DocumentInfo {
+    pub id: DocumentId,
+    pub title: String,
+    pub path: Option<String>,
+    pub language: String,
+    pub encoding: String,
+    pub line_ending: String,
+    pub modified: bool,
+    pub read_only: bool,
+    pub length: usize,
+    pub lines: usize,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tone {
+    #[default]
+    Info,
+    Success,
+    Error,
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub struct Edit {
+    pub range: Range<usize>,
+    pub text: String,
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Request {
+    Active,
+    Documents,
+    Info(DocumentId),
+    Activate(DocumentId),
+    NewDocument {
+        text: String,
+        language: String,
+    },
+    SetLanguage {
+        document: DocumentId,
+        language: String,
+    },
+    Text {
+        document: DocumentId,
+        range: Option<Range<usize>>,
+    },
+    Lines {
+        document: DocumentId,
+        range: Range<usize>,
+    },
+    LineAt {
+        document: DocumentId,
+        position: usize,
+    },
+    LineStart {
+        document: DocumentId,
+        line: usize,
+    },
+    Edit {
+        document: DocumentId,
+        edits: Vec<Edit>,
+    },
+    Selections(DocumentId),
+    SetSelections {
+        document: DocumentId,
+        selections: Vec<Selection>,
+    },
+    Mark {
+        document: DocumentId,
+        style: u8,
+        ranges: Vec<Range<usize>>,
+    },
+    ClearMarks {
+        document: DocumentId,
+        style: u8,
+    },
+    Bookmarks(DocumentId),
+    SetBookmarks {
+        document: DocumentId,
+        lines: Vec<usize>,
+    },
+    Notify {
+        text: String,
+        tone: Tone,
+    },
+    SetStatus(String),
+    ShowPanel {
+        panel: String,
+        title: String,
+        widgets: Vec<Widget>,
+    },
+    HidePanel(String),
+    RunAction(String),
+    LoadData(String),
+    StoreData {
+        key: String,
+        value: Option<String>,
+    },
+    ReadClipboard,
+    WriteClipboard(String),
+    ReadFile(String),
+    WriteFile {
+        path: String,
+        text: String,
+    },
+    ListFolder(String),
+    OpenFile(String),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Permission {
+    Files,
+    Clipboard,
+}
+
+impl Request {
+    pub fn permission(&self) -> Option<Permission> {
+        match self {
+            Self::ReadClipboard | Self::WriteClipboard(_) => Some(Permission::Clipboard),
+            Self::ReadFile(_) | Self::WriteFile { .. } | Self::ListFolder(_) | Self::OpenFile(_) => {
+                Some(Permission::Files)
+            }
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Response {
+    Done,
+    Document(Option<DocumentId>),
+    Documents(Vec<DocumentInfo>),
+    Info(DocumentInfo),
+    Text(Option<String>),
+    Names(Vec<String>),
+    Number(usize),
+    Numbers(Vec<usize>),
+    Selections(Vec<Selection>),
+    Failed(String),
+}

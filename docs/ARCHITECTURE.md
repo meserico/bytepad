@@ -6,7 +6,7 @@ The UI depends on the engine crates; the engine crates never depend on the UI.
 bytepad (egui) ──> bytepad-core
        ├─────────> bytepad-syntax
        ├─────────> bytepad-i18n
-       └─────────> bytepad-plugin-api <══ pipe ══> bytepad-plugin-host (Windows process) ──> plugin DLLs
+       └─────────> bytepad-plugin-runtime ──> plugin.wasm (sandbox, built with bytepad-plugin)
 ```
 
 ## Text model
@@ -19,7 +19,7 @@ Highlighting is line based. The lexer turns a line and an entry state into spans
 
 ## Plugins
 
-Binary plugins expect to live inside a Windows process and to talk to an editor control through window messages. They run in `bytepad-plugin-host`, a small separate process that owns the windows they need and forwards messages over a pipe. A crashing plugin cannot take the editor or unsaved text down. On Linux and macOS the same host can run through Wine.
+Plugins are WebAssembly modules run by an interpreter inside BytePad. The only door out of the sandbox is one function that carries a request. Calling it suspends the plugin; the runtime checks the permission, asks the application, which implements the `Host` trait, and resumes the plugin with the answer. No reference to the editor is ever held by plugin code, so there is no locking and no `unsafe` on the host side. Modules are compiled lazily and only when an event or command needs them. See [PLUGINS.md](PLUGINS.md).
 
 ## Design patterns
 
@@ -29,12 +29,12 @@ Binary plugins expect to live inside a Windows process and to talk to an editor 
 | Memento | Undo history, session snapshots |
 | Strategy | Search modes, line sort orders, lexers |
 | State | Lexer state, macro recorder |
-| Adapter | Plugin messages to `EditorPort`, imported user languages |
+| Adapter | Plugin requests to editor operations, imported user languages |
 | Facade | `Document`, `LanguageRegistry` |
 | Flyweight | Interned lexer states, shared language definitions, message catalogs |
 | Factory Method | Lexer creation from a language definition |
-| Proxy | Plugin client standing in for the remote host |
-| Observer | Editor events forwarded to plugins |
+| Proxy | `Editor` in the plugin SDK stands in for the real editor |
+| Observer | Plugins subscribe to editor events in their manifest |
 | Prototype | New user languages cloned from an existing definition |
 | Chain of Responsibility | Language detection: file name, extension, first line |
 | Mediator | The application object coordinates panels, dialogs and documents |

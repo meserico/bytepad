@@ -6,7 +6,7 @@ use bytepad_core::{
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
 };
 
@@ -44,16 +44,18 @@ pub enum Panel {
     FunctionList,
     Clipboard,
     Characters,
+    Plugins,
 }
 
 impl Panel {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Workspace,
         Self::Project,
         Self::DocumentList,
         Self::FunctionList,
         Self::Clipboard,
         Self::Characters,
+        Self::Plugins,
     ];
 }
 
@@ -128,7 +130,7 @@ pub struct Settings {
     pub always_on_top: bool,
     pub shortcuts: BTreeMap<String, Option<Shortcut>>,
     pub plugins_enabled: bool,
-    pub plugin_launcher: Option<PathBuf>,
+    pub disabled_plugins: BTreeSet<String>,
 }
 
 impl Default for Settings {
@@ -212,7 +214,7 @@ impl Default for Settings {
             always_on_top: false,
             shortcuts: BTreeMap::new(),
             plugins_enabled: true,
-            plugin_launcher: None,
+            disabled_plugins: BTreeSet::new(),
         }
     }
 }

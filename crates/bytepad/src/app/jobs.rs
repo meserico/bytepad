@@ -19,7 +19,7 @@ pub enum Purpose {
     ExportRtf,
     ImportLanguage,
     SearchFolder,
-    PluginLauncher,
+    InstallPlugin,
     ProjectFiles,
 }
 
@@ -68,6 +68,9 @@ impl Jobs {
     }
 
     pub fn pick(&self, purpose: Purpose, directory: Option<PathBuf>, name: Option<String>) {
+        if cfg!(test) {
+            return;
+        }
         let mut dialog = rfd::AsyncFileDialog::new();
         if let Some(directory) = directory.filter(|d| d.is_dir()) {
             dialog = dialog.set_directory(directory);
@@ -90,7 +93,7 @@ impl Jobs {
                     finish(purpose, picked.iter().map(|h| h.path().to_owned()).collect());
                 });
             }
-            Purpose::LoadSession | Purpose::ImportLanguage | Purpose::PluginLauncher => {
+            Purpose::LoadSession | Purpose::ImportLanguage | Purpose::InstallPlugin => {
                 let future = dialog.pick_file();
                 std::thread::spawn(move || finish(purpose, single(pollster::block_on(future))));
             }
@@ -157,7 +160,7 @@ impl App {
             }
             Purpose::ImportLanguage => self.import_language(&first),
             Purpose::SearchFolder => self.find.directory = first.display().to_string(),
-            Purpose::PluginLauncher => self.settings.plugin_launcher = Some(first),
+            Purpose::InstallPlugin => self.review_plugin(&first),
             Purpose::ProjectFiles => self.panels.add_project_files(&mut self.projects, paths),
         }
         ctx.request_repaint();

@@ -29,7 +29,6 @@ pub struct Popup {
     pub selected: usize,
     pub start: usize,
     pub source: Source,
-    pub plugin_list: Option<i32>,
 }
 
 pub struct Hint {
@@ -99,7 +98,6 @@ impl App {
             selected: 0,
             start,
             source,
-            plugin_list: None,
         })
     }
 
@@ -191,10 +189,6 @@ impl App {
         let Some(item) = popup.items.get(popup.selected).cloned() else {
             return;
         };
-        if let Some(list) = popup.plugin_list {
-            self.notify(crate::plugins::Notice::ListChosen(list, item));
-            return;
-        }
         let again = popup.source == Source::Paths && item.ends_with('/');
         self.edit(|doc, pane| {
             let head = doc.selections(pane).primary().head;
@@ -209,7 +203,9 @@ impl App {
     }
 
     pub fn after_typing(&mut self, typed: &str) {
-        self.notify(crate::plugins::Notice::Typed(typed.chars().last().unwrap_or(' ')));
+        if let Some(character) = typed.chars().last() {
+            self.notify(bytepad_plugin::Event::CharacterTyped { character });
+        }
         if self.settings.parameter_hints && (typed.contains(['(', ',', ')']) || self.hint.is_some()) {
             self.show_hint();
         }

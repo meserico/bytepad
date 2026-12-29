@@ -11,7 +11,7 @@ A fast, modern text and source code editor for Linux, Windows and macOS, written
 - More than 50 text encodings, all line ending styles
 - Unsaved work is kept between sessions
 - Light and dark themes with a style configurator, configurable shortcuts and a command palette
-- Compatible with [Windows binary plugins](docs/PLUGINS.md), which run in a separate process so they cannot take your documents down
+- [Plugins](docs/PLUGINS.md) in a single file for every platform, sandboxed and with explicit permissions
 
 ## Build
 
@@ -23,7 +23,6 @@ On Linux you need the development packages of `libxkbcommon` and `wayland`.
 
 ## Known limits
 
-- Plugins need the bundled host process: native on Windows, through Wine on Linux and macOS. Their panels are floating windows, and plugins that draw in the editor or provide their own lexers are not supported.
 - Interface text in Arabic, Hebrew and Persian reads correctly, but the window layout is not mirrored and the editor area shows right-to-left words in logical order.
 - Printing opens the document in the web browser, ready to print.
 

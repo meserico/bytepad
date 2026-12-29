@@ -121,7 +121,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                         cell(app, ui, Action::ReadOnly.label(), false);
                     }
                     cell(app, ui, &selected.unwrap_or(size), false);
-                    if let Some(status) = app.plugins.as_ref().and_then(|p| p.status.clone()) {
+                    if let Some(status) = app.plugins.status.clone() {
                         cell(app, ui, &status, false);
                     }
                 });

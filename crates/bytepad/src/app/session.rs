@@ -212,7 +212,6 @@ impl App {
         doc.color = file.color;
         doc.pinned = file.pinned;
         doc.user_read_only = file.read_only;
-        doc.enable_journal(self.settings.plugins_enabled);
         let id = doc.id();
         let mut open = crate::editor::OpenDocument::new(doc, &self.registry);
         for line in &file.bookmarks {

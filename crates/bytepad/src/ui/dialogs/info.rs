@@ -61,72 +61,71 @@ pub fn summary(app: &mut App, ctx: &egui::Context) -> bool {
 }
 
 pub fn plugins(app: &mut App, ctx: &egui::Context) -> bool {
-    window(app, ctx, "plugins", t!("plugin.title"), 560.0, |app, ui| {
+    window(app, ctx, "plugins", t!("plugin.title"), 580.0, |app, ui| {
         ui.label(t!("plugin.intro"));
         ui.add_space(6.0);
-        let mut enabled = app.settings.plugins_enabled;
-        if ui.checkbox(&mut enabled, t!("plugin.enable")).changed() {
-            app.settings.plugins_enabled = enabled;
-            restart(app, ctx);
+        if ui
+            .checkbox(&mut app.settings.plugins_enabled, t!("plugin.enable"))
+            .changed()
+        {
+            app.load_plugins();
         }
-        let installed = plugins::installed(&app.paths);
-        if installed.is_empty() {
+        let mut toggled = None;
+        let mut removed = None;
+        let registry = &app.plugins.registry;
+        if registry.entries.is_empty() && registry.invalid.is_empty() {
             muted(ui, t!("plugin.none"));
         }
-        ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-            Grid::new("plugins")
-                .num_columns(3)
-                .striped(true)
-                .spacing(vec2(20.0, 8.0))
-                .show(ui, |ui| {
-                    for name in &installed {
-                        let loaded = app
-                            .plugins
-                            .as_ref()
-                            .and_then(|p| p.list().iter().find(|i| i.file.contains(name.as_str())).cloned());
-                        let failed = app
-                            .plugins
-                            .as_ref()
-                            .and_then(|p| p.failures.iter().find(|f| f.0.contains(name.as_str())).cloned());
-                        ui.label(RichText::new(name).strong());
-                        match (&loaded, &failed) {
-                            (Some(info), _) => {
-                                muted(ui, info.version.clone().unwrap_or_default());
-                                ui.colored_label(app.theme.success, t!("plugin.loaded"));
-                            }
-                            (None, Some((_, reason))) => {
-                                muted(ui, "");
-                                ui.colored_label(app.theme.danger, reason);
-                            }
-                            _ => {
-                                muted(ui, "");
-                                muted(ui, t!("plugin.stopped"));
-                            }
-                        }
-                        ui.end_row();
+        ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+            for entry in &registry.entries {
+                let manifest = &entry.manifest;
+                ui.separator();
+                ui.horizontal(|ui| {
+                    let mut on = entry.enabled;
+                    if ui.checkbox(&mut on, RichText::new(&manifest.name).strong()).changed() {
+                        toggled = Some(manifest.id.clone());
                     }
+                    muted(ui, manifest.version.as_str());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(t!("panel.remove")).clicked() {
+                            removed = Some(entry.folder.clone());
+                        }
+                    });
                 });
-        });
-        if plugins::host_path().is_none() {
-            ui.colored_label(app.theme.warning, t!("plugin.no_host"));
-        }
-        if !cfg!(windows) {
-            ui.add_space(6.0);
-            let launcher = plugins::find_launcher(&app.settings);
-            muted(ui, t!("plugin.launcher_hint"));
-            ui.horizontal(|ui| {
-                match launcher {
-                    Some(path) => ui.label(path.display().to_string()),
-                    None => ui.colored_label(app.theme.warning, t!("plugin.no_launcher")),
-                };
-                if ui.button(t!("find.browse")).clicked() {
-                    app.jobs.pick(crate::app::jobs::Purpose::PluginLauncher, None, None);
+                if !manifest.description.is_empty() {
+                    muted(ui, manifest.description.as_str());
                 }
-            });
+                for permission in &manifest.permissions {
+                    ui.colored_label(app.theme.warning, plugins::permission_label(*permission));
+                }
+                if let Some(error) = &entry.stopped {
+                    ui.colored_label(app.theme.danger, t!("plugin.invalid", error = error));
+                }
+            }
+            for (folder, error) in &registry.invalid {
+                ui.separator();
+                ui.label(RichText::new(crate::app::files::file_name(folder)).strong());
+                ui.colored_label(app.theme.danger, t!("plugin.invalid", error = error));
+            }
+        });
+        if let Some(id) = toggled {
+            if !app.settings.disabled_plugins.remove(&id) {
+                app.settings.disabled_plugins.insert(id);
+            }
+            app.load_plugins();
+        }
+        if let Some(folder) = removed {
+            if let Err(error) = trash::delete(folder) {
+                app.toast(crate::app::Tone::Error, error.to_string());
+            }
+            app.load_plugins();
         }
         footer(ui, |ui| {
-            if primary(ui, app, t!("plugin.restart"), true) {
-                restart(app, ctx);
+            if primary(ui, app, t!("plugin.install"), true) {
+                app.jobs.pick(crate::app::jobs::Purpose::InstallPlugin, None, None);
+            }
+            if super::secondary(ui, t!("plugin.restart")) {
+                app.load_plugins();
             }
             if super::secondary(ui, Action::OpenPluginsFolder.label()) {
                 app.run(ctx, Action::OpenPluginsFolder.into());
@@ -134,19 +133,6 @@ pub fn plugins(app: &mut App, ctx: &egui::Context) -> bool {
         });
         true
     })
-}
-
-fn restart(app: &mut App, ctx: &egui::Context) {
-    if let Some(running) = app.plugins.take() {
-        running.stop();
-    }
-    if app.settings.plugins_enabled {
-        app.plugins = plugins::PluginHost::start(&app.paths, &app.settings, app.theme.dark, ctx);
-    }
-    let journal = app.plugins.is_some();
-    for open in app.docs.values_mut() {
-        open.doc.enable_journal(journal);
-    }
 }
 
 pub fn command_line(app: &mut App, ctx: &egui::Context) -> bool {
@@ -177,7 +163,16 @@ pub fn debug_rows(app: &App, ctx: &egui::Context) -> Vec<(String, String)> {
         ("Locale".into(), bytepad_i18n::current().code.into()),
         ("Config".into(), app.paths.config.display().to_string()),
         ("Data".into(), app.paths.data.display().to_string()),
-        ("Plugins".into(), plugins::installed(&app.paths).join(", ")),
+        (
+            "Plugins".into(),
+            app.plugins
+                .registry
+                .entries
+                .iter()
+                .map(|e| format!("{} {}", e.manifest.id, e.manifest.version))
+                .collect::<Vec<_>>()
+                .join(", "),
+        ),
     ]
 }
 

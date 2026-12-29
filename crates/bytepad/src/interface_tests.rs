@@ -382,3 +382,70 @@ fn imported_languages_are_detected_and_persist() {
     let mut again = open(&scratch, &[source], false);
     assert_eq!(app(&mut again).current().unwrap().doc.language, "zed");
 }
+
+fn build_example_plugin(target: &std::path::Path) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let output = root.join("target/plugins");
+    let built = std::process::Command::new(env!("CARGO"))
+        .args([
+            "build",
+            "--quiet",
+            "--profile",
+            "plugin",
+            "--target",
+            "wasm32-unknown-unknown",
+            "-p",
+            "text-tools",
+            "--target-dir",
+        ])
+        .arg(&output)
+        .current_dir(&root)
+        .status()
+        .unwrap();
+    assert!(built.success(), "install the wasm32-unknown-unknown target");
+    fs::create_dir_all(target).unwrap();
+    let module = output.join("wasm32-unknown-unknown/plugin/text_tools.wasm");
+    fs::copy(module, target.join("text_tools.wasm")).unwrap();
+    fs::copy(root.join("plugins/text-tools/plugin.toml"), target.join("plugin.toml")).unwrap();
+}
+
+#[test]
+fn a_real_plugin_edits_shows_a_panel_and_acts_before_saving() {
+    let scratch = Scratch::new();
+    let path = scratch.file("a.txt", "één  \r\ntwo\r\nthree \r\n");
+    build_example_plugin(&scratch.0.join("source"));
+    let mut h = open(&scratch, std::slice::from_ref(&path), false);
+    app(&mut h).review_plugin(&scratch.0.join("source/plugin.toml"));
+    h.run_steps(2);
+    assert!(app(&mut h).dialogs.install_plugin.take().is_some());
+    app(&mut h).install_plugin(&scratch.0.join("source/plugin.toml"));
+    assert_eq!(app(&mut h).plugin_commands().len(), 2);
+    assert!(!app(&mut h).plugins.registry.entries[0].is_running());
+
+    app(&mut h).edit(|doc, pane| doc.select(pane, 0, 10));
+    let command = |id: &str| Command::Plugin {
+        plugin: "text-tools".into(),
+        command: id.into(),
+    };
+    run(&mut h, command("number-lines"));
+    assert_eq!(content(&mut h), "1. één  \r\n2. two\r\nthree \r\n");
+    run(&mut h, Action::Undo);
+    assert_eq!(content(&mut h), "één  \r\ntwo\r\nthree \r\n");
+
+    run(&mut h, command("statistics"));
+    assert_eq!(app(&mut h).settings.panel, Some(Panel::Plugins));
+    assert_eq!(app(&mut h).plugins.panels.len(), 1);
+    let toggle = bytepad_plugin::Event::Panel {
+        panel: "statistics".into(),
+        widget: "trim-on-save".into(),
+        value: bytepad_plugin::Value::Checked(true),
+    };
+    app(&mut h).send_to_plugin("text-tools", toggle);
+    run(&mut h, Action::Save);
+    assert_eq!(fs::read_to_string(&path).unwrap(), "één\r\ntwo\r\nthree\r\n");
+    assert!(app(&mut h).toasts.is_empty());
+
+    app(&mut h).settings.disabled_plugins.insert("text-tools".into());
+    app(&mut h).load_plugins();
+    assert!(app(&mut h).plugin_commands().is_empty());
+}

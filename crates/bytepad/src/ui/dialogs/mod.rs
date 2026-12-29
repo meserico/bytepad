@@ -61,6 +61,7 @@ pub struct Dialogs {
     pub shortcuts: shortcuts::State,
     pub languages: languages::State,
     pub preferences: preferences::State,
+    pub install_plugin: Option<(PathBuf, bytepad_plugin_runtime::Manifest)>,
     pub confirm_open_replace: bool,
     pub confirm_file_replace: bool,
     modal: bool,
@@ -82,6 +83,7 @@ impl Dialogs {
     pub fn captures_keys(&self) -> bool {
         self.modal
             || self.current.is_some()
+            || self.install_plugin.is_some()
             || self.lossy_save.is_some()
             || !self.changed_files.is_empty()
             || self.confirm_file_replace

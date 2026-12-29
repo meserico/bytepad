@@ -453,6 +453,10 @@ pub fn palette(app: &mut App, ctx: &egui::Context) -> bool {
                 )
             })
             .collect();
+        entries.extend(app.plugin_commands().into_iter().map(|e| {
+            let hint = e.shortcut.map(|s| s.label()).unwrap_or_default();
+            (format!("{}: {}", e.plugin, e.title), hint, e.command)
+        }));
         if !wanted.is_empty() {
             let language = crate::command::Group::Language.label();
             entries.extend(app.registry.ids().into_iter().map(|l| {
