@@ -1,6 +1,7 @@
 pub mod find;
 pub mod info;
 pub mod languages;
+pub mod plugins;
 pub mod preferences;
 pub mod prompts;
 pub mod shortcuts;
@@ -61,6 +62,7 @@ pub struct Dialogs {
     pub shortcuts: shortcuts::State,
     pub languages: languages::State,
     pub preferences: preferences::State,
+    pub plugin: Option<crate::plugins::PluginDialog>,
     pub install_plugin: Option<(PathBuf, bytepad_plugin_runtime::Manifest)>,
     pub confirm_open_replace: bool,
     pub confirm_file_replace: bool,
@@ -83,6 +85,7 @@ impl Dialogs {
     pub fn captures_keys(&self) -> bool {
         self.modal
             || self.current.is_some()
+            || self.plugin.is_some()
             || self.install_plugin.is_some()
             || self.lossy_save.is_some()
             || !self.changed_files.is_empty()
@@ -236,7 +239,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
             Dialog::Rename => small::rename(app, ctx),
             Dialog::Palette => small::palette(app, ctx),
             Dialog::Summary => info::summary(app, ctx),
-            Dialog::Plugins => info::plugins(app, ctx),
+            Dialog::Plugins => plugins::show(app, ctx),
             Dialog::CommandLine => info::command_line(app, ctx),
             Dialog::DebugInfo => info::debug(app, ctx),
             Dialog::About => info::about(app, ctx),

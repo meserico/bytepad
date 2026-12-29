@@ -555,22 +555,28 @@ impl App {
     }
 
     pub fn sync_scroll(&mut self, from: Pane) {
-        if !self.is_split() || !(self.settings.sync_vertical || self.settings.sync_horizontal) {
+        if !self.is_split() {
             return;
         }
         let ids = Pane::ALL.map(|p| self.panes[p as usize].current());
         let [Some(source), Some(target)] = [ids[from as usize], ids[from.other() as usize]] else {
             return;
         };
+        let aligned = ids
+            .iter()
+            .flatten()
+            .all(|id| self.docs.get(id).is_some_and(OpenDocument::is_aligned));
+        let vertical = aligned || self.settings.sync_vertical;
+        let horizontal = aligned || self.settings.sync_horizontal;
         let Some(scroll) = self.docs.get(&source).map(|d| d.doc.view(from).scroll) else {
             return;
         };
         if let Some(open) = self.docs.get_mut(&target) {
             let view = open.doc.view_mut(from.other());
-            if self.settings.sync_vertical {
+            if vertical {
                 view.scroll.1 = scroll.1;
             }
-            if self.settings.sync_horizontal {
+            if horizontal {
                 view.scroll.0 = scroll.0;
             }
         }
@@ -596,7 +602,7 @@ impl App {
                 let pane = self.focused;
                 let Some(id) = self.current_id() else { return };
                 if let Some(open) = self.docs.get_mut(&id) {
-                    let width = self.settings.indent_for(&open.doc.language).width;
+                    let width = open.indent(&self.settings).width;
                     self.panes[pane as usize]
                         .view
                         .move_block(&mut open.doc, lines, columns, width);

@@ -14,6 +14,8 @@ mod ui;
 
 #[cfg(test)]
 mod interface_tests;
+#[cfg(test)]
+mod plugin_tests;
 
 use eframe::egui::{ViewportBuilder, vec2};
 use settings::{Paths, Settings};

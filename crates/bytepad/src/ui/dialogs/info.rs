@@ -4,9 +4,9 @@ use super::{
     small::word_count,
     window,
 };
-use crate::{app::App, cli, command::Action, plugins};
+use crate::{app::App, cli, command::Action};
 use bytepad_i18n::t;
-use eframe::egui::{self, Grid, RichText, ScrollArea, Sense, Ui, vec2};
+use eframe::egui::{self, Grid, RichText, Sense, Ui, vec2};
 
 fn table(ui: &mut Ui, id: &str, rows: &[(String, String)]) {
     Grid::new(id).num_columns(2).spacing(vec2(24.0, 7.0)).show(ui, |ui| {
@@ -56,81 +56,6 @@ pub fn summary(app: &mut App, ctx: &egui::Context) -> bool {
             ),
         ]);
         table(ui, "summary", &rows);
-        true
-    })
-}
-
-pub fn plugins(app: &mut App, ctx: &egui::Context) -> bool {
-    window(app, ctx, "plugins", t!("plugin.title"), 580.0, |app, ui| {
-        ui.label(t!("plugin.intro"));
-        ui.add_space(6.0);
-        if ui
-            .checkbox(&mut app.settings.plugins_enabled, t!("plugin.enable"))
-            .changed()
-        {
-            app.load_plugins();
-        }
-        let mut toggled = None;
-        let mut removed = None;
-        let registry = &app.plugins.registry;
-        if registry.entries.is_empty() && registry.invalid.is_empty() {
-            muted(ui, t!("plugin.none"));
-        }
-        ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
-            for entry in &registry.entries {
-                let manifest = &entry.manifest;
-                ui.separator();
-                ui.horizontal(|ui| {
-                    let mut on = entry.enabled;
-                    if ui.checkbox(&mut on, RichText::new(&manifest.name).strong()).changed() {
-                        toggled = Some(manifest.id.clone());
-                    }
-                    muted(ui, manifest.version.as_str());
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(t!("panel.remove")).clicked() {
-                            removed = Some(entry.folder.clone());
-                        }
-                    });
-                });
-                if !manifest.description.is_empty() {
-                    muted(ui, manifest.description.as_str());
-                }
-                for permission in &manifest.permissions {
-                    ui.colored_label(app.theme.warning, plugins::permission_label(*permission));
-                }
-                if let Some(error) = &entry.stopped {
-                    ui.colored_label(app.theme.danger, t!("plugin.invalid", error = error));
-                }
-            }
-            for (folder, error) in &registry.invalid {
-                ui.separator();
-                ui.label(RichText::new(crate::app::files::file_name(folder)).strong());
-                ui.colored_label(app.theme.danger, t!("plugin.invalid", error = error));
-            }
-        });
-        if let Some(id) = toggled {
-            if !app.settings.disabled_plugins.remove(&id) {
-                app.settings.disabled_plugins.insert(id);
-            }
-            app.load_plugins();
-        }
-        if let Some(folder) = removed {
-            if let Err(error) = trash::delete(folder) {
-                app.toast(crate::app::Tone::Error, error.to_string());
-            }
-            app.load_plugins();
-        }
-        footer(ui, |ui| {
-            if primary(ui, app, t!("plugin.install"), true) {
-                app.jobs.pick(crate::app::jobs::Purpose::InstallPlugin, None, None);
-            }
-            if super::secondary(ui, t!("plugin.restart")) {
-                app.load_plugins();
-            }
-            if super::secondary(ui, Action::OpenPluginsFolder.label()) {
-                app.run(ctx, Action::OpenPluginsFolder.into());
-            }
-        });
         true
     })
 }

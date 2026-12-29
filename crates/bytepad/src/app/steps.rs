@@ -96,8 +96,10 @@ impl App {
     }
 
     pub fn indent(&self) -> bytepad_core::edit::Indent {
-        let language = self.current().map(|d| d.doc.language.as_str()).unwrap_or_default();
-        self.settings.indent_for(language)
+        match self.current() {
+            Some(open) => open.indent(&self.settings),
+            None => self.settings.indent_for(""),
+        }
     }
 
     fn type_text(&mut self, typed: &str) {

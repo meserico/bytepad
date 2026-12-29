@@ -211,6 +211,7 @@ impl App {
             Command::SetLocale(code) => {
                 bytepad_i18n::select(&code);
                 self.settings.locale = Some(code);
+                self.load_plugins();
             }
             Command::SetTheme(id) => {
                 let dark = crate::ui::theme::list().find(|t| t.0 == id).is_some_and(|t| t.2);

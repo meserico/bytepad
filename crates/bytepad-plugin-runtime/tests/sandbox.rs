@@ -1,7 +1,6 @@
 use bytepad_plugin::{Event, Permission, Request, Response};
-use bytepad_plugin_runtime::{Host, Limits, Manifest, PluginRegistry, RunError, install};
+use bytepad_plugin_runtime::{Host, Limits, Manifest, PluginRegistry, Root, RunError, install};
 use std::{
-    collections::BTreeSet,
     fs,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU32, Ordering},
@@ -46,7 +45,12 @@ impl Scratch {
             memory: 4 * 1024 * 1024,
             message: 1024 * 1024,
         };
-        PluginRegistry::with_limits(&self.0, &BTreeSet::new(), limits)
+        let root = Root {
+            path: &self.0,
+            builtin: false,
+            enabled: &|_| true,
+        };
+        PluginRegistry::with_limits(&[root], "it", limits)
     }
 }
 
@@ -180,4 +184,22 @@ fn installation_checks_the_module() {
     assert!(install(&file("bad"), &target.0).is_err());
     let found = |path: &Path| path.join("plugin.wasm").is_file();
     assert!(found(&target.0.join("good")) && !found(&target.0.join("bad")));
+}
+
+#[test]
+fn texts_follow_the_locale_and_fall_back_to_english() {
+    let scratch = Scratch::new();
+    scratch.plugin("speaker", "[[commands]]\nid = \"go\"", &module("(i64.const 0)"));
+    let locales = scratch.0.join("locales");
+    fs::create_dir_all(&locales).unwrap();
+    fs::write(
+        locales.join("en.lang"),
+        "speaker.name = Speaker\nspeaker.cmd.go = Go\nother.name = Wrong\n",
+    )
+    .unwrap();
+    fs::write(locales.join("it.lang"), "speaker.name = Oratore\n").unwrap();
+    let registry = scratch.registry();
+    let entry = registry.get("speaker").unwrap();
+    assert_eq!(entry.name(), "Oratore");
+    assert_eq!(entry.command_title(&entry.manifest.commands[0], "it"), "Go");
 }

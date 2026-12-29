@@ -91,21 +91,21 @@ fn refresh(editor: &Editor) -> Result<(), Error> {
     let (scope, text) = if selection.is_empty() {
         (info.title, editor.text(document)?)
     } else {
-        ("Selection".to_owned(), editor.slice(document, selection.range())?)
+        (editor.tr("selection"), editor.slice(document, selection.range())?)
     };
     let words = text.split_whitespace().count();
     let widgets = vec![
         Widget::Heading(scope),
-        Widget::Label(format!("Words: {words}")),
-        Widget::Label(format!("Characters: {}", text.chars().count())),
-        Widget::Label(format!("Lines: {}", text.lines().count())),
-        Widget::Label(format!("Reading time: {} min", words.div_ceil(200))),
+        Widget::Label(editor.tr_with("words", &[("count", &words)])),
+        Widget::Label(editor.tr_with("characters", &[("count", &text.chars().count())])),
+        Widget::Label(editor.tr_with("lines", &[("count", &text.lines().count())])),
+        Widget::Label(editor.tr_with("time", &[("count", &words.div_ceil(200))])),
         Widget::Separator,
         Widget::Checkbox {
             id: TRIM.into(),
-            label: "Trim trailing spaces when saving".into(),
+            label: editor.tr("trim"),
             value: editor.load_data(TRIM)?.is_some(),
         },
     ];
-    editor.show_panel(PANEL, "Statistics", widgets)
+    editor.show_panel(PANEL, editor.tr("title"), widgets)
 }

@@ -1,26 +1,12 @@
 id = "text-tools"
-name = "Text Tools"
 version = "0.1.0"
 api = 1
-description = "Line numbering, trimming on save and live text statistics."
 module = "text_tools.wasm"
 events = ["before_save", "document_activated", "text_changed", "selection_changed"]
 
 [[commands]]
 id = "number-lines"
-title = "Number selected lines"
 shortcut = "Ctrl+Alt+N"
-[commands.titles]
-de = "Ausgewählte Zeilen nummerieren"
-es = "Numerar las líneas seleccionadas"
-fr = "Numéroter les lignes sélectionnées"
-it = "Numera le righe selezionate"
 
 [[commands]]
 id = "statistics"
-title = "Show text statistics"
-[commands.titles]
-de = "Textstatistik anzeigen"
-es = "Mostrar estadísticas del texto"
-fr = "Afficher les statistiques du texte"
-it = "Mostra statistiche del testo"

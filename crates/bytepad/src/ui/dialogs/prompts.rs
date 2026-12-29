@@ -1,5 +1,6 @@
 use super::{footer, primary, secondary, window};
 use crate::app::App;
+use crate::ui::widgets::{draw_all, has_text_area, values};
 use bytepad_i18n::t;
 use eframe::egui;
 
@@ -9,6 +10,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     lossy(app, ctx);
     replace_everywhere(app, ctx);
     install_plugin(app, ctx);
+    plugin_dialog(app, ctx);
 }
 
 fn unsaved(app: &mut App, ctx: &egui::Context) {
@@ -224,5 +226,42 @@ fn install_plugin(app: &mut App, ctx: &egui::Context) {
     );
     if !keep {
         app.dialogs.install_plugin = None;
+    }
+}
+
+fn plugin_dialog(app: &mut App, ctx: &egui::Context) {
+    let Some(mut dialog) = app.dialogs.plugin.take() else {
+        return;
+    };
+    let title = bytepad_i18n::arrange(&dialog.title).into_owned();
+    let mut confirmed = false;
+    let keep = window(app, ctx, "plugin_dialog", &title, 520.0, |app, ui| {
+        let theme = app.theme.clone();
+        let room = ctx.content_rect().height() - 190.0;
+        egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 7.0;
+            draw_all(ui, &theme, &mut dialog.widgets, true);
+        });
+        let enter = !has_text_area(&dialog.widgets) && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        let mut keep = true;
+        footer(ui, |ui| {
+            confirmed = primary(ui, app, &bytepad_i18n::arrange(&dialog.confirm), true) || enter && !dialog.fresh;
+            keep = !secondary(ui, t!("prompt.cancel"));
+        });
+        keep
+    });
+    if confirmed {
+        let values = values(&dialog.widgets);
+        app.focus_editor = true;
+        app.send_to_plugin(
+            &dialog.plugin,
+            bytepad_plugin::Event::Dialog {
+                dialog: dialog.id,
+                values,
+            },
+        );
+    } else if keep {
+        dialog.fresh = false;
+        app.dialogs.plugin = Some(dialog);
     }
 }

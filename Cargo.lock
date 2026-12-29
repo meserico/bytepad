@@ -523,6 +523,7 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "fontique",
+ "getrandom",
  "interprocess",
  "jiff 0.2.46",
  "md-5",
@@ -718,6 +719,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2ec7c5eb7a16992b1904d76c517d170ab353b0e0b3d5a0c81a8a0cd1037893cf"
 dependencies = [
  "bytemuck",
+]
+
+[[package]]
+name = "compare"
+version = "0.1.0"
+dependencies = [
+ "bytepad-plugin",
+ "similar",
 ]
 
 [[package]]
@@ -3318,6 +3327,12 @@ name = "simdutf8"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
+
+[[package]]
+name = "similar"
+version = "2.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbbb5d9659141646ae647b42fe094daf6c6192d1620870b449d9557f748b2daa"
 
 [[package]]
 name = "siphasher"

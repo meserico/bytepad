@@ -2,7 +2,7 @@ mod editor;
 mod protocol;
 mod wire;
 
-pub use editor::Editor;
+pub use editor::{Editor, checked_value, selected_value, text_value};
 pub use protocol::*;
 #[doc(hidden)]
 pub use wire::{allocate, dispatch};

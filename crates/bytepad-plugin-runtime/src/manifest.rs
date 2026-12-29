@@ -20,6 +20,7 @@ pub enum ManifestError {
 #[serde(deny_unknown_fields)]
 pub struct CommandDef {
     pub id: String,
+    #[serde(default)]
     title: String,
     #[serde(default)]
     titles: BTreeMap<String, String>,
@@ -45,6 +46,7 @@ fn default_module() -> String {
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
     pub id: String,
+    #[serde(default)]
     pub name: String,
     pub version: String,
     pub api: u32,

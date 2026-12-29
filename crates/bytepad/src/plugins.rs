@@ -1,12 +1,13 @@
 use crate::{
     app::{App, Tone, files::file_name},
     command::{Action, Command, Group},
-    editor::OpenDocument,
-    settings::Panel,
+    editor::{OpenDocument, decorations::Decorations},
+    settings::{Panel, Paths, Settings},
     shortcut::Shortcut,
 };
 use bytepad_core::{
     document::{Document, DocumentId, MARK_STYLES, Pane},
+    edit::Indent,
     encoding, file,
     history::EditKind,
     selection::{Selection, Selections},
@@ -15,7 +16,7 @@ use bytepad_core::{
 };
 use bytepad_i18n::t;
 use bytepad_plugin::{self as api, Event, Permission, Request, Response, Widget};
-use bytepad_plugin_runtime::{Failure, Host, Manifest, PluginRegistry};
+use bytepad_plugin_runtime::{Failure, Host, Manifest, PluginRegistry, Root};
 use eframe::egui;
 use std::{
     collections::{BTreeMap, VecDeque},
@@ -26,6 +27,7 @@ use std::{
 
 const QUEUE: usize = 64;
 const SETTLE: Duration = Duration::from_millis(150);
+const MAX_GAP: usize = 1_000_000;
 const MAX_LIST: usize = 10_000;
 const MAX_DATA: usize = 8 * 1024 * 1024;
 
@@ -36,11 +38,21 @@ pub struct PluginPanel {
     pub widgets: Vec<Widget>,
 }
 
+#[derive(Clone)]
+pub struct PluginDialog {
+    pub plugin: String,
+    pub id: String,
+    pub title: String,
+    pub confirm: String,
+    pub widgets: Vec<Widget>,
+    pub fresh: bool,
+}
+
 #[derive(Default)]
 pub struct Plugins {
     pub registry: PluginRegistry,
     pub panels: Vec<PluginPanel>,
-    pub status: Option<String>,
+    pub status: BTreeMap<String, String>,
     busy: bool,
     queue: VecDeque<Event>,
     seen: Option<(DocumentId, u64, Selections)>,
@@ -70,16 +82,85 @@ pub fn plugin_id(id: DocumentId) -> api::DocumentId {
 }
 
 impl App {
-    pub fn load_plugins(&mut self) {
-        self.plugins = Plugins::default();
-        if self.settings.plugins_enabled {
-            self.plugins.registry = PluginRegistry::discover(&self.paths.plugins(), &self.settings.disabled_plugins);
-        }
+    pub fn set_plugin_enabled(&mut self, id: &str, enabled: bool) {
+        let Some(entry) = self.plugins.registry.get(id) else {
+            return;
+        };
+        let name = id.to_owned();
+        match (entry.builtin, enabled) {
+            (true, true) => self.settings.enabled_plugins.insert(name),
+            (true, false) => self.settings.enabled_plugins.remove(id),
+            (false, true) => self.settings.disabled_plugins.remove(id),
+            (false, false) => self.settings.disabled_plugins.insert(name),
+        };
+        self.forget_plugin(id);
+        self.plugins.registry.set_enabled(id, enabled);
         self.rebuild_shortcuts();
-        self.notify(Event::Startup {
+        if enabled {
+            let startup = self.startup_event();
+            self.send_if_wanted(id, startup);
+            if let Some(document) = self.current_id().map(plugin_id) {
+                self.send_if_wanted(id, Event::DocumentActivated { document });
+            }
+        }
+    }
+
+    fn send_if_wanted(&mut self, id: &str, event: Event) {
+        let kind = event.kind();
+        let entry = self.plugins.registry.get(id);
+        if entry.is_some_and(|e| kind.is_some_and(|kind| e.manifest.events.contains(&kind))) {
+            self.send_to_plugin(id, event);
+        }
+    }
+
+    fn startup_event(&self) -> Event {
+        Event::Startup {
             locale: bytepad_i18n::current().code.into(),
             dark: self.theme.dark,
-        });
+        }
+    }
+
+    fn forget_plugin(&mut self, id: &str) {
+        self.plugins.panels.retain(|panel| panel.plugin != id);
+        self.plugins.status.remove(id);
+        if self.dialogs.plugin.as_ref().is_some_and(|dialog| dialog.plugin == id) {
+            self.dialogs.plugin = None;
+        }
+        for open in self.docs.values_mut() {
+            open.undecorate(id);
+        }
+    }
+
+    pub fn load_plugins(&mut self) {
+        let ids: Vec<String> = self
+            .plugins
+            .registry
+            .entries
+            .iter()
+            .map(|e| e.manifest.id.clone())
+            .collect();
+        ids.iter().for_each(|id| self.forget_plugin(id));
+        self.plugins = Plugins::default();
+        if self.settings.plugins_enabled {
+            let (own, bundled) = (self.paths.plugins(), Paths::bundled_plugins());
+            let settings = &self.settings;
+            let not_disabled = |id: &str| !settings.disabled_plugins.contains(id);
+            let turned_on = |id: &str| settings.enabled_plugins.contains(id);
+            let mut roots = vec![Root {
+                path: &own,
+                builtin: false,
+                enabled: &not_disabled,
+            }];
+            roots.extend(bundled.iter().map(|path| Root {
+                path,
+                builtin: true,
+                enabled: &turned_on,
+            }));
+            self.plugins.registry = PluginRegistry::discover(&roots, bytepad_i18n::current().code);
+        }
+        self.rebuild_shortcuts();
+        let startup = self.startup_event();
+        self.notify(startup);
     }
 
     pub fn plugin_commands(&self) -> Vec<PluginCommand> {
@@ -91,8 +172,8 @@ impl App {
                     let key = shortcut_key(&entry.manifest.id, &definition.id);
                     let declared = definition.shortcut.as_deref().and_then(Shortcut::parse);
                     PluginCommand {
-                        plugin: entry.manifest.name.clone(),
-                        title: definition.title(locale).to_owned(),
+                        plugin: bytepad_i18n::arrange(entry.name()).into_owned(),
+                        title: bytepad_i18n::arrange(entry.command_title(definition, locale)).into_owned(),
                         shortcut: self.settings.shortcuts.get(&key).copied().unwrap_or(declared),
                         command: Command::Plugin {
                             plugin: entry.manifest.id.clone(),
@@ -149,9 +230,9 @@ impl App {
         self.plugins.registry = registry;
         self.plugins.busy = false;
         self.plugins.seen = self.observe();
-        for Failure { plugin, error } in failures {
+        for Failure { id, plugin, error } in failures {
             let text = if error.is_fatal() {
-                self.plugins.panels.retain(|p| p.plugin != plugin);
+                self.forget_plugin(&id);
                 t!("plugin.crashed", name = plugin)
             } else {
                 format!("{plugin}: {error}")
@@ -216,6 +297,39 @@ impl App {
     }
 }
 
+fn prepare(doc: &Document, wanted: api::Decorations) -> Decorations {
+    let count = doc.rope().len_lines();
+    let mut spans: Vec<_> = wanted
+        .spans
+        .iter()
+        .map(|(range, tone)| (to_chars(doc, range), *tone))
+        .collect();
+    let mut colors: Vec<_> = wanted
+        .colors
+        .iter()
+        .map(|(range, color)| (to_chars(doc, range), *color))
+        .collect();
+    let mut lines: Vec<_> = wanted.lines.into_iter().filter(|(line, _)| *line < count).collect();
+    let mut gaps: Vec<_> = wanted
+        .gaps
+        .into_iter()
+        .filter(|(line, rows)| *line < count && *rows > 0)
+        .collect();
+    spans.sort_by_key(|(range, _)| range.start);
+    colors.sort_by_key(|(range, _)| range.start);
+    lines.sort_by_key(|(line, _)| *line);
+    gaps.sort_by_key(|(line, _)| *line);
+    gaps.iter_mut().for_each(|(_, rows)| *rows = (*rows).min(MAX_GAP));
+    Decorations {
+        lines,
+        spans,
+        colors,
+        gaps,
+        lead: wanted.lead.min(MAX_GAP),
+        aligned: wanted.aligned,
+    }
+}
+
 struct Port<'a> {
     app: &'a mut App,
 }
@@ -260,7 +374,9 @@ fn to_chars(doc: &Document, range: &Range<usize>) -> Range<usize> {
     start..doc.rope().byte_to_char(range.end.min(end)).max(start)
 }
 
-fn describe(doc: &Document) -> api::DocumentInfo {
+fn describe(open: &OpenDocument, settings: &Settings) -> api::DocumentInfo {
+    let doc = &open.doc;
+    let indent = open.indent(settings);
     api::DocumentInfo {
         id: plugin_id(doc.id()),
         title: doc.title.clone(),
@@ -273,6 +389,10 @@ fn describe(doc: &Document) -> api::DocumentInfo {
             Eol::Cr => "cr",
         }
         .into(),
+        indent: api::Indent {
+            width: indent.width,
+            use_spaces: indent.use_spaces,
+        },
         modified: doc.is_modified(),
         read_only: doc.is_read_only(),
         length: doc.rope().len_bytes(),
@@ -310,11 +430,19 @@ impl Port<'_> {
         match request {
             Request::Active => Ok(Response::Document(self.app.current_id().map(plugin_id))),
             Request::Documents => {
-                let mut list: Vec<_> = self.app.docs.values().map(|d| describe(&d.doc)).collect();
+                let mut list: Vec<_> = self
+                    .app
+                    .docs
+                    .values()
+                    .map(|d| describe(d, &self.app.settings))
+                    .collect();
                 list.sort_by_key(|d| d.id.0);
                 Ok(Response::Documents(list))
             }
-            Request::Info(id) => self.with(id, |doc, _| Response::Info(describe(doc))),
+            Request::Info(id) => {
+                let open = self.app.docs.get(&DocumentId(id.0)).ok_or("unknown document")?;
+                Ok(Response::Info(describe(open, &self.app.settings)))
+            }
             Request::Activate(id) => match self.app.activate_document(DocumentId(id.0)) {
                 true => Ok(Response::Done),
                 false => Err("unknown document".into()),
@@ -408,7 +536,11 @@ impl Port<'_> {
             }
             Request::SetStatus(status) => {
                 let status: String = status.chars().take(80).collect();
-                self.app.plugins.status = (!status.is_empty()).then_some(status);
+                if status.is_empty() {
+                    self.app.plugins.status.remove(plugin);
+                } else {
+                    self.app.plugins.status.insert(plugin.to_owned(), status);
+                }
                 Ok(Response::Done)
             }
             Request::ShowPanel {
@@ -429,6 +561,60 @@ impl Port<'_> {
                     self.app.settings.panel = None;
                 }
                 Ok(Response::Done)
+            }
+            Request::ShowDialog {
+                dialog,
+                title,
+                confirm,
+                mut widgets,
+            } => {
+                widgets.truncate(MAX_LIST);
+                self.app.dialogs.plugin = Some(PluginDialog {
+                    plugin: plugin.to_owned(),
+                    id: dialog,
+                    title,
+                    confirm,
+                    widgets,
+                    fresh: true,
+                });
+                Ok(Response::Done)
+            }
+            Request::Decorate { document, decorations } => {
+                let (open, _) = self.open(document)?;
+                open.decorate(plugin, prepare(&open.doc, decorations));
+                Ok(Response::Done)
+            }
+            Request::SideBySide { left, right } => {
+                self.open(left)?;
+                self.open(right)?;
+                self.app.show_side_by_side(DocumentId(left.0), DocumentId(right.0));
+                Ok(Response::Done)
+            }
+            Request::SetIndent { document, indent } => {
+                let (open, _) = self.open(document)?;
+                open.indent = Some(Indent {
+                    width: indent.width.clamp(1, 32),
+                    use_spaces: indent.use_spaces,
+                });
+                Ok(Response::Done)
+            }
+            Request::SetFormat {
+                document,
+                encoding,
+                line_ending,
+            } => self.set_format(document, encoding, line_ending),
+            Request::Translate(key) => Ok(Response::Text(Some(key))),
+            Request::Random(count) => {
+                let words =
+                    (0..count.min(4096).div_ceil(8)).flat_map(|_| bytepad_core::lines::random_u64().to_le_bytes());
+                Ok(Response::Bytes(words.take(count).collect()))
+            }
+            Request::Now => {
+                let now = jiff::Zoned::now();
+                Ok(Response::Time(api::Time {
+                    seconds: now.timestamp().as_second(),
+                    offset: now.offset().seconds(),
+                }))
             }
             Request::RunAction(id) => {
                 let action = Action::ALL.iter().copied().find(|a| a.id() == id && is_allowed(*a));
@@ -490,6 +676,30 @@ impl Port<'_> {
         let tx = Transaction::replace_all(open.doc.rope(), edits);
         open.doc.apply(pane, tx, None, EditKind::Other);
         Ok(Response::Done)
+    }
+
+    fn set_format(&mut self, id: api::DocumentId, encoding: Option<String>, ending: Option<String>) -> Answer {
+        let encoding = match encoding {
+            Some(name) => Some(encoding::ALL.iter().find(|e| e.id == name).ok_or("unknown encoding")?),
+            None => None,
+        };
+        let eol = match ending.as_deref() {
+            Some("lf") => Some(Eol::Lf),
+            Some("crlf") => Some(Eol::Crlf),
+            Some("cr") => Some(Eol::Cr),
+            Some(_) => return Err("unknown line ending".into()),
+            None => None,
+        };
+        self.with(id, |doc, pane| {
+            if let Some(encoding) = encoding.filter(|e| e.id != doc.encoding.id) {
+                doc.encoding = encoding;
+                doc.mark_unsaved();
+            }
+            if let Some(eol) = eol.filter(|eol| *eol != doc.eol) {
+                doc.set_eol(pane, eol);
+            }
+            Response::Done
+        })
     }
 
     fn show_panel(&mut self, plugin: &str, id: String, title: String, widgets: Vec<Widget>) {

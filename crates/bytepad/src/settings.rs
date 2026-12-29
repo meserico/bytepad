@@ -131,6 +131,7 @@ pub struct Settings {
     pub shortcuts: BTreeMap<String, Option<Shortcut>>,
     pub plugins_enabled: bool,
     pub disabled_plugins: BTreeSet<String>,
+    pub enabled_plugins: BTreeSet<String>,
 }
 
 impl Default for Settings {
@@ -215,6 +216,7 @@ impl Default for Settings {
             shortcuts: BTreeMap::new(),
             plugins_enabled: true,
             disabled_plugins: BTreeSet::new(),
+            enabled_plugins: BTreeSet::new(),
         }
     }
 }
@@ -390,6 +392,20 @@ impl Paths {
 
     pub fn plugins(&self) -> PathBuf {
         self.data.join("plugins")
+    }
+
+    pub fn bundled_plugins() -> Option<PathBuf> {
+        let folder = std::env::current_exe()
+            .ok()
+            .and_then(|exe| Some(exe.parent()?.to_owned()));
+        let beside = |tail: &str| folder.as_ref().map(|f| f.join(tail));
+        let places = [
+            std::env::var_os("BYTEPAD_PLUGINS").map(PathBuf::from),
+            beside("plugins"),
+            beside("../share/bytepad/plugins"),
+            beside("../Resources/plugins"),
+        ];
+        places.into_iter().flatten().find(|path| path.join("locales").is_dir())
     }
 
     pub fn plugin_config(&self) -> PathBuf {

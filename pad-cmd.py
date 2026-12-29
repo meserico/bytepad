@@ -134,6 +134,7 @@ class Cargo:
         self.console = console
 
     def run_app(self, release, arguments):
+        os.environ["BYTEPAD_PLUGINS"] = str(self.plugins())
         command = ["cargo", "run", "-p", EXECUTABLE, *(["--release"] if release else []), "--", *arguments]
         return subprocess.call(command, cwd=ROOT)
 
@@ -171,23 +172,27 @@ class Cargo:
     def format(self):
         self.shell.run(["cargo", "fmt", "--all"])
 
-    def plugin(self, name):
-        source = PLUGINS / name
-        if not (source / "plugin.toml").is_file():
-            self.console.fail(f"no plugin named '{name}' in {PLUGINS.relative_to(ROOT)}")
+    def plugins(self):
         self.require_wasm()
-        self.console.step(f"Building the plugin {name}")
-        self.shell.run(["cargo", "build", "--profile", "plugin", "--target", WASM_TARGET, "-p", name])
-        output = ARTIFACTS / "plugins" / name
-        output.mkdir(parents=True, exist_ok=True)
-        module = f"{name.replace('-', '_')}.wasm"
-        shutil.copy(TARGET / WASM_TARGET / "plugin" / module, output / module)
-        shutil.copy(source / "plugin.toml", output)
-        self.console.info(f"{output.relative_to(ROOT)}: choose its plugin.toml in the plugin manager")
+        names = sorted(path.parent.name for path in PLUGINS.glob("*/plugin.toml"))
+        self.console.step(f"Building {len(names)} plugins")
+        command = ["cargo", "build", "--quiet", "--profile", "plugin", "--target", WASM_TARGET, "--target-dir", TARGET / "plugins"]
+        self.shell.run(command + [part for name in names for part in ("-p", name)])
+        folder = TARGET / "bundled-plugins"
+        shutil.rmtree(folder, ignore_errors=True)
+        for name in names:
+            (folder / name).mkdir(parents=True)
+            shutil.copy(PLUGINS / name / "plugin.toml", folder / name)
+            module = f"{name.replace('-', '_')}.wasm"
+            shutil.copy(TARGET / "plugins" / WASM_TARGET / "plugin" / module, folder / name)
+        shutil.copytree(PLUGINS / "locales", folder / "locales")
+        size = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
+        self.console.info(f"{folder.relative_to(ROOT)}  {megabytes(size)}")
+        return folder
 
     def clean(self, everything):
         before = shutil.disk_usage(ROOT).free
-        for path in [ARTIFACTS, *([] if everything else [TARGET / "debug" / "incremental", TARGET / "plugins"])]:
+        for path in [ARTIFACTS, *([] if everything else [TARGET / "debug" / "incremental"])]:
             shutil.rmtree(path, ignore_errors=True)
         if everything:
             self.shell.run(["cargo", "clean", "--quiet"])
@@ -224,6 +229,7 @@ class Packager:
         package = ARTIFACTS / package_name(version, self.system, architecture)
         package.unlink(missing_ok=True)
         self.console.step(f"Packaging {package.name}")
+        self.plugins = self.cargo.plugins()
         getattr(self, f"package_{self.system}")(binary, version, staging, package)
         shutil.rmtree(staging.parent)
         self.console.info(f"{package.relative_to(ROOT)}  {megabytes(package.stat().st_size)}")
@@ -238,11 +244,13 @@ class Packager:
             shutil.copy(source, licenses)
 
     def package_linux(self, binary, version, staging, package):
+        shutil.copytree(self.plugins, staging / "usr" / "share" / EXECUTABLE / "plugins")
         AppImage(self.shell, self.console).build(binary, version, staging, package)
 
     def package_windows(self, binary, version, staging, package):
         shutil.copy2(binary, staging / f"{APP_NAME}.exe")
         self.documents(staging)
+        shutil.copytree(self.plugins, staging / "plugins")
         self.installer(version, staging, package)
 
     def installer(self, version, files, package):
@@ -274,6 +282,7 @@ class Packager:
         for folder in ("MacOS", "Resources"):
             (contents / folder).mkdir(parents=True)
         shutil.copy2(binary, contents / "MacOS" / EXECUTABLE)
+        shutil.copytree(self.plugins, contents / "Resources" / "plugins")
         info = (PACKAGING / "macos" / "Info.plist").read_text(encoding="utf-8")
         (contents / "Info.plist").write_text(info.replace("@VERSION@", version), encoding="utf-8")
         iconset = staging.parent / f"{APP_NAME}.iconset"
@@ -536,8 +545,7 @@ class PadCommand:
         commands.add_parser("lint", help="check the format and run clippy")
         commands.add_parser("format", help="format the code")
         commands.add_parser("check", help="lint and test, exactly what CI runs")
-        plugin = commands.add_parser("plugin", help="build a plugin of the plugins folder")
-        plugin.add_argument("name", nargs="?", default="text-tools")
+        commands.add_parser("plugins", help="build the plugins shipped with the app")
         clean = commands.add_parser("clean", help="free disk space: packages and incremental files")
         clean.add_argument("--all", action="store_true", help="the whole build folder too")
         commands.add_parser("version", help="show the current version")
@@ -632,8 +640,8 @@ class PadCommand:
     def command_check(self, arguments):
         self.check()
 
-    def command_plugin(self, arguments):
-        self.cargo.plugin(arguments.name)
+    def command_plugins(self, arguments):
+        self.cargo.plugins()
 
     def command_clean(self, arguments):
         self.cargo.clean(arguments.all)

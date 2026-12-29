@@ -1,7 +1,9 @@
-use crate::{Host, Limits, Manifest, ManifestError, RunError, instance::Instance, manifest::FILE_NAME};
+use crate::{
+    CommandDef, Host, Limits, Manifest, ManifestError, RunError, instance::Instance, manifest::FILE_NAME,
+    strings::Strings,
+};
 use bytepad_plugin::Event;
 use std::{
-    collections::BTreeSet,
     fs, io,
     path::{Path, PathBuf},
 };
@@ -10,12 +12,21 @@ pub struct PluginEntry {
     pub manifest: Manifest,
     pub folder: PathBuf,
     pub enabled: bool,
+    pub builtin: bool,
     pub stopped: Option<String>,
+    strings: Strings,
     instance: Option<Instance>,
+}
+
+pub struct Root<'a> {
+    pub path: &'a Path,
+    pub builtin: bool,
+    pub enabled: &'a dyn Fn(&str) -> bool,
 }
 
 #[derive(Debug)]
 pub struct Failure {
+    pub id: String,
     pub plugin: String,
     pub error: RunError,
 }
@@ -28,16 +39,23 @@ pub struct PluginRegistry {
 }
 
 impl PluginRegistry {
-    pub fn discover(root: &Path, disabled: &BTreeSet<String>) -> Self {
-        Self::with_limits(root, disabled, Limits::default())
+    pub fn discover(roots: &[Root<'_>], locale: &str) -> Self {
+        Self::with_limits(roots, locale, Limits::default())
     }
 
-    pub fn with_limits(root: &Path, disabled: &BTreeSet<String>, limits: Limits) -> Self {
+    pub fn with_limits(roots: &[Root<'_>], locale: &str, limits: Limits) -> Self {
         let mut registry = Self {
             limits,
             ..Self::default()
         };
-        let mut folders: Vec<PathBuf> = fs::read_dir(root)
+        for root in roots {
+            registry.scan(root, locale);
+        }
+        registry
+    }
+
+    fn scan(&mut self, root: &Root<'_>, locale: &str) {
+        let mut folders: Vec<PathBuf> = fs::read_dir(root.path)
             .into_iter()
             .flatten()
             .flatten()
@@ -47,20 +65,38 @@ impl PluginRegistry {
         folders.sort();
         for folder in folders {
             match Manifest::load(&folder) {
-                Ok(manifest) if registry.get(&manifest.id).is_some() => {
-                    registry.invalid.push((folder, ManifestError::Identifier(manifest.id)));
+                Ok(manifest) if self.get(&manifest.id).is_some() => {
+                    if !root.builtin {
+                        self.invalid.push((folder, ManifestError::Identifier(manifest.id)));
+                    }
                 }
-                Ok(manifest) => registry.entries.push(PluginEntry {
-                    enabled: !disabled.contains(&manifest.id),
-                    manifest,
-                    folder,
-                    stopped: None,
-                    instance: None,
-                }),
-                Err(error) => registry.invalid.push((folder, error)),
+                Ok(manifest) => {
+                    let strings = if folder.join("locales").is_dir() {
+                        Strings::load(&folder, "", locale)
+                    } else {
+                        Strings::load(root.path, &format!("{}.", manifest.id), locale)
+                    };
+                    self.entries.push(PluginEntry {
+                        enabled: (root.enabled)(&manifest.id),
+                        builtin: root.builtin,
+                        manifest,
+                        folder,
+                        stopped: None,
+                        strings,
+                        instance: None,
+                    });
+                }
+                Err(error) => self.invalid.push((folder, error)),
             }
         }
-        registry
+    }
+
+    pub fn set_enabled(&mut self, id: &str, enabled: bool) {
+        if let Some(entry) = self.entries.iter_mut().find(|e| e.manifest.id == id) {
+            entry.enabled = enabled;
+            entry.stopped = None;
+            entry.instance = None;
+        }
     }
 
     pub fn get(&self, id: &str) -> Option<&PluginEntry> {
@@ -94,6 +130,26 @@ impl PluginRegistry {
 }
 
 impl PluginEntry {
+    pub fn name(&self) -> &str {
+        let fallback = if self.manifest.name.is_empty() {
+            &self.manifest.id
+        } else {
+            &self.manifest.name
+        };
+        self.strings.get("name").unwrap_or(fallback)
+    }
+
+    pub fn description(&self) -> &str {
+        self.strings.get("description").unwrap_or(&self.manifest.description)
+    }
+
+    pub fn command_title<'a>(&'a self, command: &'a CommandDef, locale: &str) -> &'a str {
+        let title = Some(command.title(locale))
+            .filter(|t| !t.is_empty())
+            .unwrap_or(&command.id);
+        self.strings.get(&format!("cmd.{}", command.id)).unwrap_or(title)
+    }
+
     pub fn is_active(&self) -> bool {
         self.enabled && self.stopped.is_none()
     }
@@ -114,7 +170,8 @@ impl PluginEntry {
                 self.stopped = Some(error.to_string());
             }
             Failure {
-                plugin: self.manifest.name.clone(),
+                id: self.manifest.id.clone(),
+                plugin: self.name().to_owned(),
                 error,
             }
         })
@@ -125,7 +182,13 @@ impl PluginEntry {
             Some(instance) => instance,
             None => Instance::new(&fs::read(self.folder.join(&self.manifest.module))?, limits)?,
         };
-        let outcome = instance.send(&self.manifest.id, &self.manifest.permissions, event, host);
+        let outcome = instance.send(
+            &self.manifest.id,
+            &self.manifest.permissions,
+            &self.strings,
+            event,
+            host,
+        );
         self.instance = Some(instance);
         outcome
     }
@@ -145,6 +208,12 @@ pub fn install(manifest_file: &Path, root: &Path) -> io::Result<()> {
     for name in [FILE_NAME, "README.md", "LICENSE"] {
         if source.join(name).is_file() {
             fs::copy(source.join(name), target.join(name))?;
+        }
+    }
+    for entry in fs::read_dir(source.join("locales")).into_iter().flatten().flatten() {
+        if entry.path().extension().is_some_and(|e| e == "lang") {
+            fs::create_dir_all(target.join("locales"))?;
+            fs::copy(entry.path(), target.join("locales").join(entry.file_name()))?;
         }
     }
     Ok(())

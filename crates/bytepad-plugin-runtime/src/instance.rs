@@ -1,3 +1,4 @@
+use crate::strings::Strings;
 use bytepad_plugin::{Event, Permission, Request, Response};
 use std::fmt;
 use wasmi::{
@@ -128,6 +129,7 @@ impl Instance {
         &mut self,
         plugin: &str,
         permissions: &[Permission],
+        strings: &Strings,
         event: &Event,
         host: &mut dyn Host,
     ) -> Result<(), RunError> {
@@ -148,6 +150,7 @@ impl Instance {
                 return Err(RunError::Message);
             };
             let response = match serde_json::from_slice::<Request>(&self.read(pointer, len)?) {
+                Ok(Request::Translate(key)) => Response::Text(strings.get(&key).map(str::to_owned)),
                 Ok(request) => match request.permission() {
                     Some(needed) if !permissions.contains(&needed) => {
                         Response::Failed(format!("missing permission: {needed:?}").to_lowercase())

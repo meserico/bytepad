@@ -1,4 +1,7 @@
-use crate::{DocumentId, DocumentInfo, Edit, Error, Request, Response, Selection, Tone, Widget, wire::call};
+use crate::{
+    Decorations, DocumentId, DocumentInfo, Edit, Error, Indent, Request, Response, Selection, Time, Tone, Widget,
+    wire::call,
+};
 use std::ops::Range;
 
 pub struct Editor(());
@@ -181,4 +184,123 @@ impl Editor {
     pub fn open_file(&self, path: impl Into<String>) -> Result<DocumentId, Error> {
         reply!(Request::OpenFile(path.into()), Response::Document(Some(id)) => id)
     }
+
+    pub fn transform(&self, change: impl Fn(&str) -> Result<String, Error>) -> Result<(), Error> {
+        let document = self.active()?;
+        let mut ranges: Vec<_> = self.selections(document)?.iter().map(Selection::range).collect();
+        ranges.retain(|range| !range.is_empty());
+        if ranges.is_empty() {
+            ranges.push(0..self.info(document)?.length);
+        }
+        let mut edits = Vec::new();
+        for range in ranges {
+            let before = self.slice(document, range.clone())?;
+            let text = change(&before)?;
+            if text != before {
+                edits.push(Edit { range, text });
+            }
+        }
+        if edits.is_empty() {
+            Ok(())
+        } else {
+            self.edit(document, edits)
+        }
+    }
+
+    pub fn insert(&self, text: impl Into<String>) -> Result<(), Error> {
+        let text = text.into();
+        self.replace_selections(self.active()?, |_| text.clone())
+    }
+
+    pub fn tr(&self, key: &str) -> String {
+        match call(&Request::Translate(key.to_owned())) {
+            Response::Text(Some(text)) => text,
+            _ => key.to_owned(),
+        }
+    }
+
+    pub fn tr_with(&self, key: &str, arguments: &[(&str, &dyn std::fmt::Display)]) -> String {
+        arguments.iter().fold(self.tr(key), |text, (name, value)| {
+            text.replace(&format!("{{{name}}}"), &value.to_string())
+        })
+    }
+
+    pub fn error(&self, key: &str) -> Error {
+        Error(self.tr(key))
+    }
+
+    pub fn show_dialog(
+        &self,
+        dialog: impl Into<String>,
+        title: impl Into<String>,
+        confirm: impl Into<String>,
+        widgets: Vec<Widget>,
+    ) -> Result<(), Error> {
+        let (dialog, title, confirm) = (dialog.into(), title.into(), confirm.into());
+        done(Request::ShowDialog {
+            dialog,
+            title,
+            confirm,
+            widgets,
+        })
+    }
+
+    pub fn decorate(&self, document: DocumentId, decorations: Decorations) -> Result<(), Error> {
+        done(Request::Decorate { document, decorations })
+    }
+
+    pub fn side_by_side(&self, left: DocumentId, right: DocumentId) -> Result<(), Error> {
+        done(Request::SideBySide { left, right })
+    }
+
+    pub fn set_indent(&self, document: DocumentId, indent: Indent) -> Result<(), Error> {
+        done(Request::SetIndent { document, indent })
+    }
+
+    pub fn set_format(
+        &self,
+        document: DocumentId,
+        encoding: Option<String>,
+        line_ending: Option<String>,
+    ) -> Result<(), Error> {
+        done(Request::SetFormat {
+            document,
+            encoding,
+            line_ending,
+        })
+    }
+
+    pub fn random(&self, count: usize) -> Result<Vec<u8>, Error> {
+        reply!(Request::Random(count), Response::Bytes(bytes) => bytes)
+    }
+
+    pub fn now(&self) -> Result<Time, Error> {
+        reply!(Request::Now, Response::Time(time) => time)
+    }
+}
+
+pub fn text_value<'a>(values: &'a [(String, crate::Value)], id: &str) -> &'a str {
+    values
+        .iter()
+        .find(|(name, _)| name == id)
+        .map_or("", |(_, value)| match value {
+            crate::Value::Text(text) => text.as_str(),
+            _ => "",
+        })
+}
+
+pub fn checked_value(values: &[(String, crate::Value)], id: &str) -> bool {
+    values
+        .iter()
+        .any(|(name, value)| name == id && *value == crate::Value::Checked(true))
+}
+
+pub fn selected_value(values: &[(String, crate::Value)], id: &str) -> usize {
+    values
+        .iter()
+        .find(|(name, _)| name == id)
+        .map_or(0, |(_, value)| match value {
+            crate::Value::Selected(index) => *index,
+            _ => 0,
+        })
 }

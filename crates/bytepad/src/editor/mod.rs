@@ -1,3 +1,4 @@
+pub mod decorations;
 pub mod highlight;
 pub mod input;
 pub mod layout;
@@ -7,14 +8,16 @@ mod pointer;
 mod scroll;
 pub mod view;
 
+use crate::settings::Settings;
 use bytepad_core::{
     document::{DirtyLines, Document, Pane},
+    edit::Indent,
     text,
 };
 use bytepad_syntax::{Language, LanguageRegistry};
 use highlight::Highlighter;
 use line_map::LineMap;
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(PartialEq, Default)]
 struct MapKey {
@@ -22,6 +25,7 @@ struct MapKey {
     wrap: Option<usize>,
     folded: Vec<usize>,
     hidden: Vec<(usize, usize)>,
+    decorations: u64,
 }
 
 pub struct OpenDocument {
@@ -30,6 +34,9 @@ pub struct OpenDocument {
     maps: [LineMap; 2],
     keys: [MapKey; 2],
     pending: [Option<DirtyLines>; 2],
+    pub indent: Option<Indent>,
+    decorations: BTreeMap<String, decorations::Decorations>,
+    decoration_version: u64,
 }
 
 impl OpenDocument {
@@ -40,6 +47,9 @@ impl OpenDocument {
             maps: [LineMap::identity(1), LineMap::identity(1)],
             keys: Default::default(),
             pending: [None; 2],
+            indent: None,
+            decorations: BTreeMap::new(),
+            decoration_version: 0,
         };
         let language = open.doc.language.clone();
         open.set_language(&language, registry);
@@ -85,6 +95,7 @@ impl OpenDocument {
             wrap,
             folded: view.folded.clone(),
             hidden: view.hidden.clone(),
+            decorations: self.decoration_version,
         };
         if key == self.keys[pane as usize] {
             return;
@@ -112,7 +123,7 @@ impl OpenDocument {
         let dirty = dirty?;
         let old = &self.keys[pane as usize];
         let plain = key.folded.is_empty() && key.hidden.is_empty() && old.folded.is_empty() && old.hidden.is_empty();
-        if !plain || old.wrap != key.wrap {
+        if !plain || old.wrap != key.wrap || old.decorations != key.decorations || self.is_aligned() {
             return None;
         }
         let rope = self.doc.rope();
@@ -129,7 +140,8 @@ impl OpenDocument {
     fn build_map(&mut self, pane: Pane, wrap: Option<usize>) -> LineMap {
         let lines = self.doc.rope().len_lines();
         let view = self.doc.view(pane);
-        if wrap.is_none() && view.folded.is_empty() && view.hidden.is_empty() {
+        let aligned = self.is_aligned();
+        if wrap.is_none() && view.folded.is_empty() && view.hidden.is_empty() && !aligned {
             return LineMap::identity(lines);
         }
         let rope = self.doc.rope();
@@ -138,6 +150,11 @@ impl OpenDocument {
             None => vec![1; lines],
         };
         rows.resize(lines, 1);
+        if aligned {
+            for (line, count) in rows.iter_mut().enumerate() {
+                *count += self.gap_after(line) as u32;
+            }
+        }
         for (start, end) in &view.hidden {
             let (first, last) = (rope.char_to_line(*start), rope.char_to_line(*end));
             rows[first..last.max(first + 1).min(lines)].fill(0);
@@ -148,7 +165,15 @@ impl OpenDocument {
                 rows[from..to.min(lines)].fill(0);
             }
         }
-        LineMap::new(rows)
+        LineMap::new(rows).with_lead(self.lead())
+    }
+
+    pub fn text_rows(&self, pane: Pane, line: usize) -> usize {
+        self.map(pane).rows(line).saturating_sub(self.gap_after(line)).max(1)
+    }
+
+    pub fn indent(&self, settings: &Settings) -> Indent {
+        self.indent.unwrap_or_else(|| settings.indent_for(&self.doc.language))
     }
 
     pub fn is_folded(&self, pane: Pane, line: usize) -> bool {

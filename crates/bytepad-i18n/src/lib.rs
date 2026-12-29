@@ -146,6 +146,14 @@ pub fn tr(key: &str) -> &'static str {
     "?"
 }
 
+pub fn arrange(text: &str) -> Cow<'_, str> {
+    if current().right_to_left {
+        bidi::arrange(text)
+    } else {
+        Cow::Borrowed(text)
+    }
+}
+
 pub fn has(key: &str) -> bool {
     catalog(0).contains_key(key)
 }

@@ -68,6 +68,11 @@ impl EditorView {
                 tick(open.doc.rope().char_to_line(mark.start), 4.0, 5.0, color.to_opaque());
             }
         }
+        for decorations in open.decorations() {
+            for (line, tone) in decorations.lines.iter().take(2000) {
+                tick(*line, 7.0, 4.0, super::paint::tone_color(theme, *tone));
+            }
+        }
         for line in open.doc.bookmarked_lines() {
             tick(line, 3.0, 8.0, theme.accent);
         }

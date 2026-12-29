@@ -10,16 +10,16 @@ use eframe::egui::{self, Event, Key, Modifiers, Pos2, Vec2};
 use egui_kittest::{Harness, kittest::Queryable};
 use std::{fs, path::PathBuf};
 
-struct Scratch(PathBuf);
+pub struct Scratch(pub PathBuf);
 
 impl Scratch {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let path = std::env::temp_dir().join(format!("bytepad-ui-{:x}", random_u64()));
         fs::create_dir_all(&path).unwrap();
         Self(fs::canonicalize(path).unwrap())
     }
 
-    fn file(&self, name: &str, content: &str) -> PathBuf {
+    pub fn file(&self, name: &str, content: &str) -> PathBuf {
         let path = self.0.join(name);
         fs::write(&path, content).unwrap();
         path
@@ -32,7 +32,7 @@ impl Drop for Scratch {
     }
 }
 
-fn open(scratch: &Scratch, files: &[PathBuf], persist: bool) -> Harness<'static, Option<App>> {
+pub fn open(scratch: &Scratch, files: &[PathBuf], persist: bool) -> Harness<'static, Option<App>> {
     let paths = Paths::discover(Some(scratch.0.join("profile")));
     let files: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
     let mut harness = Harness::builder()
@@ -59,15 +59,15 @@ fn open(scratch: &Scratch, files: &[PathBuf], persist: bool) -> Harness<'static,
     harness
 }
 
-fn app<'a>(harness: &'a mut Harness<'static, Option<App>>) -> &'a mut App {
+pub fn app<'a>(harness: &'a mut Harness<'static, Option<App>>) -> &'a mut App {
     harness.state_mut().as_mut().unwrap()
 }
 
-fn content(harness: &mut Harness<'static, Option<App>>) -> String {
+pub fn content(harness: &mut Harness<'static, Option<App>>) -> String {
     app(harness).current().unwrap().doc.text().into_owned()
 }
 
-fn run(harness: &mut Harness<'static, Option<App>>, command: impl Into<Command>) {
+pub fn run(harness: &mut Harness<'static, Option<App>>, command: impl Into<Command>) {
     let ctx = harness.ctx.clone();
     app(harness).run(&ctx, command.into());
     harness.run_steps(2);
@@ -385,27 +385,12 @@ fn imported_languages_are_detected_and_persist() {
 
 fn build_example_plugin(target: &std::path::Path) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let output = root.join("target/plugins");
-    let built = std::process::Command::new(env!("CARGO"))
-        .args([
-            "build",
-            "--quiet",
-            "--profile",
-            "plugin",
-            "--target",
-            "wasm32-unknown-unknown",
-            "-p",
-            "text-tools",
-            "--target-dir",
-        ])
-        .arg(&output)
-        .current_dir(&root)
-        .status()
-        .unwrap();
-    assert!(built.success(), "install the wasm32-unknown-unknown target");
     fs::create_dir_all(target).unwrap();
-    let module = output.join("wasm32-unknown-unknown/plugin/text_tools.wasm");
-    fs::copy(module, target.join("text_tools.wasm")).unwrap();
+    fs::copy(
+        crate::plugin_tests::MODULES.join("text_tools.wasm"),
+        target.join("text_tools.wasm"),
+    )
+    .unwrap();
     fs::copy(root.join("plugins/text-tools/plugin.toml"), target.join("plugin.toml")).unwrap();
 }
 
@@ -445,8 +430,7 @@ fn a_real_plugin_edits_shows_a_panel_and_acts_before_saving() {
     assert_eq!(fs::read_to_string(&path).unwrap(), "één\r\ntwo\r\nthree\r\n");
     assert!(app(&mut h).toasts.is_empty());
 
-    app(&mut h).settings.disabled_plugins.insert("text-tools".into());
-    app(&mut h).load_plugins();
+    app(&mut h).set_plugin_enabled("text-tools", false);
     assert!(app(&mut h).plugin_commands().is_empty());
 }
 

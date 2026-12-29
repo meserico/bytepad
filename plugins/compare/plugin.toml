@@ -1,0 +1,20 @@
+id = "compare"
+version = "1.0.0"
+api = 1
+module = "compare.wasm"
+events = ["text_changed", "document_closed"]
+
+[[commands]]
+id = "compare"
+shortcut = "Ctrl+Alt+D"
+
+[[commands]]
+id = "next"
+shortcut = "Alt+PageDown"
+
+[[commands]]
+id = "previous"
+shortcut = "Alt+PageUp"
+
+[[commands]]
+id = "clear"

@@ -37,6 +37,10 @@ pub enum Event {
         widget: String,
         value: Value,
     },
+    Dialog {
+        dialog: String,
+        values: Vec<(String, Value)>,
+    },
     DocumentOpened {
         document: DocumentId,
     },
@@ -72,7 +76,7 @@ pub enum Event {
 impl Event {
     pub fn kind(&self) -> Option<EventKind> {
         Some(match self {
-            Self::Command { .. } | Self::Panel { .. } => return None,
+            Self::Command { .. } | Self::Panel { .. } | Self::Dialog { .. } => return None,
             Self::Startup { .. } => EventKind::Startup,
             Self::DocumentOpened { .. } => EventKind::DocumentOpened,
             Self::DocumentActivated { .. } => EventKind::DocumentActivated,
@@ -101,6 +105,28 @@ pub enum Value {
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Widget {
+    Row(Vec<Widget>),
+    Code(String),
+    TextArea {
+        id: String,
+        label: String,
+        value: String,
+    },
+    Choice {
+        id: String,
+        label: String,
+        options: Vec<String>,
+        selected: usize,
+    },
+    Tree {
+        id: String,
+        nodes: Vec<TreeNode>,
+    },
+    Table {
+        id: String,
+        columns: Vec<String>,
+        rows: Vec<Vec<String>>,
+    },
     Heading(String),
     Label(String),
     Separator,
@@ -123,6 +149,48 @@ pub enum Widget {
         items: Vec<String>,
         selected: Option<usize>,
     },
+}
+
+#[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
+pub struct TreeNode {
+    pub depth: usize,
+    pub label: String,
+    pub detail: String,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LineTone {
+    Added,
+    Removed,
+    Changed,
+    Info,
+    Warning,
+    Error,
+    Muted,
+}
+
+#[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Decorations {
+    pub lines: Vec<(usize, LineTone)>,
+    pub spans: Vec<(Range<usize>, LineTone)>,
+    pub colors: Vec<(Range<usize>, [u8; 3])>,
+    pub gaps: Vec<(usize, usize)>,
+    pub lead: usize,
+    pub aligned: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Indent {
+    pub width: usize,
+    pub use_spaces: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Time {
+    pub seconds: i64,
+    pub offset: i32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -149,6 +217,7 @@ pub struct DocumentInfo {
     pub language: String,
     pub encoding: String,
     pub line_ending: String,
+    pub indent: Indent,
     pub modified: bool,
     pub read_only: bool,
     pub length: usize,
@@ -235,6 +304,32 @@ pub enum Request {
         widgets: Vec<Widget>,
     },
     HidePanel(String),
+    ShowDialog {
+        dialog: String,
+        title: String,
+        confirm: String,
+        widgets: Vec<Widget>,
+    },
+    Decorate {
+        document: DocumentId,
+        decorations: Decorations,
+    },
+    SideBySide {
+        left: DocumentId,
+        right: DocumentId,
+    },
+    SetIndent {
+        document: DocumentId,
+        indent: Indent,
+    },
+    SetFormat {
+        document: DocumentId,
+        encoding: Option<String>,
+        line_ending: Option<String>,
+    },
+    Translate(String),
+    Random(usize),
+    Now,
     RunAction(String),
     LoadData(String),
     StoreData {
@@ -283,5 +378,7 @@ pub enum Response {
     Number(usize),
     Numbers(Vec<usize>),
     Selections(Vec<Selection>),
+    Bytes(Vec<u8>),
+    Time(Time),
     Failed(String),
 }

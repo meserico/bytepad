@@ -576,6 +576,23 @@ impl App {
         }
     }
 
+    pub fn show_side_by_side(&mut self, left: DocumentId, right: DocumentId) {
+        if left == right {
+            return;
+        }
+        for (pane, id) in [(Pane::Main, left), (Pane::Second, right)] {
+            if !self.panes[pane as usize].tabs.contains(&id) {
+                self.panes[pane as usize].tabs.push(id);
+            }
+            self.remove_tab(pane.other(), id);
+        }
+        for (pane, id) in [(Pane::Second, right), (Pane::Main, left)] {
+            if let Some(index) = self.panes[pane as usize].tabs.iter().position(|tab| *tab == id) {
+                self.activate(pane, index);
+            }
+        }
+    }
+
     pub fn move_tab(&mut self, from: (Pane, usize), to: (Pane, usize)) {
         let Some(id) = self.panes[from.0 as usize].tabs.get(from.1).copied() else {
             return;

@@ -1,5 +1,6 @@
 pub struct LineMap {
     len: usize,
+    lead: usize,
     rows: Vec<u32>,
     tree: Vec<u32>,
 }
@@ -8,6 +9,7 @@ impl LineMap {
     pub fn identity(len: usize) -> Self {
         Self {
             len,
+            lead: 0,
             rows: Vec::new(),
             tree: Vec::new(),
         }
@@ -23,9 +25,15 @@ impl LineMap {
         }
         Self {
             len: rows.len(),
+            lead: 0,
             rows,
             tree,
         }
+    }
+
+    pub fn with_lead(mut self, lead: usize) -> Self {
+        self.lead = lead;
+        self
     }
 
     pub fn into_rows(self) -> Vec<u32> {
@@ -50,10 +58,10 @@ impl LineMap {
 
     pub fn row_of(&self, line: usize) -> usize {
         if self.is_identity() {
-            return line.min(self.len);
+            return self.lead + line.min(self.len);
         }
         let mut end = line.min(self.len);
-        let mut sum = 0;
+        let mut sum = self.lead;
         while end > 0 {
             sum += self.tree[end - 1] as usize;
             end &= end - 1;
@@ -62,6 +70,7 @@ impl LineMap {
     }
 
     pub fn line_at(&self, row: usize) -> (usize, usize) {
+        let row = row.saturating_sub(self.lead);
         if self.is_identity() {
             return (row.min(self.len.saturating_sub(1)), 0);
         }

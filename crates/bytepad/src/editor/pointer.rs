@@ -219,9 +219,10 @@ impl EditorView {
     ) {
         let pane = self.pane;
         self.column_block = None;
+        let width = open.indent(settings).width;
         let doc = &mut open.doc;
         if modifiers.alt && !modifiers.command {
-            let column = text::visual_column(doc.rope(), at, settings.indent_for(&doc.language).width);
+            let column = text::visual_column(doc.rope(), at, width);
             self.drag = Some(Drag::Column { from: (line, column) });
             doc.set_caret(pane, at);
             return;

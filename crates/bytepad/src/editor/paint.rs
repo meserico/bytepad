@@ -3,6 +3,7 @@ use super::{
     layout::dim,
     view::{BLINK, EditorView, FOLD_WIDTH, Gutter, Line, MARGIN_WIDTH, Scene, TEXT_PADDING, number_font},
 };
+use crate::ui::theme::Theme;
 use crate::{
     settings::CaretStyle,
     ui::icons::{Icon, centered},
@@ -11,8 +12,10 @@ use bytepad_core::{
     document::{LineChange, Pane},
     text,
 };
+use bytepad_plugin::LineTone;
+use eframe::egui::Color32;
 use eframe::egui::{self, Align2, CornerRadius, FontFamily, FontId, Rect, Stroke, Ui, Vec2, pos2, vec2};
-use std::time::Duration;
+use std::{ops::Range, time::Duration};
 
 impl EditorView {
     pub(super) fn paint_line_end(&self, painter: &egui::Painter, scene: &Scene<'_>, open: &OpenDocument, line: &Line) {
@@ -201,7 +204,7 @@ impl EditorView {
                     color,
                 );
             }
-            let height = open.map(self.pane).rows(line.index).max(1) as f32 * row_height;
+            let height = open.text_rows(self.pane, line.index) as f32 * row_height;
             if settings.show_changes
                 && let Some(change) = open.doc.line_change(line.index)
             {
@@ -287,12 +290,67 @@ pub(super) fn paint_guides(
         }
     }
     for (line, depth) in lines.iter().zip(depths) {
-        let height = open.map(pane).rows(line.index).max(1) as f32 * metrics.row_height;
+        let height = open.text_rows(pane, line.index) as f32 * metrics.row_height;
         let mut column = width;
         while column < depth.unwrap_or(0) {
             let x = (origin + column as f32 * metrics.char_width).round() + 0.5;
             painter.vline(x, line.top..=line.top + height, Stroke::new(1.0, theme.guide));
             column += width;
         }
+    }
+}
+
+pub(super) fn tone_color(theme: &Theme, tone: LineTone) -> Color32 {
+    match tone {
+        LineTone::Added => theme.success,
+        LineTone::Removed | LineTone::Error => theme.danger,
+        LineTone::Changed | LineTone::Warning => theme.warning,
+        LineTone::Info => theme.accent,
+        LineTone::Muted => theme.muted,
+    }
+}
+
+pub(super) fn overlapping<T>(
+    items: &[(Range<usize>, T)],
+    start: usize,
+    end: usize,
+) -> impl Iterator<Item = &(Range<usize>, T)> {
+    let from = items.partition_point(|item| item.0.end < start);
+    items[from..].iter().take_while(move |item| item.0.start <= end)
+}
+
+pub(super) fn paint_line_tones(
+    painter: &egui::Painter,
+    scene: &Scene<'_>,
+    open: &OpenDocument,
+    pane: Pane,
+    lines: &[Line],
+) {
+    let Scene {
+        rect, theme, metrics, ..
+    } = *scene;
+    let band = |top: f32, rows: usize, color: Color32| {
+        let bottom = top + rows as f32 * metrics.row_height;
+        let area = Rect::from_min_max(pos2(rect.left(), top), pos2(scene.text_rect.right(), bottom));
+        painter.rect_filled(area, 0.0, color);
+    };
+    let blank = theme.muted.gamma_multiply(0.1);
+    if let Some(first) = lines.first().filter(|line| line.index == 0) {
+        let lead = open.lead();
+        band(first.top - lead as f32 * metrics.row_height, lead, blank);
+    }
+    for line in lines {
+        let rows = open.text_rows(pane, line.index);
+        for decorations in open.decorations() {
+            if let Ok(index) = decorations.lines.binary_search_by_key(&line.index, |item| item.0) {
+                let color = tone_color(theme, decorations.lines[index].1);
+                band(line.top, rows, color.gamma_multiply(0.15));
+            }
+        }
+        band(
+            line.top + rows as f32 * metrics.row_height,
+            open.gap_after(line.index),
+            blank,
+        );
     }
 }

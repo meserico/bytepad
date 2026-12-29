@@ -3,7 +3,7 @@ use super::{
     highlight::GIANT_LINE,
     input::{EditorEvent, translate},
     layout::{Metrics, Piece},
-    paint::{paint_guides, paint_spaces},
+    paint::{overlapping, paint_guides, paint_line_tones, paint_spaces, tone_color},
     pointer::Drag,
 };
 use crate::{settings::Settings, ui::theme::Theme};
@@ -146,8 +146,8 @@ impl EditorView {
             font,
             char_width,
             row_height,
-            tab_width: settings.indent_for(&open.doc.language).width,
-            wrap: settings.word_wrap.then_some(columns),
+            tab_width: open.indent(settings).width,
+            wrap: (settings.word_wrap && !open.is_aligned()).then_some(columns),
             show_control: settings.show_control,
         }
     }
@@ -277,7 +277,7 @@ impl EditorView {
         let (scroll_x, scroll_y) = *scroll;
 
         let first_row = scroll_y as usize;
-        let (first_line, first_offset) = open.map(pane).line_at(first_row);
+        let (first_line, _) = open.map(pane).line_at(first_row);
         let deadline = Some(Instant::now() + LEX_BUDGET);
         let approximate_last = first_line + self.rows_visible + 2;
         let ready = open.syntax.advance(open.doc.rope(), approximate_last + 1, deadline);
@@ -287,7 +287,8 @@ impl EditorView {
         }
 
         let mut lines: Vec<Line> = Vec::with_capacity(self.rows_visible + 2);
-        let mut top = rect.top() + ((first_row - first_offset) as f64 - scroll_y) as f32 * row_height;
+        let first_top = open.map(pane).row_of(first_line) as f64 - scroll_y;
+        let mut top = rect.top() + first_top as f32 * row_height;
         let mut index = first_line;
         let mut remeasured = false;
         while top < rect.bottom() && index < open.doc.rope().len_lines() {
@@ -313,7 +314,7 @@ impl EditorView {
             let rows = if length > GIANT_LINE {
                 open.map(pane).rows(index)
             } else {
-                pieces.iter().map(Piece::rows).sum()
+                pieces.iter().map(Piece::rows).sum::<usize>() + open.gap_after(index)
             };
             remeasured |= open.map_mut(pane).set(index, rows);
             let width = if length > GIANT_LINE {
@@ -363,9 +364,10 @@ impl EditorView {
             pos2(text_rect.right(), rect.bottom()),
         ));
 
+        paint_line_tones(&painter, &scene, open, pane, &lines);
         if settings.highlight_current_line && selections.is_empty() {
             for line in lines.iter().filter(|l| l.index == caret_line) {
-                let height = open.map(pane).rows(line.index).max(1) as f32 * row_height;
+                let height = open.text_rows(pane, line.index) as f32 * row_height;
                 let area = Rect::from_min_max(
                     pos2(rect.left(), line.top),
                     pos2(rect.right() - SCROLLBAR, line.top + height),
@@ -406,6 +408,11 @@ impl EditorView {
                     }
                 }
             };
+            for decorations in open.decorations() {
+                for (range, tone) in overlapping(&decorations.spans, line.start, end) {
+                    fill(range.clone(), tone_color(theme, *tone).gamma_multiply(0.38), false);
+                }
+            }
             for (style, color) in theme.marks.iter().enumerate() {
                 let marks = doc.marks(style);
                 let from = marks.partition_point(|m| m.end < line.start);
@@ -456,6 +463,19 @@ impl EditorView {
             for piece in &line.pieces {
                 let at = pos2(origin, line.top + piece.first_row as f32 * row_height) + vec2(piece.x, 0.0);
                 text_painter.galley(at, piece.galley.clone(), theme.text);
+            }
+            for decorations in open.decorations() {
+                for (range, [r, g, b]) in overlapping(&decorations.colors, line.start, end) {
+                    let local = range.start.max(line.start) - line.start..range.end.min(end) - line.start;
+                    for piece in &line.pieces {
+                        for area in piece.rects(local.clone(), row_height) {
+                            let area = area.translate(vec2(origin, line.top + piece.first_row as f32 * row_height));
+                            let bar = Rect::from_min_max(pos2(area.left(), area.bottom() - 4.0), area.max);
+                            text_painter.rect_filled(bar, 1.5, Color32::from_rgb(*r, *g, *b));
+                            text_painter.rect_stroke(bar, 1.5, Stroke::new(0.5, theme.muted), StrokeKind::Outside);
+                        }
+                    }
+                }
             }
             if settings.clickable_links && line.content.contains(':') {
                 for link in LINKS.find_iter(&line.content) {
@@ -631,7 +651,13 @@ impl EditorView {
             } else if target >= map.total() {
                 open.doc.len()
             } else {
-                let (line, offset) = map.line_at(target);
+                let (mut line, mut offset) = map.line_at(target);
+                if rows > 0 && offset >= open.text_rows(self.pane, line) {
+                    let next = map.row_of(line) + map.rows(line);
+                    if next < map.total() {
+                        (line, offset) = map.line_at(next);
+                    }
+                }
                 self.position_in_row(ctx, open, theme, &metrics, (line, offset), goal as f32)
             };
             moved.push(Selection::new(if extend { selection.anchor } else { head }, head));
