@@ -1,4 +1,7 @@
+mod bidi;
+
 use std::{
+    borrow::Cow,
     collections::HashMap,
     sync::{
         OnceLock,
@@ -74,15 +77,24 @@ const COUNT: usize = LOCALES.len();
 static CATALOGS: [OnceLock<Catalog>; COUNT] = [const { OnceLock::new() }; COUNT];
 static CURRENT: AtomicUsize = AtomicUsize::new(0);
 
-fn parse(source: &'static str) -> Catalog {
-    source
-        .lines()
-        .filter_map(|line| line.split_once(" = "))
+fn parse(locale: &'static Locale) -> Catalog {
+    let shape = |text: &'static str| -> &'static str {
+        if !locale.right_to_left || text.contains('{') {
+            return text;
+        }
+        match bidi::arrange(text) {
+            Cow::Borrowed(same) => same,
+            Cow::Owned(arranged) => arranged.leak(),
+        }
+    };
+    locale
+        .entries()
+        .map(|(key, text)| (key, shape(text)))
         .collect()
 }
 
 fn catalog(index: usize) -> &'static Catalog {
-    CATALOGS[index].get_or_init(|| parse(LOCALES[index].source))
+    CATALOGS[index].get_or_init(|| parse(&LOCALES[index]))
 }
 
 impl Locale {
@@ -170,7 +182,12 @@ pub fn format(key: &str, arguments: &[(&str, &dyn std::fmt::Display)]) -> String
         }
         rest = after;
     }
-    out + rest
+    out.push_str(rest);
+    if current().right_to_left {
+        bidi::arrange(&out).into_owned()
+    } else {
+        out
+    }
 }
 
 #[macro_export]

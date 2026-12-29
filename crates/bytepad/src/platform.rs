@@ -109,11 +109,10 @@ pub fn open_terminal(directory: &Path) -> io::Result<()> {
         .ok_or_else(|| io::ErrorKind::NotFound.into())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 
-    #[cfg(unix)]
     #[test]
     fn quoting_blocks_injection() {
         assert_eq!(quote("/tmp/a.txt"), "/tmp/a.txt");
