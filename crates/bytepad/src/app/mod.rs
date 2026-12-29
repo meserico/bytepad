@@ -533,7 +533,9 @@ impl App {
         if output.response.drag_started() || output.response.is_pointer_button_down_on() {
             self.settle_undo(pane);
         }
-        output.response.context_menu(|ui| ui::menu::editor_context(self, ui));
+        output
+            .response
+            .context_menu(|ui| ui::menu::context(ui, |ui| ui::menu::editor_context(self, ui)));
         let ctx = ui.ctx().clone();
         for event in output.events {
             self.editor_event(&ctx, event);

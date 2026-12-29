@@ -1,13 +1,13 @@
 use crate::{
     app::{App, Launch, files::CloseScope},
     cli,
-    command::{Action, Command, MarkAction},
+    command::{Action, Command, Group, MarkAction},
     settings::{Panel, Paths, Step},
     ui::dialogs::{Dialog, FindTab},
 };
 use bytepad_core::{document::Pane, lines::random_u64, text};
-use eframe::egui::{Event, Key, Modifiers, Pos2, Vec2};
-use egui_kittest::Harness;
+use eframe::egui::{self, Event, Key, Modifiers, Pos2, Vec2};
+use egui_kittest::{Harness, kittest::Queryable};
 use std::{fs, path::PathBuf};
 
 struct Scratch(PathBuf);
@@ -448,4 +448,35 @@ fn a_real_plugin_edits_shows_a_panel_and_acts_before_saving() {
     app(&mut h).settings.disabled_plugins.insert("text-tools".into());
     app(&mut h).load_plugins();
     assert!(app(&mut h).plugin_commands().is_empty());
+}
+
+#[test]
+fn menus_open_below_the_bar_and_stay_in_the_window() {
+    let scratch = Scratch::new();
+    for height in [700.0, 380.0] {
+        for group in Group::ALL {
+            let mut h = open(&scratch, &[], false);
+            h.set_size(Vec2::new(1100.0, height));
+            h.run_steps(2);
+            let name = group.label();
+            let button = h.get_by_label(name).rect();
+            h.get_by_label(name).click();
+            h.run_steps(4);
+            let menus: Vec<egui::Rect> = h.ctx.memory(|memory| {
+                let layers = memory.areas().visible_layer_ids();
+                let menus = layers.iter().filter(|layer| layer.order == egui::Order::Foreground);
+                menus.filter_map(|layer| memory.area_rect(layer.id)).collect()
+            });
+            assert_eq!(menus.len(), 1, "{name}");
+            let menu = menus[0];
+            assert!(
+                menu.top() >= button.bottom() && menu.bottom() <= height,
+                "{name} {menu:?} {button:?}"
+            );
+            assert!(menu.width() < 460.0, "{name} {menu:?}");
+            if group == Group::Language {
+                assert!(height - menu.bottom() < 40.0, "{menu:?}");
+            }
+        }
+    }
 }

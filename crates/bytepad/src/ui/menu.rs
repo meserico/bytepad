@@ -421,7 +421,6 @@ impl Top {
     }
 
     fn show(&self, app: &mut App, ui: &mut Ui) {
-        prepare(ui);
         match self {
             Self::Group(group) => nodes(app, ui, tree(*group)),
             Self::Encoding => encodings(app, ui),
@@ -429,7 +428,38 @@ impl Top {
     }
 }
 
-pub fn prepare(ui: &mut Ui) {
+const FRAME_SPACE: f32 = 24.0;
+const ROW_HEIGHT: f32 = 27.0;
+
+pub fn below(ui: &Ui, y: f32) -> f32 {
+    ui.ctx().content_rect().bottom() - y
+}
+
+pub fn above(ui: &Ui, y: f32) -> f32 {
+    y - ui.ctx().content_rect().top()
+}
+
+pub fn surface(ui: &mut Ui, room: f32, contents: impl FnOnce(&mut Ui)) {
+    prepare(ui);
+    let height = (room - FRAME_SPACE).max(ROW_HEIGHT);
+    ui.set_max_height(height);
+    ScrollArea::vertical().max_height(height).show(ui, contents);
+}
+
+pub fn context(ui: &mut Ui, contents: impl FnOnce(&mut Ui)) {
+    let room = ui.ctx().content_rect().height();
+    surface(ui, room, contents);
+}
+
+fn free_width(ui: &Ui) -> f32 {
+    if ui.is_sizing_pass() {
+        ui.min_rect().width()
+    } else {
+        ui.available_width()
+    }
+}
+
+fn prepare(ui: &mut Ui) {
     ui.spacing_mut().item_spacing = vec2(0.0, 1.0);
     ui.spacing_mut().button_padding = vec2(10.0, 4.0);
     ui.spacing_mut().interact_size.y = 27.0;
@@ -448,10 +478,7 @@ pub fn prepare(ui: &mut Ui) {
 
 fn submenu(ui: &mut Ui, label: &str, contents: impl FnOnce(&mut Ui)) {
     let gutter = egui::Atom::custom(egui::IdSalt::new("menu_gutter"), vec2(12.0, 1.0));
-    ui.menu_button((gutter, RichText::new(label).size(13.0)), |ui| {
-        prepare(ui);
-        contents(ui);
-    });
+    ui.menu_button((gutter, RichText::new(label).size(13.0)), |ui| context(ui, contents));
 }
 
 pub fn bar(app: &mut App, ui: &mut Ui, limit: f32) {
@@ -470,15 +497,20 @@ pub fn bar(app: &mut App, ui: &mut Ui, limit: f32) {
         ui.spacing_mut().button_padding = vec2(8.0, 5.0);
         if ui.cursor().left() + width <= limit {
             for top in Top::all() {
-                ui.menu_button(RichText::new(top.label()).size(13.0), |ui| top.show(app, ui));
+                let room = below(ui, ui.max_rect().bottom());
+                ui.menu_button(RichText::new(top.label()).size(13.0), |ui| {
+                    surface(ui, room, |ui| top.show(app, ui));
+                });
             }
         } else {
             let gutter = egui::Atom::custom(egui::IdSalt::new("menu_icon"), Vec2::splat(18.0));
+            let room = below(ui, ui.max_rect().bottom());
             let button = ui.menu_button(gutter, |ui| {
-                prepare(ui);
-                for top in Top::all() {
-                    submenu(ui, top.label(), |ui| top.show(app, ui));
-                }
+                surface(ui, room, |ui| {
+                    for top in Top::all() {
+                        submenu(ui, top.label(), |ui| top.show(app, ui));
+                    }
+                });
             });
             let area = Rect::from_center_size(button.response.rect.center(), Vec2::splat(18.0));
             Icon::Menu.paint(ui.painter(), area, app.theme.text);
@@ -504,7 +536,7 @@ fn nodes(app: &mut App, ui: &mut Ui, list: &[Node]) {
 }
 
 pub fn separator(ui: &mut Ui) {
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 9.0), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(vec2(free_width(ui), 9.0), Sense::hover());
     let stroke = egui::Stroke::new(1.0, ui.visuals().widgets.inactive.fg_stroke.color.gamma_multiply(0.14));
     ui.painter().hline(rect.x_range().shrink(6.0), rect.center().y, stroke);
 }
@@ -519,7 +551,7 @@ pub fn item(ui: &mut Ui, label: &str, hint: &str, checked: bool, enabled: bool) 
         .painter()
         .layout_no_wrap(hint.to_owned(), FontId::proportional(11.5), muted);
     let wanted = 28.0 + label_galley.size().x + 28.0 + hint_galley.size().x + 10.0;
-    let size = vec2(wanted.max(ui.available_width()), 27.0);
+    let size = vec2(wanted.max(free_width(ui)), ROW_HEIGHT);
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(size, sense);
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, checked, label));
@@ -688,17 +720,10 @@ pub fn languages(app: &mut App, ui: &mut Ui) {
             );
         } else {
             submenu(ui, &letter.to_string(), |ui| {
-                ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
-                    for info in &all[start..end] {
-                        command_item(
-                            app,
-                            ui,
-                            &info.name,
-                            info.id == current,
-                            Command::SetLanguage(info.id.clone()),
-                        );
-                    }
-                });
+                for info in &all[start..end] {
+                    let command = Command::SetLanguage(info.id.clone());
+                    command_item(app, ui, &info.name, info.id == current, command);
+                }
             });
         }
         start = end;
@@ -774,18 +799,11 @@ fn themes(app: &mut App, ui: &mut Ui) {
 
 fn locales(app: &mut App, ui: &mut Ui) {
     submenu(ui, t!("menu.locale"), |ui| {
-        ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
-            let current = bytepad_i18n::current().code;
-            for locale in bytepad_i18n::LOCALES {
-                command_item(
-                    app,
-                    ui,
-                    locale.name,
-                    locale.code == current,
-                    Command::SetLocale(locale.code.into()),
-                );
-            }
-        });
+        let current = bytepad_i18n::current().code;
+        for locale in bytepad_i18n::LOCALES {
+            let command = Command::SetLocale(locale.code.into());
+            command_item(app, ui, locale.name, locale.code == current, command);
+        }
     });
 }
 
@@ -829,7 +847,6 @@ fn plugins(app: &mut App, ui: &mut Ui) {
 }
 
 pub fn editor_context(app: &mut App, ui: &mut Ui) {
-    prepare(ui);
     nodes(
         app,
         ui,
@@ -869,7 +886,6 @@ pub fn editor_context(app: &mut App, ui: &mut Ui) {
 }
 
 pub fn tab_context(app: &mut App, ui: &mut Ui) {
-    prepare(ui);
     nodes(
         app,
         ui,

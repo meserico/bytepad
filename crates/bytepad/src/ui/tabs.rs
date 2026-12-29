@@ -145,7 +145,7 @@ pub fn show(app: &mut App, ui: &mut Ui, pane: Pane) {
                 .map_or_else(|| doc.title.clone(), |p| p.display().to_string());
             let dragging = response.dragged();
             response.context_menu(|ui| {
-                menu::tab_context(app, ui);
+                menu::context(ui, |ui| menu::tab_context(app, ui));
             });
             if !dragging {
                 response.on_hover_text(tooltip);
@@ -177,8 +177,8 @@ pub fn show(app: &mut App, ui: &mut Ui, pane: Pane) {
 fn tab_list(app: &mut App, ui: &mut Ui, pane: Pane) {
     let response = IconButton::new(Icon::ChevronDown, t!("tabs.list")).size(26.0).show(ui);
     egui::Popup::menu(&response).show(|ui| {
-        menu::prepare(ui);
-        ScrollArea::vertical().max_height(480.0).show(ui, |ui| {
+        let room = menu::below(ui, response.rect.bottom());
+        menu::surface(ui, room, |ui| {
             let tabs = app.panes[pane as usize].tabs.clone();
             for (index, id) in tabs.iter().enumerate() {
                 let Some(open) = app.docs.get(id) else {

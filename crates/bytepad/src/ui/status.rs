@@ -2,7 +2,7 @@ use super::{icons, icons::Icon, menu, theme, window};
 use crate::{app::App, command::Action};
 use bytepad_core::text;
 use bytepad_i18n::t;
-use eframe::egui::{self, Align, CornerRadius, FontId, Layout, Panel, Response, ScrollArea, Sense, Ui, vec2};
+use eframe::egui::{self, Align, CornerRadius, FontId, Layout, Panel, Response, Sense, Ui, vec2};
 
 fn cell(app: &App, ui: &mut Ui, label: &str, interactive: bool) -> Response {
     let galley = ui
@@ -25,8 +25,8 @@ fn popup(response: &Response, contents: impl FnOnce(&mut Ui)) {
     egui::Popup::menu(response)
         .align(egui::RectAlign::TOP_START)
         .show(|ui| {
-            menu::prepare(ui);
-            ScrollArea::vertical().max_height(520.0).show(ui, contents);
+            let room = menu::above(ui, response.rect.top());
+            menu::surface(ui, room, contents);
         });
 }
 

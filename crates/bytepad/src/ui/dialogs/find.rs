@@ -31,13 +31,15 @@ fn history_field(ui: &mut Ui, id: &str, text: &mut String, history: &[String], f
             .enabled(!history.is_empty())
             .show(ui);
         egui::Popup::menu(&button).show(|ui| {
-            super::super::menu::prepare(ui);
-            for entry in history {
-                let short: String = entry.chars().take(60).collect();
-                if super::super::menu::item(ui, &short, "", false, true) {
-                    *text = entry.clone();
+            let room = super::super::menu::below(ui, button.rect.bottom());
+            super::super::menu::surface(ui, room, |ui| {
+                for entry in history {
+                    let short: String = entry.chars().take(60).collect();
+                    if super::super::menu::item(ui, &short, "", false, true) {
+                        *text = entry.clone();
+                    }
                 }
-            }
+            });
         });
         response
     })

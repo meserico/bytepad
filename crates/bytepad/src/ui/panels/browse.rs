@@ -90,23 +90,24 @@ fn node(app: &mut App, ui: &mut Ui, path: &Path, folder: bool, depth: usize) {
     };
     let response = row.show(app, ui);
     response.context_menu(|ui| {
-        menu::prepare(ui);
-        if depth == 0 && menu::item(ui, t!("panel.remove"), "", false, true) {
-            app.folders.retain(|f| f != path);
-        }
-        if menu::item(ui, Action::CopyPath.label(), "", false, true) {
-            app.copy_text(path.display().to_string());
-        }
-        if menu::item(ui, Action::OpenDefault.label(), "", false, true) {
-            let _ = open::that_detached(path);
-        }
-        if folder && menu::item(ui, Action::FindInFiles.label(), "", false, true) {
-            app.open_find(crate::ui::dialogs::FindTab::Files);
-            app.find.directory = path.display().to_string();
-        }
-        if folder && menu::item(ui, Action::OpenTerminal.label(), "", false, true) {
-            let _ = crate::platform::open_terminal(path);
-        }
+        menu::context(ui, |ui| {
+            if depth == 0 && menu::item(ui, t!("panel.remove"), "", false, true) {
+                app.folders.retain(|f| f != path);
+            }
+            if menu::item(ui, Action::CopyPath.label(), "", false, true) {
+                app.copy_text(path.display().to_string());
+            }
+            if menu::item(ui, Action::OpenDefault.label(), "", false, true) {
+                let _ = open::that_detached(path);
+            }
+            if folder && menu::item(ui, Action::FindInFiles.label(), "", false, true) {
+                app.open_find(crate::ui::dialogs::FindTab::Files);
+                app.find.directory = path.display().to_string();
+            }
+            if folder && menu::item(ui, Action::OpenTerminal.label(), "", false, true) {
+                let _ = crate::platform::open_terminal(path);
+            }
+        });
     });
     if response.clicked() {
         if folder {
@@ -243,19 +244,20 @@ fn branch(app: &mut App, ui: &mut Ui, nodes: &[ProjectNode], path: &mut Vec<usiz
                         app.panels.open_groups.insert(path.clone());
                     }
                     response.context_menu(|ui| {
-                        menu::prepare(ui);
-                        if menu::item(ui, t!("project.add_files"), "", false, true) {
-                            *edit = Some(Edit::AddFiles(path.clone()));
-                        }
-                        if menu::item(ui, t!("project.add_group"), "", false, true) {
-                            *edit = Some(Edit::AddGroup(path.clone()));
-                        }
-                        if menu::item(ui, Action::Rename.label(), "", false, true) {
-                            app.panels.renaming = Some((path.clone(), name.clone()));
-                        }
-                        if menu::item(ui, t!("panel.remove"), "", false, true) {
-                            *edit = Some(Edit::Remove(path.clone()));
-                        }
+                        menu::context(ui, |ui| {
+                            if menu::item(ui, t!("project.add_files"), "", false, true) {
+                                *edit = Some(Edit::AddFiles(path.clone()));
+                            }
+                            if menu::item(ui, t!("project.add_group"), "", false, true) {
+                                *edit = Some(Edit::AddGroup(path.clone()));
+                            }
+                            if menu::item(ui, Action::Rename.label(), "", false, true) {
+                                app.panels.renaming = Some((path.clone(), name.clone()));
+                            }
+                            if menu::item(ui, t!("panel.remove"), "", false, true) {
+                                *edit = Some(Edit::Remove(path.clone()));
+                            }
+                        });
                     });
                 }
                 if open {
@@ -278,10 +280,11 @@ fn branch(app: &mut App, ui: &mut Ui, nodes: &[ProjectNode], path: &mut Vec<usiz
                     app.open_path(file);
                 }
                 response.context_menu(|ui| {
-                    menu::prepare(ui);
-                    if menu::item(ui, t!("panel.remove"), "", false, true) {
-                        *edit = Some(Edit::Remove(path.clone()));
-                    }
+                    menu::context(ui, |ui| {
+                        if menu::item(ui, t!("panel.remove"), "", false, true) {
+                            *edit = Some(Edit::Remove(path.clone()));
+                        }
+                    });
                 });
             }
         }
