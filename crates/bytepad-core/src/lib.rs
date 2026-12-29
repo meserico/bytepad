@@ -1,1 +1,11 @@
-
+pub mod document;
+pub mod edit;
+pub mod encoding;
+pub mod file;
+pub mod history;
+pub mod lines;
+pub mod search;
+pub mod selection;
+pub mod text;
+pub mod transaction;
+pub use ropey::Rope;

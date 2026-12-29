@@ -10,9 +10,12 @@ workspace = true
 
 [dependencies]
 encoding_rs = "0.8"
+oem_cp = "2"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+ignore = "0.4"
 chardetng = "1"
 fancy-regex = "0.22"
-regex.workspace = true
 ropey.workspace = true
 serde.workspace = true
 thiserror.workspace = true

@@ -7,7 +7,6 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
 publish = false
-repository = "https://github.com/meserico/bytepad"
 
 [workspace.dependencies]
 bytepad-core = { path = "crates/bytepad-core" }
