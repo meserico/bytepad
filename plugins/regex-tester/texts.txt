@@ -1,0 +1,15 @@
+name | Regular expression tester | Prova espressioni regolari
+description | Tries a regular expression on the document while you type and shows matches, groups and the replaced text. | Prova un’espressione regolare sul documento mentre scrivi e mostra risultati, gruppi e testo sostituito.
+cmd.test | Test a regular expression | Prova un’espressione regolare
+title | Regular expression | Espressione regolare
+pattern | Expression | Espressione
+ignore_case | Ignore upper and lower case | Ignora maiuscole e minuscole
+multi_line | ^ and $ match at each line | ^ e $ valgono a ogni riga
+dot_all | The dot also matches line breaks | Il punto comprende gli a capo
+replacement | Replace with ($1, $name) | Sostituisci con ($1, $nome)
+replace | Replace all | Sostituisci tutto
+count | Matches: {count} | Risultati: {count}
+line | Line | Riga
+match | Match | Risultato
+group | Group {name} | Gruppo {name}
+preview | First replacement: {text} | Prima sostituzione: {text}

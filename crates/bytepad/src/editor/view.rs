@@ -364,7 +364,6 @@ impl EditorView {
             pos2(text_rect.right(), rect.bottom()),
         ));
 
-        paint_line_tones(&painter, &scene, open, pane, &lines);
         if settings.highlight_current_line && selections.is_empty() {
             for line in lines.iter().filter(|l| l.index == caret_line) {
                 let height = open.text_rows(pane, line.index) as f32 * row_height;
@@ -375,6 +374,7 @@ impl EditorView {
                 painter.rect_filled(area, 0.0, theme.current_line);
             }
         }
+        paint_line_tones(&painter, &scene, open, pane, &lines);
         if settings.edge_column > 0 && metrics.wrap.is_none() {
             let x = origin + settings.edge_column as f32 * metrics.char_width;
             text_painter.vline(x, rect.y_range(), Stroke::new(1.0, theme.guide));

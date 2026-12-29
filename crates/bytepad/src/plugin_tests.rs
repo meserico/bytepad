@@ -187,6 +187,19 @@ fn compare_aligns_two_documents() {
 }
 
 #[test]
+fn regular_expressions_are_tested_and_replaced() {
+    let mut bench = Bench::new("regex-tester", &[("a.txt", "k1=v1\nk2=v2\n")]);
+    bench.run("test").panel("pattern", Value::Text(r"(\w+)=(\w+)".into()));
+    assert!(bench.shown().contains("Matches: 2"), "{}", bench.shown());
+    bench
+        .panel("replacement", Value::Text("$2:$1".into()))
+        .panel("replace", Value::Clicked);
+    assert_eq!(bench.text(), "v1:k1\nv2:k2\n");
+    bench.panel("pattern", Value::Text("(".into()));
+    assert_eq!(bench.errors(), Vec::<String>::new());
+}
+
+#[test]
 fn every_plugin_has_complete_texts() {
     let locales = root().join("plugins/locales");
     let read = |code: &str| -> HashMap<String, String> {

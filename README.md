@@ -11,7 +11,8 @@ A fast, modern text and source code editor for Linux, Windows and macOS, written
 - More than 50 text encodings, all line ending styles
 - Unsaved work is kept between sessions
 - Light and dark themes with a style configurator, configurable shortcuts and a command palette
-- [Plugins](docs/PLUGINS.md) in a single file for every platform, sandboxed and with explicit permissions
+- 30 included [plugins](docs/PLUGINS.md), off until you want them: compare, XML, JSON, CSV, SQL, snippets and more
+- Your own plugins in a single file for every platform, sandboxed and with explicit permissions
 
 ## Build and run
 
@@ -25,7 +26,7 @@ Everything goes through `pad-cmd.py`. Run it without arguments for a menu, or wi
 | `./pad-cmd.py build [--release]` | Debug or release build |
 | `./pad-cmd.py test [name]` | Runs the tests |
 | `./pad-cmd.py check` | Format, lints and tests, exactly like CI |
-| `./pad-cmd.py plugin [name]` | Builds a plugin of the `plugins` folder |
+| `./pad-cmd.py plugins` | Builds the plugins shipped with the app |
 | `./pad-cmd.py clean [--all]` | Frees disk space |
 
 On Windows use `python pad-cmd.py`.

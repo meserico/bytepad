@@ -1,0 +1,9 @@
+id = "regex-tester"
+version = "1.0.0"
+api = 1
+module = "regex_tester.wasm"
+events = ["document_activated", "text_changed"]
+
+[[commands]]
+id = "test"
+shortcut = "Ctrl+Alt+R"

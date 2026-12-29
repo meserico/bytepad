@@ -4,6 +4,10 @@ A BytePad plugin is a small WebAssembly module. The same file runs on Windows, m
 
 Plugins can add commands with shortcuts, react to events, read and edit any open document, select, mark and bookmark text, run editor commands, store their own data and show panels.
 
+## Included plugins
+
+BytePad ships with a set of plugins in the read-only `plugins` folder of the package. They are off until you turn them on in *Plugins → Plugin manager*, use no memory while off, cannot be removed, and are updated together with BytePad. A plugin you install with the same `id` takes the place of the included one.
+
 ## Install
 
 Choose *Plugins → Plugin manager → Install plugin* and pick the `plugin.toml` of the plugin. BytePad shows the permissions it asks for before installing. You can also copy its folder into the plugins folder.
@@ -59,11 +63,29 @@ events = []
 id = "shout"
 title = "Shout"
 shortcut = "Ctrl+Alt+U"
-[commands.titles]
-it = "Grida"
 ```
 
-[`plugins/text-tools`](../plugins/text-tools) is a complete example with commands, a panel, stored data and an action before saving.
+[`plugins/text-tools`](../plugins/text-tools) is a small complete example with commands, a panel, stored data and an action before saving. [`plugins/compare`](../plugins/compare) shows dialogs, decorations and two documents side by side.
+
+## Texts
+
+Put the texts of the plugin in `locales/<code>.lang` next to the manifest, one `key = text` per line. `en.lang` is the fallback.
+
+```
+name = Shout
+description = Turns the selection into capitals.
+cmd.shout = Shout
+done = Changed: {count}
+```
+
+`name`, `description` and `cmd.<command id>` are used by the menus and the plugin manager. The plugin reads any key with `editor.tr("key")` and `editor.tr_with("done", &[("count", &3)])`.
+
+## Interface
+
+- **Panels**: `show_panel` replaces the content of a side panel. Each change of a widget arrives as `Event::Panel`.
+- **Dialogs**: `show_dialog` opens a dialog. When the user confirms, all the values arrive in one `Event::Dialog`, read with `text_value`, `checked_value` and `selected_value`.
+- **Widgets**: headings, labels, code, buttons, inputs, text areas, checkboxes, choices, lists, trees, tables and rows.
+- **Decorations**: `decorate` colors lines and ranges, shows color samples under the text and adds blank rows that keep two documents aligned. Each call replaces the previous decorations of the plugin in that document. Send them again after `text_changed`.
 
 ## Manifest
 
@@ -74,7 +96,7 @@ it = "Grida"
 | `module` | File name of the module, `plugin.wasm` by default |
 | `permissions` | `files` (read, write, list and open files) and `clipboard`. Everything else needs no permission |
 | `events` | Events the plugin wants. A plugin without events is loaded only when one of its commands runs |
-| `commands` | Menu entries. `titles` holds translations by language code |
+| `commands` | Menu entries: `id`, optional `shortcut`, and `title` unless it comes from the texts |
 
 Events: `startup`, `document_opened`, `document_activated`, `document_closed`, `before_save`, `document_saved`, `language_changed`, `text_changed`, `selection_changed`, `character_typed`, `theme_changed`. `text_changed` and `selection_changed` arrive shortly after the user pauses. Edits a plugin makes do not trigger them for that plugin again.
 
