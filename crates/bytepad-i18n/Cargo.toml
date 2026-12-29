@@ -9,5 +9,4 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-toml.workspace = true
 sys-locale = "0.3"

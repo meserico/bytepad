@@ -13,9 +13,19 @@ pub struct Change {
     removed_len: usize,
     inserted: Box<str>,
     inserted_len: usize,
+    start_byte: usize,
+    start_line: usize,
 }
 
 impl Change {
+    pub fn start_byte(&self) -> usize {
+        self.start_byte
+    }
+
+    pub fn start_line(&self) -> usize {
+        self.start_line
+    }
+
     pub fn start(&self) -> usize {
         self.start
     }
@@ -76,6 +86,8 @@ impl Transaction {
                 removed_len: end - start,
                 inserted: inserted.into(),
                 inserted_len: inserted.chars().count(),
+                start_byte: rope.char_to_byte(start),
+                start_line: rope.char_to_line(start),
             });
         }
         Self { changes }
@@ -130,13 +142,22 @@ impl Transaction {
 
     pub fn invert(&self) -> Self {
         let mut delta = 0isize;
+        let mut bytes = 0isize;
+        let mut lines = 0isize;
         let changes = self
             .changes
             .iter()
             .map(|change| {
                 let start = change.start.saturating_add_signed(delta);
+                let start_byte = change.start_byte.saturating_add_signed(bytes);
+                let start_line = change.start_line.saturating_add_signed(lines);
                 delta += change.delta();
+                bytes += change.inserted.len() as isize - change.removed.len() as isize;
+                lines +=
+                    line_breaks(&change.inserted) as isize - line_breaks(&change.removed) as isize;
                 Change {
+                    start_byte,
+                    start_line,
                     start,
                     removed: change.inserted.clone(),
                     removed_len: change.inserted_len,
@@ -200,6 +221,14 @@ impl Transaction {
             .map(|c| c.removed.len() + c.inserted.len() + size_of::<Change>())
             .sum()
     }
+}
+
+fn line_breaks(text: &str) -> usize {
+    let bytes = text.as_bytes();
+    let paired = |at: usize| bytes[at] == b'\n' && at > 0 && bytes[at - 1] == b'\r';
+    (0..bytes.len())
+        .filter(|at| matches!(bytes[*at], b'\n' | b'\r') && !paired(*at))
+        .count()
 }
 
 #[cfg(test)]

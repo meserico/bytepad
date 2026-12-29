@@ -215,9 +215,14 @@ pub fn word_at(rope: &Rope, position: usize, extra: &str) -> std::ops::Range<usi
     start..position + forward
 }
 
+const COLUMN_SCAN: usize = 100_000;
+
 pub fn visual_column(rope: &Rope, position: usize, tab_width: usize) -> usize {
     let line = rope.char_to_line(position.min(rope.len_chars()));
     let start = rope.line_to_char(line);
+    if position - start > COLUMN_SCAN {
+        return position - start;
+    }
     rope.slice(start..position)
         .chars()
         .fold(0, |column, c| advance_column(column, c, tab_width))
@@ -235,6 +240,9 @@ pub fn advance_column(column: usize, c: char, tab_width: usize) -> usize {
 pub fn position_at_column(rope: &Rope, line: usize, target: usize, tab_width: usize) -> usize {
     let start = line_start(rope, line);
     let end = line_end(rope, line);
+    if end - start > COLUMN_SCAN {
+        return (start + target).min(end);
+    }
     let mut column = 0;
     for (offset, c) in rope.slice(start..end).chars().enumerate() {
         let next = advance_column(column, c, tab_width);

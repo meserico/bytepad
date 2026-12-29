@@ -14,7 +14,7 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 8. No comments in code unless strictly necessary (`SAFETY:` notes on `unsafe` blocks are necessary).
 9. All code and data are original. Never copy code or data files from another editor, and never name another editor as inspiration in code, documentation or commits.
 10. The app runs on Windows, macOS and Linux. Platform-specific code stays behind small, isolated modules with a working fallback.
-11. The window has no operating system frame. BytePad draws its own title bar, window buttons, resize edges, shadow and rounded corners on every platform.
+11. The window has no operating system frame. BytePad draws its own title bar, window buttons, resize edges, border and rounded corners on every platform.
 12. The interface must look modern and polished: design tokens instead of hard-coded colors or sizes, vector icons, consistent spacing, light and dark themes.
 
 ## Layout

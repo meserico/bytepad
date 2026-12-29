@@ -8,4 +8,4 @@ pub mod search;
 pub mod selection;
 pub mod text;
 pub mod transaction;
-pub use ropey::Rope;
+pub use ropey::{Rope, RopeSlice};

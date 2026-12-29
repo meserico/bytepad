@@ -350,7 +350,10 @@ impl Document {
             let lines = self.rope.char_to_line(start)..=self.rope.char_to_line(end);
             touched.extend(lines.map(|line| self.rope.line_to_char(line)));
         }
-        let last = tx.touched_ranges().last().map_or(0, |(_, end)| self.rope.char_to_line(end));
+        let last = tx
+            .touched_ranges()
+            .last()
+            .map_or(0, |(_, end)| self.rope.char_to_line(end));
         self.touch(first, self.rope.len_lines() - 1 - last);
         self.unsaved_lines.extend(touched);
         self.unsaved_lines.sort_unstable();
@@ -362,7 +365,10 @@ impl Document {
 
     fn touch(&mut self, first: usize, untouched_tail: usize) {
         self.revision += 1;
-        let dirty = self.dirty.get_or_insert(DirtyLines { first, untouched_tail });
+        let dirty = self.dirty.get_or_insert(DirtyLines {
+            first,
+            untouched_tail,
+        });
         dirty.first = dirty.first.min(first);
         dirty.untouched_tail = dirty.untouched_tail.min(untouched_tail);
     }
