@@ -118,10 +118,7 @@ pub fn next_grapheme(rope: &Rope, position: usize) -> usize {
     }
     let end = (position + GRAPHEME_WINDOW).min(len);
     let window = rope.slice(position..end).to_string();
-    let first = window
-        .graphemes(true)
-        .next()
-        .map_or(1, |g| g.chars().count());
+    let first = window.graphemes(true).next().map_or(1, |g| g.chars().count());
     position + first
 }
 
@@ -153,10 +150,7 @@ pub fn next_word(rope: &Rope, position: usize, extra: &str) -> usize {
         at += 1;
     }
     if class != CharClass::Space {
-        while chars
-            .next_if(|c| classify(*c, extra) == CharClass::Space)
-            .is_some()
-        {
+        while chars.next_if(|c| classify(*c, extra) == CharClass::Space).is_some() {
             at += 1;
         }
     }
@@ -174,11 +168,7 @@ pub fn prev_word(rope: &Rope, position: usize, extra: &str) -> usize {
     let Some(first) = current else { return at };
     let class = classify(first, extra);
     if class == CharClass::Newline {
-        return if at == position {
-            prev_grapheme(rope, at)
-        } else {
-            at
-        };
+        return if at == position { prev_grapheme(rope, at) } else { at };
     }
     while current.is_some_and(|c| classify(c, extra) == class) {
         at -= 1;

@@ -2,9 +2,7 @@ mod common;
 
 use std::fs;
 
-use bytepad_syntax::{
-    LanguageDef, LanguageRegistry, Style, SymbolKind, SyntaxError, import_udl_xml,
-};
+use bytepad_syntax::{LanguageDef, LanguageRegistry, Style, SymbolKind, SyntaxError, import_udl_xml};
 use common::{depth, lex_user, lex_with};
 
 #[test]
@@ -61,12 +59,7 @@ fn user_languages_extend_and_override() {
     assert_eq!(lines[0].style_of("while"), Style::Keyword);
     assert_eq!(lines[0].style_of("/*"), Style::Comment);
     assert_eq!(registry.detect("a.rs", "").as_deref(), Some("mine"));
-    assert!(
-        registry
-            .ids()
-            .iter()
-            .any(|info| info.id == "mine" && info.user)
-    );
+    assert!(registry.ids().iter().any(|info| info.id == "mine" && info.user));
     registry.remove_user("mine");
     assert!(registry.get("mine").is_none());
     assert_eq!(registry.detect("a.rs", "").as_deref(), Some("rust"));
@@ -76,10 +69,7 @@ fn user_languages_extend_and_override() {
     let lines = lex_with(&registry, "c", "only while");
     assert_eq!(lines[0].style_of("only"), Style::Keyword);
     assert_eq!(lines[0].style_of("while"), Style::Default);
-    assert_eq!(
-        registry.ids().iter().filter(|info| info.id == "c").count(),
-        1
-    );
+    assert_eq!(registry.ids().iter().filter(|info| info.id == "c").count(), 1);
 }
 
 #[test]
@@ -116,10 +106,7 @@ fn user_directory_loads_in_any_order() {
     let registry = LanguageRegistry::new();
     let failures = registry.load_user_dir(&directory);
     fs::remove_dir_all(&directory).unwrap();
-    let failed: Vec<_> = failures
-        .iter()
-        .map(|(path, _)| path.file_name().unwrap())
-        .collect();
+    let failed: Vec<_> = failures.iter().map(|(path, _)| path.file_name().unwrap()).collect();
     assert_eq!(failed, ["c.toml", "d.toml"]);
     let lines = lex_with(&registry, "child", "a ; b");
     assert_eq!(lines[0].style_of("; b"), Style::Comment);
@@ -135,26 +122,18 @@ fn registry_is_shared_between_threads() {
         }
     });
     let first = registry.get("rust").unwrap();
-    assert!(std::sync::Arc::ptr_eq(
-        &first,
-        &registry.get("rust").unwrap()
-    ));
+    assert!(std::sync::Arc::ptr_eq(&first, &registry.get("rust").unwrap()));
 }
 
 fn symbols(id: &str, source: &str) -> Vec<(String, SymbolKind, usize, Option<String>)> {
     let registry = LanguageRegistry::new();
     let found = registry.get(id).unwrap().symbols(&mut source.lines());
-    found
-        .into_iter()
-        .map(|s| (s.name, s.kind, s.line, s.parent))
-        .collect()
+    found.into_iter().map(|s| (s.name, s.kind, s.line, s.parent)).collect()
 }
 
 #[test]
 fn symbols_have_kinds_lines_and_parents() {
-    let entry = |name: &str, kind, line, parent: Option<&str>| {
-        (name.to_owned(), kind, line, parent.map(str::to_owned))
-    };
+    let entry = |name: &str, kind, line, parent: Option<&str>| (name.to_owned(), kind, line, parent.map(str::to_owned));
     assert_eq!(
         symbols(
             "python",
@@ -185,24 +164,14 @@ fn symbols_have_kinds_lines_and_parents() {
             entry("C", SymbolKind::Heading, 3, None),
         ]
     );
-    let names = |id: &str, source: &str| -> Vec<String> {
-        symbols(id, source)
-            .into_iter()
-            .map(|symbol| symbol.0)
-            .collect()
-    };
+    let names =
+        |id: &str, source: &str| -> Vec<String> { symbols(id, source).into_iter().map(|symbol| symbol.0).collect() };
     assert_eq!(
-        names(
-            "c",
-            "int main(void) {\n  if (x) {\n  }\n}\nint proto(int);\nstruct s {"
-        ),
+        names("c", "int main(void) {\n  if (x) {\n  }\n}\nint proto(int);\nstruct s {"),
         ["main", "s"]
     );
     assert_eq!(
-        names(
-            "java",
-            "public class A {\n  private int b(String c) {\n    return d();"
-        ),
+        names("java", "public class A {\n  private int b(String c) {\n    return d();"),
         ["A", "b"]
     );
     assert_eq!(
@@ -213,18 +182,12 @@ fn symbols_have_kinds_lines_and_parents() {
         ["a", "b", "C", "d"]
     );
     assert_eq!(
-        names(
-            "php",
-            "<?php\nfinal class A {\n  public static function b() {"
-        ),
+        names("php", "<?php\nfinal class A {\n  public static function b() {"),
         ["A", "b"]
     );
     assert_eq!(names("ini", "[a]\nx=1\n[b]"), ["a", "b"]);
     assert_eq!(
-        names(
-            "sql",
-            "CREATE TABLE IF NOT EXISTS t (\nCREATE OR REPLACE FUNCTION f()"
-        ),
+        names("sql", "CREATE TABLE IF NOT EXISTS t (\nCREATE OR REPLACE FUNCTION f()"),
         ["t", "f"]
     );
 }
@@ -233,20 +196,8 @@ fn symbols_have_kinds_lines_and_parents() {
 fn signatures_are_inherited_and_case_aware() {
     let registry = LanguageRegistry::new();
     assert!(registry.get("cpp").unwrap().signatures("printf")[0].contains("format"));
-    assert!(
-        !registry
-            .get("_php")
-            .unwrap()
-            .signatures("StrLen")
-            .is_empty()
-    );
-    assert!(
-        registry
-            .get("python")
-            .unwrap()
-            .signatures("nothing")
-            .is_empty()
-    );
+    assert!(!registry.get("_php").unwrap().signatures("StrLen").is_empty());
+    assert!(registry.get("python").unwrap().signatures("nothing").is_empty());
     for (id, minimum) in [("c", 35), ("python", 35), ("_php", 45), ("javascript", 35)] {
         assert!(
             registry.get(id).unwrap().definition().signatures.len() >= minimum,
@@ -300,15 +251,9 @@ fn imported_definitions_highlight_and_fold() {
     assert_eq!(imported.len(), 2);
     let old = imported.pop().unwrap();
     let mine = imported.pop().unwrap();
-    assert_eq!(
-        (mine.id.as_str(), mine.name.as_str()),
-        ("my-script", "My Script")
-    );
+    assert_eq!((mine.id.as_str(), mine.name.as_str()), ("my-script", "My Script"));
     assert_eq!(mine.extensions, ["mys", "ms2"]);
-    assert_eq!(
-        LanguageDef::from_toml(&mine.to_toml().unwrap()).unwrap(),
-        mine
-    );
+    assert_eq!(LanguageDef::from_toml(&mine.to_toml().unwrap()).unwrap(), mine);
     let lines = lex_user(
         mine,
         "IF x THEN str_abc &h1F // c\nend if # d\n\"a\\\"b\" + [x\ny] <!-- e\n--> ``to the end\nbegin {\n}\nelse\nend\n// region\n// endregion",
@@ -340,23 +285,14 @@ fn imported_definitions_highlight_and_fold() {
 
 #[test]
 fn import_rejects_other_files() {
-    assert!(matches!(
-        import_udl_xml("<root/>"),
-        Err(SyntaxError::NoLanguage)
-    ));
+    assert!(matches!(import_udl_xml("<root/>"), Err(SyntaxError::NoLanguage)));
     assert!(import_udl_xml("<root><UserLang name='x' <").is_err());
 }
 
 #[test]
 fn documented_example_works() {
     let guide = include_str!("../../../docs/LANGUAGES.md");
-    let example = guide
-        .split("```toml\n")
-        .nth(1)
-        .unwrap()
-        .split("```")
-        .next()
-        .unwrap();
+    let example = guide.split("```toml\n").nth(1).unwrap().split("```").next().unwrap();
     let lines = lex_user(
         definition(example),
         "step mix { bake(1) } # c\nopt_x \"a ${2}\"\n@note text",

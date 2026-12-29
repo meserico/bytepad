@@ -8,26 +8,22 @@ use std::rc::Rc;
 
 use bytepad_plugin_api::notification::{NativeNotification, NotificationSource};
 use bytepad_plugin_api::pe::{Machine, read_machine};
-use bytepad_plugin_api::protocol::{
-    HostMessage, LoadFailure, PluginCommand, PluginInfo, Setup, Shortcut,
-};
+use bytepad_plugin_api::protocol::{HostMessage, LoadFailure, PluginCommand, PluginInfo, Setup, Shortcut};
 use bytepad_plugin_api::{CommandId, host_messages as msg};
 use windows_sys::Win32::Foundation::{FreeLibrary, GetLastError, HMODULE};
 use windows_sys::Win32::Storage::FileSystem::{
     GetFileVersionInfoSizeW, GetFileVersionInfoW, VS_FIXEDFILEINFO, VerQueryValueW,
 };
 use windows_sys::Win32::System::LibraryLoader::{
-    GetProcAddress, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR,
-    LoadLibraryExW,
+    GetProcAddress, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LoadLibraryExW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CheckMenuItem, CreatePopupMenu, GetMenuState, HMENU, MF_BYCOMMAND, MF_CHECKED,
-    MF_POPUP, MF_SEPARATOR, MF_STRING, MF_UNCHECKED,
+    AppendMenuW, CheckMenuItem, CreatePopupMenu, GetMenuState, HMENU, MF_BYCOMMAND, MF_CHECKED, MF_POPUP, MF_SEPARATOR,
+    MF_STRING, MF_UNCHECKED,
 };
 
 use super::abi::{
-    CommandFunction, GetCommands, GetName, Handles, IsUnicode, MessageProcedure, Notification,
-    Notified, SetInfo,
+    CommandFunction, GetCommands, GetName, Handles, IsUnicode, MessageProcedure, Notification, Notified, SetInfo,
 };
 use super::memory::{wide, wide_text};
 use super::state::with;
@@ -79,16 +75,8 @@ pub fn load_all(setup: &Setup) {
         return;
     };
     for path in libraries(&directory) {
-        let file = path
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        if setup
-            .disabled
-            .iter()
-            .any(|name| name.eq_ignore_ascii_case(&file))
-        {
+        let file = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        if setup.disabled.iter().any(|name| name.eq_ignore_ascii_case(&file)) {
             continue;
         }
         bridge::send(&HostMessage::Loading { file: file.clone() });
@@ -153,9 +141,7 @@ fn initialise(library: &Library, path: &Path, file: &str) -> Result<PluginInfo, 
     // SAFETY: the exports have the documented signatures and the returned command array stays
     // valid for the life of the library, which is never unloaded after a successful load.
     unsafe {
-        let is_unicode: IsUnicode = library
-            .export(c"isUnicode")
-            .map_err(|_| LoadFailure::NotUnicode)?;
+        let is_unicode: IsUnicode = library.export(c"isUnicode").map_err(|_| LoadFailure::NotUnicode)?;
         if is_unicode() == 0 {
             return Err(LoadFailure::NotUnicode);
         }
@@ -196,9 +182,7 @@ fn initialise(library: &Library, path: &Path, file: &str) -> Result<PluginInfo, 
             if next > msg::PLUGIN_COMMAND_LAST {
                 break;
             }
-            let label = String::from_utf16_lossy(
-                (*item).name.split(|&unit| unit == 0).next().unwrap_or(&[]),
-            );
+            let label = String::from_utf16_lossy((*item).name.split(|&unit| unit == 0).next().unwrap_or(&[]));
             let checked = (*item).checked != 0;
             let shortcut = (*item)
                 .shortcut
@@ -271,12 +255,7 @@ fn file_version(path: &Path) -> Option<String> {
         let mut block: *mut c_void = null_mut();
         let mut length = 0;
         let root = wide("\\");
-        let found = VerQueryValueW(
-            buffer.as_ptr().cast(),
-            root.as_ptr(),
-            &mut block,
-            &mut length,
-        );
+        let found = VerQueryValueW(buffer.as_ptr().cast(), root.as_ptr(), &mut block, &mut length);
         if found == 0 || (length as usize) < size_of::<VS_FIXEDFILEINFO>() {
             return None;
         }
@@ -382,11 +361,8 @@ pub fn notify(native: &NativeNotification) {
     if let Some(text) = &mut text {
         text.push(0);
     }
-    let command_line = (is_host && native.code == msg::notify::COMMAND_LINE).then(|| {
-        wide(&String::from_utf8_lossy(
-            native.text.as_deref().unwrap_or(&[]),
-        ))
-    });
+    let command_line = (is_host && native.code == msg::notify::COMMAND_LINE)
+        .then(|| wide(&String::from_utf8_lossy(native.text.as_deref().unwrap_or(&[]))));
     let window = with(|state| match native.source {
         NotificationSource::Host => state.main.get(),
         NotificationSource::Main => state.editors[0].get(),

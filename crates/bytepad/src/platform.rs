@@ -26,11 +26,7 @@ pub fn set_read_only(path: &Path, read_only: bool) -> io::Result<()> {
     {
         use std::os::unix::fs::PermissionsExt;
         let mode = permissions.mode();
-        permissions.set_mode(if read_only {
-            mode & !0o222
-        } else {
-            mode | 0o200
-        });
+        permissions.set_mode(if read_only { mode & !0o222 } else { mode | 0o200 });
     }
     #[cfg(not(unix))]
     permissions.set_readonly(read_only);

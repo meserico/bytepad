@@ -10,11 +10,7 @@ const GROUPS: &[&[(Icon, A)]] = &[
         (Icon::SaveAll, A::SaveAll),
         (Icon::Print, A::Print),
     ],
-    &[
-        (Icon::Cut, A::Cut),
-        (Icon::Copy, A::Copy),
-        (Icon::Paste, A::Paste),
-    ],
+    &[(Icon::Cut, A::Cut), (Icon::Copy, A::Copy), (Icon::Paste, A::Paste)],
     &[(Icon::Undo, A::Undo), (Icon::Redo, A::Redo)],
     &[
         (Icon::Search, A::Find),
@@ -57,11 +53,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 icon_action(
                     app,
                     ui,
-                    if app.theme.dark {
-                        Icon::Sun
-                    } else {
-                        Icon::Moon
-                    },
+                    if app.theme.dark { Icon::Sun } else { Icon::Moon },
                     A::ToggleTheme,
                 );
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
@@ -71,10 +63,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                             ui.spacing_mut().item_spacing.x = 2.0;
                             for (index, group) in GROUPS.iter().enumerate() {
                                 if index > 0 {
-                                    let (rect, _) = ui.allocate_exact_size(
-                                        vec2(11.0, 30.0),
-                                        egui::Sense::hover(),
-                                    );
+                                    let (rect, _) = ui.allocate_exact_size(vec2(11.0, 30.0), egui::Sense::hover());
                                     ui.painter().vline(
                                         rect.center().x,
                                         rect.y_range().shrink(6.0),

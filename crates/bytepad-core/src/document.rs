@@ -196,9 +196,7 @@ impl Document {
     pub fn slice(&self, range: Range<usize>) -> String {
         let len = self.rope.len_chars();
         let start = range.start.min(len);
-        self.rope
-            .slice(start..range.end.clamp(start, len))
-            .to_string()
+        self.rope.slice(start..range.end.clamp(start, len)).to_string()
     }
 
     pub fn len(&self) -> usize {
@@ -224,10 +222,7 @@ impl Document {
     }
 
     pub fn take_journal(&mut self) -> Vec<Transaction> {
-        self.journal
-            .as_mut()
-            .map(std::mem::take)
-            .unwrap_or_default()
+        self.journal.as_mut().map(std::mem::take).unwrap_or_default()
     }
 
     pub fn is_modified(&self) -> bool {
@@ -295,13 +290,7 @@ impl Document {
             .join(self.eol.as_str())
     }
 
-    pub fn apply(
-        &mut self,
-        pane: Pane,
-        tx: Transaction,
-        after: Option<Selections>,
-        kind: EditKind,
-    ) -> bool {
+    pub fn apply(&mut self, pane: Pane, tx: Transaction, after: Option<Selections>, kind: EditKind) -> bool {
         if tx.is_empty() || self.is_read_only() {
             return false;
         }
@@ -332,11 +321,7 @@ impl Document {
             }
             view.hidden.retain(|(start, end)| start < end);
         }
-        for anchors in [
-            &mut self.bookmarks,
-            &mut self.unsaved_lines,
-            &mut self.saved_lines,
-        ] {
+        for anchors in [&mut self.bookmarks, &mut self.unsaved_lines, &mut self.saved_lines] {
             tx.map_sorted(anchors, Bias::After);
         }
         for marks in &mut self.marks {
@@ -365,10 +350,7 @@ impl Document {
 
     fn touch(&mut self, first: usize, untouched_tail: usize) {
         self.revision += 1;
-        let dirty = self.dirty.get_or_insert(DirtyLines {
-            first,
-            untouched_tail,
-        });
+        let dirty = self.dirty.get_or_insert(DirtyLines { first, untouched_tail });
         dirty.first = dirty.first.min(first);
         dirty.untouched_tail = dirty.untouched_tail.min(untouched_tail);
     }
@@ -400,12 +382,7 @@ impl Document {
     pub fn undo(&mut self, pane: Pane) -> bool {
         self.travel(pane, |history| {
             history.undo().map(|step| {
-                let inverted = step
-                    .transactions
-                    .iter()
-                    .rev()
-                    .map(Transaction::invert)
-                    .collect();
+                let inverted = step.transactions.iter().rev().map(Transaction::invert).collect();
                 (inverted, step.before.clone())
             })
         })
@@ -496,21 +473,12 @@ impl Document {
             .collect();
     }
 
-    pub fn adjacent_line(
-        lines: impl Iterator<Item = usize>,
-        from: usize,
-        forward: bool,
-    ) -> Option<usize> {
+    pub fn adjacent_line(lines: impl Iterator<Item = usize>, from: usize, forward: bool) -> Option<usize> {
         let lines: Vec<usize> = lines.collect();
         if forward {
             lines.iter().find(|l| **l > from).or(lines.first()).copied()
         } else {
-            lines
-                .iter()
-                .rev()
-                .find(|l| **l < from)
-                .or(lines.last())
-                .copied()
+            lines.iter().rev().find(|l| **l < from).or(lines.last()).copied()
         }
     }
 

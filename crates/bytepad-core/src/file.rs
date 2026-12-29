@@ -35,10 +35,7 @@ fn write_and_swap(target: &Path, bytes: &[u8], existing: Option<&fs::Metadata>) 
     temporary.push(format!(".{:x}.tmp", crate::lines::random_u64()));
     let temporary = target.with_file_name(temporary);
     let written = (|| {
-        let mut file = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&temporary)?;
+        let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&temporary)?;
         file.write_all(bytes)?;
         if let Some(meta) = existing {
             keep_owner(&file, meta)?;
@@ -95,17 +92,9 @@ pub struct LineHit {
 }
 
 impl FileSearch {
-    pub fn run(
-        &self,
-        cancel: &AtomicBool,
-        visit: impl Fn(&Path) + Send + Sync,
-    ) -> Result<(), ignore::Error> {
+    pub fn run(&self, cancel: &AtomicBool, visit: impl Fn(&Path) + Send + Sync) -> Result<(), ignore::Error> {
         let mut overrides = OverrideBuilder::new(&self.root);
-        for filter in self
-            .filters
-            .split([' ', ';', ','])
-            .filter(|f| !f.is_empty())
-        {
+        for filter in self.filters.split([' ', ';', ',']).filter(|f| !f.is_empty()) {
             if filter != "*" && filter != "*.*" {
                 overrides.add(filter)?;
             }
@@ -114,9 +103,7 @@ impl FileSearch {
         WalkBuilder::new(&self.root)
             .standard_filters(false)
             .filter_entry(move |entry| {
-                hidden
-                    || entry.depth() == 0
-                    || !entry.file_name().as_encoded_bytes().starts_with(b".")
+                hidden || entry.depth() == 0 || !entry.file_name().as_encoded_bytes().starts_with(b".")
             })
             .overrides(overrides.build()?)
             .max_depth((!self.recursive).then_some(1))
@@ -153,16 +140,11 @@ pub fn hits(matcher: &Matcher, text: &str) -> Vec<LineHit> {
     let mut start = 0;
     let mut open_line = None;
     for range in matcher.iter(text, 0..text.len()) {
-        while let Some(length) =
-            next_line(&text[start..]).filter(|length| start + length <= range.start)
-        {
+        while let Some(length) = next_line(&text[start..]).filter(|length| start + length <= range.start) {
             start += length;
             line += 1;
         }
-        let end = start
-            + text[start..]
-                .find(['\n', '\r'])
-                .unwrap_or(text.len() - start);
+        let end = start + text[start..].find(['\n', '\r']).unwrap_or(text.len() - start);
         let limit = floor_boundary(text, end.min(start + MAX_LINE));
         let local = |at: usize| at.clamp(start, limit) - start;
         let relative = local(range.start)..local(range.end);
@@ -201,8 +183,7 @@ mod tests {
     use std::sync::Mutex;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("bytepad-{name}-{:x}", crate::lines::random_u64()));
+        let dir = std::env::temp_dir().join(format!("bytepad-{name}-{:x}", crate::lines::random_u64()));
         fs::create_dir_all(&dir).unwrap();
         dir
     }
@@ -230,10 +211,7 @@ mod tests {
         write_atomic(&link, b"y").unwrap();
         assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
         assert_eq!(fs::read(&path).unwrap(), b"y");
-        assert_eq!(
-            fs::metadata(&path).unwrap().permissions().mode() & 0o777,
-            0o755
-        );
+        assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o755);
         fs::remove_dir_all(dir).unwrap();
     }
 

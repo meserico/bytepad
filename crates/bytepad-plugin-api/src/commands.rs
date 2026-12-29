@@ -333,14 +333,12 @@ impl HostCommand {
             44061..=44068 => Some(Self::UnfoldLevel(level(44061))),
             44086..=44094 => Some(Self::SelectTab(level(44086))),
             46181..=46210 => Some(Self::SetUserLanguage(level(46181) - 1)),
-            _ => Language::from_menu_command(id)
-                .map(Self::SetLanguage)
-                .or_else(|| {
-                    CHARACTER_SETS
-                        .iter()
-                        .find(|(command, _)| *command == id)
-                        .map(|&(_, label)| Self::SetCharacterSet(label))
-                }),
+            _ => Language::from_menu_command(id).map(Self::SetLanguage).or_else(|| {
+                CHARACTER_SETS
+                    .iter()
+                    .find(|(command, _)| *command == id)
+                    .map(|&(_, label)| Self::SetCharacterSet(label))
+            }),
         }
     }
 }

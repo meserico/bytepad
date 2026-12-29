@@ -48,10 +48,7 @@ impl OpenDocument {
 
     pub fn set_language(&mut self, id: &str, registry: &LanguageRegistry) {
         let language = (!id.is_empty()).then(|| registry.get(id)).flatten();
-        self.doc.language = language
-            .as_ref()
-            .map(|l| l.id().to_owned())
-            .unwrap_or_default();
+        self.doc.language = language.as_ref().map(|l| l.id().to_owned()).unwrap_or_default();
         self.syntax = Highlighter::new(language, registry);
         self.syntax.sync(&mut self.doc);
         for pane in Pane::ALL {
@@ -110,25 +107,16 @@ impl OpenDocument {
         self.keys[pane as usize] = key;
     }
 
-    fn patch_map(
-        &mut self,
-        pane: Pane,
-        key: &MapKey,
-        dirty: Option<DirtyLines>,
-    ) -> Option<LineMap> {
+    fn patch_map(&mut self, pane: Pane, key: &MapKey, dirty: Option<DirtyLines>) -> Option<LineMap> {
         let columns = key.wrap?;
         let dirty = dirty?;
         let old = &self.keys[pane as usize];
-        let plain = key.folded.is_empty()
-            && key.hidden.is_empty()
-            && old.folded.is_empty()
-            && old.hidden.is_empty();
+        let plain = key.folded.is_empty() && key.hidden.is_empty() && old.folded.is_empty() && old.hidden.is_empty();
         if !plain || old.wrap != key.wrap {
             return None;
         }
         let rope = self.doc.rope();
-        let mut rows =
-            std::mem::replace(&mut self.maps[pane as usize], LineMap::identity(1)).into_rows();
+        let mut rows = std::mem::replace(&mut self.maps[pane as usize], LineMap::identity(1)).into_rows();
         let last = rope.len_lines() - dirty.untouched_tail;
         if rows.len() < dirty.first + dirty.untouched_tail || dirty.first > last {
             return None;
@@ -146,10 +134,7 @@ impl OpenDocument {
         }
         let rope = self.doc.rope();
         let mut rows: Vec<u32> = match wrap {
-            Some(columns) => rope
-                .lines()
-                .map(|line| wrapped_rows(line, columns))
-                .collect(),
+            Some(columns) => rope.lines().map(|line| wrapped_rows(line, columns)).collect(),
             None => vec![1; lines],
         };
         rows.resize(lines, 1);
@@ -263,8 +248,7 @@ impl OpenDocument {
             .collect();
         let view = self.doc.view_mut(pane);
         view.folded = folded;
-        view.hidden
-            .retain(|(start, end)| !(*start..*end).contains(&at));
+        view.hidden.retain(|(start, end)| !(*start..*end).contains(&at));
         self.sync(pane, self.keys[pane as usize].wrap);
     }
 }

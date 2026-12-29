@@ -91,11 +91,7 @@ impl Region {
         .with_stops()
     }
 
-    fn from_string(
-        string: &StringDef,
-        index: usize,
-        case_sensitive: bool,
-    ) -> Result<Self, SyntaxError> {
+    fn from_string(string: &StringDef, index: usize, case_sensitive: bool) -> Result<Self, SyntaxError> {
         let region = Self {
             open: string.open.as_str().into(),
             close: string.close.as_str().into(),
@@ -114,10 +110,7 @@ impl Region {
                 .filter(|item| !item.open.is_empty() && !item.close.is_empty())
                 .map(|item| (item.open.as_str().into(), item.close.as_str().into()))
                 .collect(),
-            inner: PatternSet::new(
-                string.inner.iter().map(|rule| rule.pattern.as_str()),
-                case_sensitive,
-            )?,
+            inner: PatternSet::new(string.inner.iter().map(|rule| rule.pattern.as_str()), case_sensitive)?,
             definition: Some(index),
             stops: ByteSet::default(),
         };
@@ -189,23 +182,15 @@ impl Language {
                 .map(|index| definition.embedded[usize::from(*index)].open.as_str()),
             sensitive,
         )?;
-        let set =
-            |patterns: &[String]| PatternSet::new(patterns.iter().map(String::as_str), sensitive);
+        let set = |patterns: &[String]| PatternSet::new(patterns.iter().map(String::as_str), sensitive);
         let sections = PatternSet::new(
-            definition
-                .fold
-                .sections
-                .iter()
-                .map(|section| section.pattern.as_str()),
+            definition.fold.sections.iter().map(|section| section.pattern.as_str()),
             sensitive,
         )?;
         let line_open = set(&definition.fold.line_open)?;
         let line_close = set(&definition.fold.line_close)?;
         PatternSet::new(
-            definition
-                .symbols
-                .iter()
-                .map(|symbol| symbol.pattern.as_str()),
+            definition.symbols.iter().map(|symbol| symbol.pattern.as_str()),
             sensitive,
         )?;
         let is_word = |text: &str| {
@@ -241,10 +226,9 @@ impl Language {
             line_close,
             symbols: OnceLock::new(),
             plain: false,
-            digit_words: words.keys().any(|word| {
-                word.trim_start_matches('.')
-                    .starts_with(|c: char| c.is_ascii_digit())
-            }),
+            digit_words: words
+                .keys()
+                .any(|word| word.trim_start_matches('.').starts_with(|c: char| c.is_ascii_digit())),
             words,
             definition,
         })
@@ -291,11 +275,7 @@ impl Language {
     pub(crate) fn symbol_patterns(&self) -> Option<&PatternSet> {
         self.symbols
             .get_or_init(|| {
-                let patterns = self
-                    .definition
-                    .symbols
-                    .iter()
-                    .map(|symbol| symbol.pattern.as_str());
+                let patterns = self.definition.symbols.iter().map(|symbol| symbol.pattern.as_str());
                 PatternSet::new(patterns, self.definition.case_sensitive).unwrap_or(None)
             })
             .as_ref()
@@ -401,15 +381,11 @@ fn indices(definition: &LanguageDef, anywhere: bool) -> impl Iterator<Item = u16
         .embedded
         .iter()
         .enumerate()
-        .filter(move |(_, embed)| {
-            !embed.open.is_empty() && embed.tag.is_empty() && embed.anywhere == anywhere
-        })
+        .filter(move |(_, embed)| !embed.open.is_empty() && embed.tag.is_empty() && embed.anywhere == anywhere)
         .map(|(index, _)| index as u16)
 }
 
-fn compile_rules(
-    definition: &LanguageDef,
-) -> Result<(Option<PatternSet>, Box<[Action]>), SyntaxError> {
+fn compile_rules(definition: &LanguageDef) -> Result<(Option<PatternSet>, Box<[Action]>), SyntaxError> {
     let mut patterns = Vec::new();
     let mut actions = Vec::new();
     for index in indices(definition, false) {
@@ -420,10 +396,7 @@ fn compile_rules(
         .block_comments
         .iter()
         .map(|comment| (&comment.open, comment.pattern));
-    let strings = definition
-        .strings
-        .iter()
-        .map(|string| (&string.open, string.pattern));
+    let strings = definition.strings.iter().map(|string| (&string.open, string.pattern));
     for (index, (open, pattern)) in comments.chain(strings).enumerate() {
         if pattern && !open.is_empty() {
             patterns.push(open);
@@ -449,10 +422,7 @@ fn fold_tokens(definition: &LanguageDef) -> impl Iterator<Item = (&String, Fold)
     })
 }
 
-fn compile_words(
-    definition: &LanguageDef,
-    is_word: impl Fn(&str) -> bool,
-) -> HashMap<Box<str>, Word> {
+fn compile_words(definition: &LanguageDef, is_word: impl Fn(&str) -> bool) -> HashMap<Box<str>, Word> {
     let sensitive = definition.case_sensitive;
     let mut words: HashMap<Box<str>, Word> = HashMap::new();
     for group in definition.keywords.iter().filter(|group| !group.prefix) {
@@ -473,11 +443,7 @@ fn compile_words(
 
 type TokenTable = (Box<[Token]>, Box<[(u16, u16); 256]>);
 
-fn compile_tokens(
-    definition: &LanguageDef,
-    regions: &[Region],
-    is_word: impl Fn(&str) -> bool,
-) -> TokenTable {
+fn compile_tokens(definition: &LanguageDef, regions: &[Region], is_word: impl Fn(&str) -> bool) -> TokenTable {
     let mut tokens: Vec<Token> = Vec::new();
     let mut add = |text: &str, kind| {
         if !text.is_empty() {
@@ -498,11 +464,7 @@ fn compile_tokens(
         None => definition.block_comments[index].pattern,
         Some(index) => definition.strings[index].pattern,
     };
-    for (index, region) in regions
-        .iter()
-        .enumerate()
-        .filter(|(index, _)| !is_pattern(*index))
-    {
+    for (index, region) in regions.iter().enumerate().filter(|(index, _)| !is_pattern(*index)) {
         add(&region.open, TokenKind::Region(index as u16));
     }
     for operator in &definition.operators {
@@ -522,13 +484,7 @@ fn compile_tokens(
             }),
         }
     }
-    let order = |token: &Token| {
-        (
-            token.text.as_bytes()[0],
-            usize::MAX - token.text.len(),
-            token.kind,
-        )
-    };
+    let order = |token: &Token| (token.text.as_bytes()[0], usize::MAX - token.text.len(), token.kind);
     tokens.sort_by_key(order);
     tokens.truncate(usize::from(u16::MAX));
     let mut ranges = Box::new([(0u16, 0u16); 256]);
@@ -562,15 +518,11 @@ fn completion_words(definition: &LanguageDef) -> Box<[Box<str>]> {
 pub(crate) fn comment_position_allows(position: CommentPosition, text: &str, at: usize) -> bool {
     match position {
         CommentPosition::Anywhere => true,
-        CommentPosition::AfterSpace => {
-            at == 0 || matches!(text.as_bytes()[at - 1], b' ' | b'\t' | b';' | b'(' | b')')
-        }
+        CommentPosition::AfterSpace => at == 0 || matches!(text.as_bytes()[at - 1], b' ' | b'\t' | b';' | b'(' | b')'),
         CommentPosition::LineStart => is_line_start(text, at),
     }
 }
 
 pub(crate) fn is_line_start(text: &str, at: usize) -> bool {
-    text.as_bytes()[..at]
-        .iter()
-        .all(|b| matches!(b, b' ' | b'\t'))
+    text.as_bytes()[..at].iter().all(|b| matches!(b, b' ' | b'\t'))
 }

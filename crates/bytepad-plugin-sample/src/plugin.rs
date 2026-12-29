@@ -111,9 +111,9 @@ fn host(message: u32, wparam: usize, lparam: isize) -> isize {
 fn editor_window() -> HWND {
     let mut index = 0i32;
     host(GET_CURRENT_EDITOR, 0, &raw mut index as isize);
-    HANDLES.get().map_or(null_mut(), |handles| {
-        handles.editors[usize::from(index == 1)]
-    })
+    HANDLES
+        .get()
+        .map_or(null_mut(), |handles| handles.editors[usize::from(index == 1)])
 }
 
 fn editor(message: u32, wparam: usize, lparam: isize) -> isize {
@@ -150,11 +150,7 @@ unsafe extern "C" fn upper_case() {
 
 unsafe extern "C" fn append_path() {
     let mut buffer = [0u16; 260];
-    let found = host(
-        GET_FULL_CURRENT_PATH,
-        buffer.len(),
-        buffer.as_mut_ptr() as isize,
-    );
+    let found = host(GET_FULL_CURRENT_PATH, buffer.len(), buffer.as_mut_ptr() as isize);
     let length = buffer.iter().position(|&unit| unit == 0).unwrap_or(0);
     if found != 0 {
         append(&String::from_utf16_lossy(&buffer[..length]));

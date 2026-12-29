@@ -10,8 +10,7 @@ use std::time::{Duration, Instant};
 
 use bytepad_plugin_api::pe::Machine;
 use bytepad_plugin_api::{
-    BufferId, CommandId, EditorNotification, HostConfig, LoadFailure, PluginClient, PluginEvent,
-    TextPort, ViewId,
+    BufferId, CommandId, EditorNotification, HostConfig, LoadFailure, PluginClient, PluginEvent, TextPort, ViewId,
 };
 use support::FakeEditor;
 
@@ -79,11 +78,7 @@ impl Session {
 
     fn command(&self, name: &str) -> CommandId {
         let commands = &self.client.plugins()[0].commands;
-        commands
-            .iter()
-            .find(|command| command.name == name)
-            .unwrap()
-            .id
+        commands.iter().find(|command| command.name == name).unwrap().id
     }
 
     fn set_text(&mut self, text: &str) {
@@ -141,10 +136,7 @@ fn a_binary_plugin_drives_the_editor() {
     };
     assert_eq!(
         failures,
-        [
-            ("Foreign.dll", foreign),
-            ("Text.dll", LoadFailure::NotALibrary)
-        ]
+        [("Foreign.dll", foreign), ("Text.dll", LoadFailure::NotALibrary)]
     );
     let sample = session.client.plugins()[0].clone();
     assert_eq!(sample.name, "Sample");
@@ -179,9 +171,7 @@ fn a_binary_plugin_drives_the_editor() {
     let deadline = Instant::now() + TIMEOUT;
     while session.text() != "from a thread" {
         assert!(Instant::now() < deadline);
-        session
-            .client
-            .poll(&mut session.editor, Duration::from_millis(8));
+        session.client.poll(&mut session.editor, Duration::from_millis(8));
     }
 
     session.set_text("x");

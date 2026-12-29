@@ -12,37 +12,26 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
 
 fn unsaved(app: &mut App, ctx: &egui::Context) {
     let Some(id) = app.closing.asking else { return };
-    let name = app
-        .docs
-        .get(&id)
-        .map(|d| d.doc.title.clone())
-        .unwrap_or_default();
-    let keep = window(
-        app,
-        ctx,
-        "unsaved",
-        t!("prompt.unsaved_title"),
-        420.0,
-        |app, ui| {
-            ui.label(t!("prompt.unsaved", file = name));
-            footer(ui, |ui| {
-                if primary(ui, app, t!("prompt.save"), true) {
-                    if app.save(id) {
-                        app.continue_closing();
-                    } else {
-                        app.closing.asking = None;
-                    }
+    let name = app.docs.get(&id).map(|d| d.doc.title.clone()).unwrap_or_default();
+    let keep = window(app, ctx, "unsaved", t!("prompt.unsaved_title"), 420.0, |app, ui| {
+        ui.label(t!("prompt.unsaved", file = name));
+        footer(ui, |ui| {
+            if primary(ui, app, t!("prompt.save"), true) {
+                if app.save(id) {
+                    app.continue_closing();
+                } else {
+                    app.closing.asking = None;
                 }
-                if secondary(ui, t!("prompt.cancel")) {
-                    app.cancel_closing();
-                }
-                if secondary(ui, t!("prompt.dont_save")) {
-                    app.discard_and_continue(id);
-                }
-            });
-            true
-        },
-    );
+            }
+            if secondary(ui, t!("prompt.cancel")) {
+                app.cancel_closing();
+            }
+            if secondary(ui, t!("prompt.dont_save")) {
+                app.discard_and_continue(id);
+            }
+        });
+        true
+    });
     if !keep {
         app.cancel_closing();
     }
@@ -58,33 +47,26 @@ fn changed_file(app: &mut App, ctx: &egui::Context) {
     };
     let name = open.doc.title.clone();
     let modified = open.doc.is_modified();
-    let keep = window(
-        app,
-        ctx,
-        "changed",
-        t!("prompt.changed_title"),
-        440.0,
-        |app, ui| {
-            ui.label(t!("prompt.changed", file = name));
-            if modified {
-                ui.colored_label(app.theme.warning, t!("prompt.changed_loss"));
+    let keep = window(app, ctx, "changed", t!("prompt.changed_title"), 440.0, |app, ui| {
+        ui.label(t!("prompt.changed", file = name));
+        if modified {
+            ui.colored_label(app.theme.warning, t!("prompt.changed_loss"));
+        }
+        let mut keep = true;
+        footer(ui, |ui| {
+            if primary(ui, app, t!("prompt.reload"), true) {
+                app.reload(id, None);
+                keep = false;
             }
-            let mut keep = true;
-            footer(ui, |ui| {
-                if primary(ui, app, t!("prompt.reload"), true) {
-                    app.reload(id, None);
-                    keep = false;
+            if secondary(ui, t!("prompt.keep")) {
+                if let Some(open) = app.docs.get_mut(&id) {
+                    open.doc.mark_unsaved();
                 }
-                if secondary(ui, t!("prompt.keep")) {
-                    if let Some(open) = app.docs.get_mut(&id) {
-                        open.doc.mark_unsaved();
-                    }
-                    keep = false;
-                }
-            });
-            keep
-        },
-    );
+                keep = false;
+            }
+        });
+        keep
+    });
     if !keep {
         app.dialogs.changed_files.retain(|c| *c != id);
     }
@@ -95,39 +77,32 @@ fn lossy(app: &mut App, ctx: &egui::Context) {
         return;
     };
     let encoding = app.docs.get(&id).map_or("", |d| d.doc.encoding.label);
-    let keep = window(
-        app,
-        ctx,
-        "lossy",
-        t!("prompt.lossy_title"),
-        460.0,
-        |app, ui| {
-            ui.label(t!("prompt.lossy", count = count, encoding = encoding));
-            let mut keep = true;
-            footer(ui, |ui| {
-                if primary(ui, app, t!("prompt.save_utf8"), true) {
-                    if let Some(open) = app.docs.get_mut(&id) {
-                        open.doc.encoding = &bytepad_core::encoding::UTF_8;
-                    }
-                    app.save_to(id, path.clone());
+    let keep = window(app, ctx, "lossy", t!("prompt.lossy_title"), 460.0, |app, ui| {
+        ui.label(t!("prompt.lossy", count = count, encoding = encoding));
+        let mut keep = true;
+        footer(ui, |ui| {
+            if primary(ui, app, t!("prompt.save_utf8"), true) {
+                if let Some(open) = app.docs.get_mut(&id) {
+                    open.doc.encoding = &bytepad_core::encoding::UTF_8;
+                }
+                app.save_to(id, path.clone());
+                app.continue_closing();
+                keep = false;
+            }
+            if secondary(ui, t!("prompt.save_anyway")) {
+                if let Some(bytes) = app.docs.get(&id).map(|d| d.doc.encode_lossy()) {
+                    app.write_document(id, path.clone(), &bytes);
                     app.continue_closing();
-                    keep = false;
                 }
-                if secondary(ui, t!("prompt.save_anyway")) {
-                    if let Some(bytes) = app.docs.get(&id).map(|d| d.doc.encode_lossy()) {
-                        app.write_document(id, path.clone(), &bytes);
-                        app.continue_closing();
-                    }
-                    keep = false;
-                }
-                if secondary(ui, t!("prompt.cancel")) {
-                    app.cancel_closing();
-                    keep = false;
-                }
-            });
-            keep
-        },
-    );
+                keep = false;
+            }
+            if secondary(ui, t!("prompt.cancel")) {
+                app.cancel_closing();
+                keep = false;
+            }
+        });
+        keep
+    });
     if !keep {
         app.dialogs.lossy_save = None;
     }
@@ -143,29 +118,22 @@ fn replace_everywhere(app: &mut App, ctx: &egui::Context) {
     } else {
         t!("prompt.replace_open").to_owned()
     };
-    let keep = window(
-        app,
-        ctx,
-        "replace_all",
-        t!("prompt.replace_title"),
-        460.0,
-        |app, ui| {
-            ui.label(message);
-            let mut keep = true;
-            footer(ui, |ui| {
-                if primary(ui, app, t!("find.replace_all"), true) {
-                    if files {
-                        app.find_in_files(true);
-                    } else {
-                        app.replace_all_open();
-                    }
-                    keep = false;
+    let keep = window(app, ctx, "replace_all", t!("prompt.replace_title"), 460.0, |app, ui| {
+        ui.label(message);
+        let mut keep = true;
+        footer(ui, |ui| {
+            if primary(ui, app, t!("find.replace_all"), true) {
+                if files {
+                    app.find_in_files(true);
+                } else {
+                    app.replace_all_open();
                 }
-                keep &= !secondary(ui, t!("prompt.cancel"));
-            });
-            keep
-        },
-    );
+                keep = false;
+            }
+            keep &= !secondary(ui, t!("prompt.cancel"));
+        });
+        keep
+    });
     if !keep {
         app.dialogs.confirm_file_replace = false;
         app.dialogs.confirm_open_replace = false;
@@ -178,25 +146,18 @@ pub fn trash(app: &mut App, ctx: &egui::Context) -> bool {
     };
     let id = open.doc.id();
     let name = open.doc.title.clone();
-    window(
-        app,
-        ctx,
-        "trash",
-        t!("prompt.trash_title"),
-        420.0,
-        |app, ui| {
-            ui.label(t!("prompt.trash", file = name));
-            let mut keep = true;
-            footer(ui, |ui| {
-                if primary(ui, app, t!("prompt.trash_confirm"), true) {
-                    app.trash(id);
-                    keep = false;
-                }
-                keep &= !secondary(ui, t!("prompt.cancel"));
-            });
-            keep
-        },
-    )
+    window(app, ctx, "trash", t!("prompt.trash_title"), 420.0, |app, ui| {
+        ui.label(t!("prompt.trash", file = name));
+        let mut keep = true;
+        footer(ui, |ui| {
+            if primary(ui, app, t!("prompt.trash_confirm"), true) {
+                app.trash(id);
+                keep = false;
+            }
+            keep &= !secondary(ui, t!("prompt.cancel"));
+        });
+        keep
+    })
 }
 
 pub fn save_all(app: &mut App, ctx: &egui::Context) -> bool {

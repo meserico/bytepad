@@ -40,12 +40,7 @@ pub(crate) fn text(cursor: &mut Cursor, language: &Language, index: u16, limit: 
 fn open_tag(cursor: &mut Cursor, language: &Language, index: u16, rest: &str) -> bool {
     let closing = rest.as_bytes().get(1) == Some(&b'/');
     let start = if closing { 2 } else { 1 };
-    if !rest
-        .as_bytes()
-        .get(start)
-        .is_some_and(|byte| is_name_start(*byte))
-        || !cursor.has_room()
-    {
+    if !rest.as_bytes().get(start).is_some_and(|byte| is_name_start(*byte)) || !cursor.has_room() {
         return false;
     }
     let length = rest.as_bytes()[start..]
@@ -150,10 +145,7 @@ pub(crate) fn tag(cursor: &mut Cursor, limit: usize) {
                 cursor.advance(cursor.pos + 1, Style::String);
                 let language = tag.language;
                 cursor.stack[depth - 1] = Frame::Tag(tag);
-                cursor.stack.push(Frame::Quote {
-                    language,
-                    quote: byte,
-                });
+                cursor.stack.push(Frame::Quote { language, quote: byte });
                 return;
             }
             b'=' => {
@@ -164,9 +156,7 @@ pub(crate) fn tag(cursor: &mut Cursor, limit: usize) {
             _ if byte.is_ascii_whitespace() => cursor.pos += 1,
             _ => {
                 let ends = |c: char| {
-                    c.is_ascii_whitespace()
-                        || matches!(c, '=' | '>' | '"' | '\'' | '<')
-                        || (c == '/' && !tag.value)
+                    c.is_ascii_whitespace() || matches!(c, '=' | '>' | '"' | '\'' | '<') || (c == '/' && !tag.value)
                 };
                 let length = rest.find(ends).unwrap_or(rest.len());
                 let word = &rest[..length];

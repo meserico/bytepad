@@ -166,11 +166,7 @@ mod tests {
     #[test]
     fn merges_overlaps_and_tracks_primary() {
         let s = Selections::from_ranges(
-            vec![
-                Selection::new(5, 9),
-                Selection::new(0, 2),
-                Selection::new(8, 12),
-            ],
+            vec![Selection::new(5, 9), Selection::new(0, 2), Selection::new(8, 12)],
             2,
         );
         assert_eq!(s.len(), 2);

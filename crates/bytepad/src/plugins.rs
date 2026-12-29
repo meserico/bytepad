@@ -14,10 +14,9 @@ use bytepad_core::{
 };
 use bytepad_i18n::t;
 use bytepad_plugin_api::{
-    BufferId, BufferInfo, CommandId, CompletionList, EditorNotification, Encoding, HostCommand,
-    HostConfig, Language, LoadFailure, NotificationTicket, Panel, PluginClient, PluginEvent,
-    PluginInfo, StatusField, TextPort, ViewId, ViewPort, WorkspacePort,
-    host_messages::BOOKMARK_MARKER,
+    BufferId, BufferInfo, CommandId, CompletionList, EditorNotification, Encoding, HostCommand, HostConfig, Language,
+    LoadFailure, NotificationTicket, Panel, PluginClient, PluginEvent, PluginInfo, StatusField, TextPort, ViewId,
+    ViewPort, WorkspacePort, host_messages::BOOKMARK_MARKER,
 };
 use eframe::egui;
 use std::{
@@ -74,25 +73,14 @@ pub fn installed(paths: &Paths) -> Vec<String> {
     let mut names: Vec<String> = entries
         .flatten()
         .filter_map(|e| e.file_name().into_string().ok())
-        .filter(|name| {
-            paths
-                .plugins()
-                .join(name)
-                .join(format!("{name}.dll"))
-                .is_file()
-        })
+        .filter(|name| paths.plugins().join(name).join(format!("{name}.dll")).is_file())
         .collect();
     names.sort();
     names
 }
 
 impl PluginHost {
-    pub fn start(
-        paths: &Paths,
-        settings: &Settings,
-        dark: bool,
-        ctx: &egui::Context,
-    ) -> Option<Self> {
+    pub fn start(paths: &Paths, settings: &Settings, dark: bool, ctx: &egui::Context) -> Option<Self> {
         if installed(paths).is_empty() {
             return None;
         }
@@ -227,10 +215,7 @@ impl App {
     fn await_plugins(&mut self, ticket: NotificationTicket) {
         let deadline = Instant::now() + APPROVAL;
         while Instant::now() < deadline {
-            if self
-                .poll_events()
-                .contains(&PluginEvent::NotificationHandled(ticket))
-            {
+            if self.poll_events().contains(&PluginEvent::NotificationHandled(ticket)) {
                 return;
             }
             if self.plugins.is_none() {
@@ -284,9 +269,7 @@ impl App {
             if let Some((selection, modified)) = state {
                 if plugins.selection.as_ref() != Some(&selection) {
                     plugins.selection = Some(selection);
-                    plugins
-                        .client
-                        .notify(EditorNotification::SelectionChanged(view));
+                    plugins.client.notify(EditorNotification::SelectionChanged(view));
                 }
                 if plugins.modified != Some(modified) {
                     let left = modified.1;
@@ -355,8 +338,7 @@ impl Port<'_> {
     fn with<R: Default>(&mut self, view: ViewId, f: impl FnOnce(&mut Document, Pane) -> R) -> R {
         let id = self.id(view);
         let open = id.and_then(|id| self.app.docs.get_mut(&id));
-        open.map(|open| f(&mut open.doc, pane_of(view)))
-            .unwrap_or_default()
+        open.map(|open| f(&mut open.doc, pane_of(view))).unwrap_or_default()
     }
 
     fn act(&mut self, action: Action) {
@@ -405,9 +387,8 @@ impl TextPort for Port<'_> {
     }
 
     fn text(&self, view: ViewId, range: Range<usize>) -> String {
-        self.doc(view).map_or_else(String::new, |d| {
-            d.slice(to_char(d, range.start)..to_char(d, range.end))
-        })
+        self.doc(view)
+            .map_or_else(String::new, |d| d.slice(to_char(d, range.start)..to_char(d, range.end)))
     }
 
     fn floor_boundary(&self, view: ViewId, position: usize) -> usize {
@@ -420,9 +401,8 @@ impl TextPort for Port<'_> {
     }
 
     fn line_from_position(&self, view: ViewId, position: usize) -> usize {
-        self.doc(view).map_or(0, |d| {
-            d.rope().byte_to_line(position.min(d.rope().len_bytes()))
-        })
+        self.doc(view)
+            .map_or(0, |d| d.rope().byte_to_line(position.min(d.rope().len_bytes())))
     }
 
     fn position_from_line(&self, view: ViewId, line: usize) -> usize {
@@ -463,12 +443,7 @@ impl TextPort for Port<'_> {
 
     fn replace(&mut self, view: ViewId, range: Range<usize>, text: &str) {
         self.with(view, |doc, pane| {
-            let tx = Transaction::replace(
-                doc.rope(),
-                to_char(doc, range.start),
-                to_char(doc, range.end),
-                text,
-            );
+            let tx = Transaction::replace(doc.rope(), to_char(doc, range.start), to_char(doc, range.end), text);
             let after = doc.selections(pane).mapped(&tx, Bias::Before);
             doc.apply(pane, tx, Some(after), EditKind::Other);
         });
@@ -545,8 +520,7 @@ impl TextPort for Port<'_> {
 
 impl ViewPort for Port<'_> {
     fn first_visible_line(&self, view: ViewId) -> usize {
-        self.doc(view)
-            .map_or(0, |d| d.view(pane_of(view)).scroll.1 as usize)
+        self.doc(view).map_or(0, |d| d.view(pane_of(view)).scroll.1 as usize)
     }
 
     fn set_first_visible_line(&mut self, view: ViewId, line: usize) {
@@ -607,8 +581,7 @@ impl ViewPort for Port<'_> {
 
     fn focus(&mut self, view: ViewId) {
         let pane = pane_of(view);
-        self.app
-            .activate(pane, self.app.panes[pane as usize].active);
+        self.app.activate(pane, self.app.panes[pane as usize].active);
     }
 
     fn markers(&self, view: ViewId, line: usize) -> u32 {
@@ -626,8 +599,7 @@ impl ViewPort for Port<'_> {
     }
 
     fn default_colors(&self) -> (u32, u32) {
-        let pack =
-            |c: egui::Color32| u32::from(c.r()) | u32::from(c.g()) << 8 | u32::from(c.b()) << 16;
+        let pack = |c: egui::Color32| u32::from(c.r()) | u32::from(c.g()) << 8 | u32::from(c.b()) << 16;
         (pack(self.app.theme.text), pack(self.app.theme.editor))
     }
 
@@ -645,9 +617,7 @@ impl ViewPort for Port<'_> {
     }
 
     fn show_completion(&mut self, view: ViewId, list: CompletionList) {
-        let head = self
-            .doc(view)
-            .map_or(0, |d| d.selections(pane_of(view)).primary().head);
+        let head = self.doc(view).map_or(0, |d| d.selections(pane_of(view)).primary().head);
         if list.items.is_empty() {
             return;
         }
@@ -812,17 +782,10 @@ fn alias(name: &str) -> Option<Command> {
         "convert-to-utf16-be" => return Some(Command::ConvertEncoding("utf-16be-bom".into())),
         "convert-to-utf16-le" => return Some(Command::ConvertEncoding("utf-16le-bom".into())),
         _ => {
-            let style = name
-                .strip_prefix("mark-all-style")
-                .map(|n| (MarkAction::All, n));
-            let clear = name
-                .strip_prefix("clear-style")
-                .map(|n| (MarkAction::Clear, n));
+            let style = name.strip_prefix("mark-all-style").map(|n| (MarkAction::All, n));
+            let clear = name.strip_prefix("clear-style").map(|n| (MarkAction::Clear, n));
             let (action, number) = style.or(clear)?;
-            return Some(Command::Mark(
-                action,
-                number.parse::<u8>().ok()?.checked_sub(1)?,
-            ));
+            return Some(Command::Mark(action, number.parse::<u8>().ok()?.checked_sub(1)?));
         }
     };
     Some(action.into())
@@ -833,9 +796,7 @@ fn translate(command: HostCommand) -> Option<Command> {
         HostCommand::FoldLevel(level) => Some(Command::FoldLevel(level)),
         HostCommand::UnfoldLevel(level) => Some(Command::UnfoldLevel(level)),
         HostCommand::SelectTab(n) => Some(Command::SelectTab(n.max(1))),
-        HostCommand::SetLanguage(language) => {
-            Some(Command::SetLanguage(language.name().to_lowercase()))
-        }
+        HostCommand::SetLanguage(language) => Some(Command::SetLanguage(language.name().to_lowercase())),
         HostCommand::SetUserLanguage(_) | HostCommand::SetCharacterSet(_) => None,
         named => {
             let id = named.name().replace('-', "_");
@@ -935,8 +896,7 @@ impl WorkspacePort for Port<'_> {
             return false;
         };
         let name = language.name().to_lowercase();
-        self.app
-            .set_language(id, if name == "normal" { "" } else { &name });
+        self.app.set_language(id, if name == "normal" { "" } else { &name });
         true
     }
 
@@ -1002,9 +962,7 @@ impl WorkspacePort for Port<'_> {
         match panel {
             Panel::Toolbar => self.app.settings.show_toolbar = visible,
             Panel::StatusBar => self.app.settings.show_status_bar = visible,
-            Panel::DocumentList if self.panel_visible(panel) != visible => {
-                self.act(Action::DocumentList)
-            }
+            Panel::DocumentList if self.panel_visible(panel) != visible => self.act(Action::DocumentList),
             _ => {}
         }
     }

@@ -14,9 +14,7 @@ use bytepad_plugin_api::host_messages as msg;
 use bytepad_plugin_api::notification::NativeNotification;
 use bytepad_plugin_api::pe::Machine;
 use bytepad_plugin_api::protocol::{ClientMessage, HostMessage, PROTOCOL_VERSION};
-use windows_sys::Win32::System::Diagnostics::Debug::{
-    SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX, SetErrorMode,
-};
+use windows_sys::Win32::System::Diagnostics::Debug::{SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX, SetErrorMode};
 
 pub fn run() -> ExitCode {
     // SAFETY: the call only changes the error mode of this process.

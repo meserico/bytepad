@@ -54,17 +54,11 @@ impl EditorView {
             origin,
             ..
         } = *scene;
-        let Gutter {
-            fold_x, margin_x, ..
-        } = scene.gutter;
+        let Gutter { fold_x, margin_x, .. } = scene.gutter;
         let response = &output.response.clone();
         let pane = self.pane;
         let hit = |position: Pos2| -> Option<(usize, usize)> {
-            let line = lines
-                .iter()
-                .rev()
-                .find(|l| position.y >= l.top)
-                .or(lines.first())?;
+            let line = lines.iter().rev().find(|l| position.y >= l.top).or(lines.first())?;
             let local = pos2(position.x - origin, position.y - line.top);
             let row = (local.y / metrics.row_height).max(0.0) as usize;
             let piece = line
@@ -73,10 +67,7 @@ impl EditorView {
                 .rev()
                 .find(|p| p.first_row <= row)
                 .or(line.pieces.first())?;
-            let inside = pos2(
-                local.x,
-                local.y - piece.first_row as f32 * metrics.row_height,
-            );
+            let inside = pos2(local.x, local.y - piece.first_row as f32 * metrics.row_height);
             Some((line.index, line.start + piece.column_at(inside)))
         };
         let Some(pointer) = response.interact_pointer_pos().or(response.hover_pos()) else {
@@ -91,11 +82,7 @@ impl EditorView {
             }
             let (line, at) = hit(pointer)?;
             let line = lines.iter().find(|l| l.index == line)?;
-            let byte = line
-                .content
-                .char_indices()
-                .nth(at - line.start)
-                .map(|(b, _)| b)?;
+            let byte = line.content.char_indices().nth(at - line.start).map(|(b, _)| b)?;
             LINKS
                 .find_iter(&line.content)
                 .find(|m| (m.start()..m.end()).contains(&byte))
@@ -131,10 +118,7 @@ impl EditorView {
                     thumb.height() / 2.0
                 };
                 self.drag = Some(Drag::Scroll { grab });
-            } else if self
-                .horizontal_track(scene)
-                .is_some_and(|t| t.contains(pointer))
-            {
+            } else if self.horizontal_track(scene).is_some_and(|t| t.contains(pointer)) {
                 let thumb = self.horizontal_thumb(scene, open);
                 let grab = if thumb.x_range().contains(pointer.x) {
                     pointer.x - thumb.left()
@@ -198,8 +182,7 @@ impl EditorView {
                 let thumb = self.horizontal_thumb(scene, open);
                 let room = (text_rect.width() - thumb.width()).max(1.0);
                 let fraction = ((pointer.x - grab - text_rect.left()) / room).clamp(0.0, 1.0);
-                open.doc.view_mut(pane).scroll.0 =
-                    fraction * (self.content_width + 40.0 - text_rect.width()).max(0.0);
+                open.doc.view_mut(pane).scroll.0 = fraction * (self.content_width + 40.0 - text_rect.width()).max(0.0);
                 output.scrolled = true;
                 ui.ctx().request_repaint();
             }
@@ -212,8 +195,7 @@ impl EditorView {
                     0.0
                 };
                 if outside != 0.0 {
-                    open.doc.view_mut(pane).scroll.1 +=
-                        f64::from(outside / metrics.row_height * 0.25);
+                    open.doc.view_mut(pane).scroll.1 += f64::from(outside / metrics.row_height * 0.25);
                     ui.ctx().request_repaint();
                 }
                 if moved || outside != 0.0 {
@@ -239,11 +221,8 @@ impl EditorView {
         self.column_block = None;
         let doc = &mut open.doc;
         if modifiers.alt && !modifiers.command {
-            let column =
-                text::visual_column(doc.rope(), at, settings.indent_for(&doc.language).width);
-            self.drag = Some(Drag::Column {
-                from: (line, column),
-            });
+            let column = text::visual_column(doc.rope(), at, settings.indent_for(&doc.language).width);
+            self.drag = Some(Drag::Column { from: (line, column) });
             doc.set_caret(pane, at);
             return;
         }
@@ -272,25 +251,11 @@ impl EditorView {
         set_with_kept(doc, pane, keep, Selection::new(unit.start, unit.end));
     }
 
-    fn drag_text(
-        &mut self,
-        scene: &Scene<'_>,
-        open: &mut OpenDocument,
-        drag: &Drag,
-        line: usize,
-        at: usize,
-        x: f32,
-    ) {
-        let Scene {
-            metrics, settings, ..
-        } = *scene;
+    fn drag_text(&mut self, scene: &Scene<'_>, open: &mut OpenDocument, drag: &Drag, line: usize, at: usize, x: f32) {
+        let Scene { metrics, settings, .. } = *scene;
         let doc = &mut open.doc;
         match drag {
-            Drag::Select {
-                origin,
-                grain,
-                keep,
-            } => {
+            Drag::Select { origin, grain, keep } => {
                 let unit = unit_at(doc, at, *grain, &settings.word_chars);
                 let selection = if unit.start < origin.start {
                     Selection::new(origin.end, unit.start)

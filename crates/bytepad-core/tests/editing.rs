@@ -202,10 +202,7 @@ fn change_history_tracks_saves() {
     let mut d = doc("a\nb");
     d.set_caret(P, 3);
     d.insert(P, "!");
-    assert_eq!(
-        (d.line_change(0), d.line_change(1)),
-        (None, Some(LineChange::Unsaved))
-    );
+    assert_eq!((d.line_change(0), d.line_change(1)), (None, Some(LineChange::Unsaved)));
     d.mark_saved();
     assert_eq!(d.line_change(1), Some(LineChange::Saved));
 }

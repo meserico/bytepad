@@ -87,13 +87,7 @@ mod tests {
 
     #[test]
     fn stored_form_round_trips() {
-        for text in [
-            "Ctrl+Alt+Shift+Enter",
-            "F3",
-            "Ctrl+Plus",
-            "Ctrl+Comma",
-            "Meta+A",
-        ] {
+        for text in ["Ctrl+Alt+Shift+Enter", "F3", "Ctrl+Plus", "Ctrl+Comma", "Meta+A"] {
             assert_eq!(Shortcut::parse(text).unwrap().storage(), text);
         }
         assert!(Shortcut::parse("Hyper+Q").is_none());

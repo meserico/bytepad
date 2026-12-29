@@ -62,12 +62,7 @@ pub fn handle(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::GET_SEL_TEXT => text_reply(request, selected_text(cx)),
         sci::GET_SELECTIONS => value(cx.selections().0.len()),
-        sci::GET_SELECTION_EMPTY => flag(
-            cx.selections()
-                .0
-                .iter()
-                .all(|(anchor, caret)| anchor == caret),
-        ),
+        sci::GET_SELECTION_EMPTY => flag(cx.selections().0.iter().all(|(anchor, caret)| anchor == caret)),
         sci::GET_MAIN_SELECTION => value(cx.selections().1),
         sci::SET_MAIN_SELECTION => {
             let (selections, main) = cx.selections();
@@ -102,11 +97,7 @@ pub fn handle(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
                 && selections.len() > 1
             {
                 selections.remove(index);
-                let main = if main >= index && main > 0 {
-                    main - 1
-                } else {
-                    main
-                };
+                let main = if main >= index && main > 0 { main - 1 } else { main };
                 cx.select_all(selections, main);
             }
             done()
@@ -203,10 +194,7 @@ fn update_nth(
 ) -> Option<Reply> {
     let (mut selections, main) = cx.selections();
     let position = cx.position(position);
-    if let Some(selection) = usize::try_from(index)
-        .ok()
-        .and_then(|index| selections.get_mut(index))
-    {
+    if let Some(selection) = usize::try_from(index).ok().and_then(|index| selections.get_mut(index)) {
         *selection = change(*selection, position);
         cx.select_all(selections, main);
     }
@@ -227,12 +215,7 @@ fn select_rectangle(cx: &mut Context<'_>, anchor: usize, caret: usize) {
     let (from, to) = (cx.line_of(anchor), cx.line_of(caret));
     let (left, right) = (cx.column(anchor), cx.column(caret));
     let selections: Vec<_> = (from.min(to)..=from.max(to))
-        .map(|line| {
-            (
-                cx.position_at_column(line, left),
-                cx.position_at_column(line, right),
-            )
-        })
+        .map(|line| (cx.position_at_column(line, left), cx.position_at_column(line, right)))
         .collect();
     let main = if to < from { 0 } else { selections.len() - 1 };
     cx.select_all(selections, main);
@@ -243,7 +226,6 @@ fn line_selection(cx: &Context<'_>, line: i64) -> Option<(usize, usize)> {
     let (start, end) = (cx.line_start(line), cx.line_end(line));
     cx.selections().0.into_iter().find_map(|(anchor, caret)| {
         let range = ordered(anchor, caret);
-        (range.start <= end && range.end >= start)
-            .then(|| (range.start.max(start), range.end.min(end)))
+        (range.start <= end && range.end >= start).then(|| (range.start.max(start), range.end.min(end)))
     })
 }

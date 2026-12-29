@@ -67,10 +67,7 @@ impl LineOp {
                     .collect::<Vec<_>>()
                     .join(" "),
             ],
-            Self::TabsToSpaces => lines
-                .into_iter()
-                .map(|l| expand_tabs(l, tab_width))
-                .collect(),
+            Self::TabsToSpaces => lines.into_iter().map(|l| expand_tabs(l, tab_width)).collect(),
             Self::SpacesToTabsLeading => lines
                 .into_iter()
                 .map(|l| {
@@ -79,10 +76,7 @@ impl LineOp {
                     collapse_spaces(indent, tab_width) + rest
                 })
                 .collect(),
-            Self::SpacesToTabsAll => lines
-                .into_iter()
-                .map(|l| collapse_spaces(l, tab_width))
-                .collect(),
+            Self::SpacesToTabsAll => lines.into_iter().map(|l| collapse_spaces(l, tab_width)).collect(),
         }
     }
 }
@@ -116,12 +110,7 @@ fn fold_accents(line: &str) -> String {
 }
 
 fn sort_decimal(lines: &mut [&str], separator: char) {
-    let parse = |line: &str| -> f64 {
-        line.trim()
-            .replace(separator, ".")
-            .parse()
-            .unwrap_or(f64::NEG_INFINITY)
-    };
+    let parse = |line: &str| -> f64 { line.trim().replace(separator, ".").parse().unwrap_or(f64::NEG_INFINITY) };
     lines.sort_by(|a, b| parse(a).total_cmp(&parse(b)));
 }
 
@@ -253,10 +242,7 @@ impl CaseOp {
             }),
             Self::Sentence => sentence(text, true),
             Self::SentenceBlend => sentence(text, false),
-            Self::Invert => text
-                .chars()
-                .flat_map(|c| flip(c, c.is_lowercase()))
-                .collect(),
+            Self::Invert => text.chars().flat_map(|c| flip(c, c.is_lowercase())).collect(),
             Self::Random => {
                 let mut bits = random_u64() | 1;
                 text.chars()
@@ -312,8 +298,7 @@ fn sentence(text: &str, lower_rest: bool) -> String {
             }
             fresh = false;
         } else {
-            let ends =
-                matches!(c, '.' | '!' | '?') && chars.peek().is_none_or(|n| n.is_whitespace());
+            let ends = matches!(c, '.' | '!' | '?') && chars.peek().is_none_or(|n| n.is_whitespace());
             let paragraph = c == '\n' && matches!(chars.peek(), Some('\n' | '\r'));
             fresh |= ends || paragraph;
             out.push(c);
@@ -333,36 +318,18 @@ mod tests {
     #[test]
     fn sorting() {
         let sort = |key, descending| LineOp::Sort { key, descending };
-        assert_eq!(
-            run(sort(SortKey::Lexicographic, false), "b\nB\na"),
-            "B\na\nb"
-        );
+        assert_eq!(run(sort(SortKey::Lexicographic, false), "b\nB\na"), "B\na\nb");
         assert_eq!(run(sort(SortKey::IgnoreCase, true), "b\nC\na"), "C\nb\na");
-        assert_eq!(
-            run(sort(SortKey::Locale, false), "zeta\nélan\neta"),
-            "élan\neta\nzeta"
-        );
-        assert_eq!(
-            run(sort(SortKey::Integer, false), "10\n9\n-3\nx"),
-            "x\n-3\n9\n10"
-        );
-        assert_eq!(
-            run(sort(SortKey::Integer, false), "f10\nf9\nf09a"),
-            "f9\nf09a\nf10"
-        );
-        assert_eq!(
-            run(sort(SortKey::DecimalComma, false), "1,5\n1,25"),
-            "1,25\n1,5"
-        );
+        assert_eq!(run(sort(SortKey::Locale, false), "zeta\nélan\neta"), "élan\neta\nzeta");
+        assert_eq!(run(sort(SortKey::Integer, false), "10\n9\n-3\nx"), "x\n-3\n9\n10");
+        assert_eq!(run(sort(SortKey::Integer, false), "f10\nf9\nf09a"), "f9\nf09a\nf10");
+        assert_eq!(run(sort(SortKey::DecimalComma, false), "1,5\n1,25"), "1,25\n1,5");
     }
 
     #[test]
     fn cleanup() {
         assert_eq!(run(LineOp::RemoveDuplicates, "a\nb\na"), "a\nb");
-        assert_eq!(
-            run(LineOp::RemoveConsecutiveDuplicates, "a\na\nb\na"),
-            "a\nb\na"
-        );
+        assert_eq!(run(LineOp::RemoveConsecutiveDuplicates, "a\na\nb\na"), "a\nb\na");
         assert_eq!(run(LineOp::RemoveBlank, "a\n  \n\nb"), "a\nb");
         assert_eq!(run(LineOp::TrimAndJoin, " a \n\n b"), "a b");
     }
@@ -371,23 +338,14 @@ mod tests {
     fn tabs() {
         assert_eq!(run(LineOp::TabsToSpaces, "a\tb"), "a   b");
         assert_eq!(run(LineOp::SpacesToTabsAll, "a   b    c"), "a\tb\t c");
-        assert_eq!(
-            run(LineOp::SpacesToTabsLeading, "      a    b"),
-            "\t  a    b"
-        );
+        assert_eq!(run(LineOp::SpacesToTabsLeading, "      a    b"), "\t  a    b");
     }
 
     #[test]
     fn cases() {
-        assert_eq!(
-            CaseOp::Proper.apply("hELLO wORLD don't"),
-            "Hello World Don't"
-        );
+        assert_eq!(CaseOp::Proper.apply("hELLO wORLD don't"), "Hello World Don't");
         assert_eq!(CaseOp::ProperBlend.apply("hELLO"), "HELLO");
-        assert_eq!(
-            CaseOp::Sentence.apply("ONE two. three 1.5 x"),
-            "One two. Three 1.5 x"
-        );
+        assert_eq!(CaseOp::Sentence.apply("ONE two. three 1.5 x"), "One two. Three 1.5 x");
         assert_eq!(CaseOp::Invert.apply("aBc"), "AbC");
     }
 }

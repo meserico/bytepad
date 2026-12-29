@@ -323,10 +323,7 @@ pub struct Session {
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProjectNode {
-    Group {
-        name: String,
-        children: Vec<ProjectNode>,
-    },
+    Group { name: String, children: Vec<ProjectNode> },
     File(PathBuf),
 }
 
@@ -345,11 +342,7 @@ impl Paths {
             };
         }
         let home = std::env::home_dir().unwrap_or_else(|| PathBuf::from("."));
-        let variable = |name: &str| {
-            std::env::var_os(name)
-                .map(PathBuf::from)
-                .filter(|p| p.is_absolute())
-        };
+        let variable = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
         let (config, data) = if cfg!(windows) {
             let roaming = variable("APPDATA").unwrap_or_else(|| home.join("AppData/Roaming"));
             (roaming.clone(), roaming)

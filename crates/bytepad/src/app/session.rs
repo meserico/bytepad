@@ -30,12 +30,7 @@ impl App {
             carets: Pane::ALL.map(caret),
             scroll: Pane::ALL.map(|p| doc.view(p).scroll.1),
             bookmarks: doc.bookmarked_lines().collect(),
-            folds: doc
-                .view(Pane::Main)
-                .folded
-                .iter()
-                .map(|at| line(*at))
-                .collect(),
+            folds: doc.view(Pane::Main).folded.iter().map(|at| line(*at)).collect(),
             color: doc.color,
             pinned: doc.pinned,
             read_only: doc.user_read_only,
@@ -49,8 +44,7 @@ impl App {
                 order.push(*id);
             }
         }
-        let indices: HashMap<DocumentId, usize> =
-            order.iter().enumerate().map(|(i, id)| (*id, i)).collect();
+        let indices: HashMap<DocumentId, usize> = order.iter().enumerate().map(|(i, id)| (*id, i)).collect();
         Session {
             files: order.iter().filter_map(|id| self.describe(*id)).collect(),
             panes: Pane::ALL.map(|p| {
@@ -62,9 +56,7 @@ impl App {
             }),
             active: Pane::ALL.map(|p| {
                 let current = self.panes[p as usize].current();
-                current
-                    .and_then(|id| indices.get(&id).copied())
-                    .unwrap_or(0)
+                current.and_then(|id| indices.get(&id).copied()).unwrap_or(0)
             }),
             second_focused: self.focused == Pane::Second,
             folders: self.folders.clone(),
@@ -95,9 +87,8 @@ impl App {
                 let path = self.snapshot_path(id);
                 let revision = open.doc.revision();
                 if self.snapshot_revisions.get(&id) != Some(&revision) || !path.exists() {
-                    let written = fs::create_dir_all(self.paths.snapshots()).and_then(|()| {
-                        bytepad_core::file::write_atomic(&path, open.doc.text().as_bytes())
-                    });
+                    let written = fs::create_dir_all(self.paths.snapshots())
+                        .and_then(|()| bytepad_core::file::write_atomic(&path, open.doc.text().as_bytes()));
                     match written {
                         Ok(()) => {
                             self.snapshot_revisions.insert(id, revision);
@@ -124,11 +115,7 @@ impl App {
             ok &= settings::store(&target, &session).is_ok();
         }
         if ok && let Ok(entries) = fs::read_dir(self.paths.snapshots()) {
-            for path in entries
-                .flatten()
-                .map(|e| e.path())
-                .filter(|p| !kept.contains(p))
-            {
+            for path in entries.flatten().map(|e| e.path()).filter(|p| !kept.contains(p)) {
                 let _ = fs::remove_file(path);
             }
         }
@@ -151,12 +138,7 @@ impl App {
         }
         let session: Session = settings::load(&self.paths.session());
         self.recent = session.recent.clone();
-        self.folders = session
-            .folders
-            .iter()
-            .filter(|f| f.is_dir())
-            .cloned()
-            .collect();
+        self.folders = session.folders.iter().filter(|f| f.is_dir()).cloned().collect();
         self.projects = session.projects.clone();
         self.find.history = session.find_history.clone();
         self.find.replace_history = session.replace_history.clone();
@@ -164,28 +146,17 @@ impl App {
     }
 
     pub fn apply_session(&mut self, session: &Session) {
-        let ids: Vec<Option<DocumentId>> = session
-            .files
-            .iter()
-            .map(|file| self.restore_file(file))
-            .collect();
+        let ids: Vec<Option<DocumentId>> = session.files.iter().map(|file| self.restore_file(file)).collect();
         for pane in Pane::ALL {
             let index = pane as usize;
-            let wanted: Vec<DocumentId> = session.panes[index]
-                .iter()
-                .filter_map(|i| *ids.get(*i)?)
-                .collect();
+            let wanted: Vec<DocumentId> = session.panes[index].iter().filter_map(|i| *ids.get(*i)?).collect();
             for id in wanted {
                 if !self.panes[index].tabs.contains(&id) {
                     self.panes[index].tabs.push(id);
                 }
             }
             let active = ids.get(session.active[index]).copied().flatten();
-            if let Some(at) = self.panes[index]
-                .tabs
-                .iter()
-                .position(|id| Some(*id) == active)
-            {
+            if let Some(at) = self.panes[index].tabs.iter().position(|id| Some(*id) == active) {
                 self.panes[index].active = at;
             }
             self.panes[index].reveal_tab = true;
@@ -207,10 +178,7 @@ impl App {
         if let Some(id) = file.path.as_deref().and_then(|p| self.find_open(p)) {
             return Some(id);
         }
-        let stored = file
-            .path
-            .as_deref()
-            .and_then(|p| self.read_document(p).ok());
+        let stored = file.path.as_deref().and_then(|p| self.read_document(p).ok());
         let snapshot = file.snapshot.as_deref().and_then(|p| fs::read(p).ok());
         let mut doc = match (stored, &snapshot) {
             (Some(doc), _) => doc,
@@ -226,12 +194,7 @@ impl App {
         if let Some(bytes) = snapshot {
             let stamp = file.path.as_deref().and_then(|p| DiskStamp::read(p).ok());
             doc = {
-                let mut restored = Document::from_bytes(
-                    doc.id(),
-                    file.title.clone(),
-                    &bytes,
-                    Some(&encoding::UTF_8),
-                );
+                let mut restored = Document::from_bytes(doc.id(), file.title.clone(), &bytes, Some(&encoding::UTF_8));
                 restored.path = doc.path.take();
                 restored.stamp = stamp;
                 restored.file_read_only = doc.file_read_only;
@@ -240,8 +203,7 @@ impl App {
                 restored.mark_unsaved();
                 restored
             };
-        } else if let Some(encoding) =
-            encoding::by_id(&file.encoding).filter(|e| *e != doc.encoding)
+        } else if let Some(encoding) = encoding::by_id(&file.encoding).filter(|e| *e != doc.encoding)
             && let Some(bytes) = doc.path.as_deref().and_then(|p| fs::read(p).ok())
         {
             doc.reload(&bytes, Some(encoding));
@@ -295,10 +257,7 @@ impl App {
                     self.add_folder(folder);
                 }
             }
-            Err(error) => self.toast(
-                Tone::Error,
-                t!("error.open", file = path.display(), error = error),
-            ),
+            Err(error) => self.toast(Tone::Error, t!("error.open", file = path.display(), error = error)),
         }
     }
 }

@@ -37,11 +37,7 @@ static FILE: &[Node] = &[
     Item(A::Trash),
     Sub(
         "menu.open_with",
-        &[
-            Item(A::OpenContaining),
-            Item(A::OpenTerminal),
-            Item(A::OpenDefault),
-        ],
+        &[Item(A::OpenContaining), Item(A::OpenTerminal), Item(A::OpenDefault)],
     ),
     Line,
     Item(A::Close),
@@ -57,10 +53,7 @@ static FILE: &[Node] = &[
         ],
     ),
     Line,
-    Sub(
-        "menu.session",
-        &[Item(A::LoadSession), Item(A::SaveSession)],
-    ),
+    Sub("menu.session", &[Item(A::LoadSession), Item(A::SaveSession)]),
     Sub("menu.export", &[Item(A::ExportHtml), Item(A::ExportRtf)]),
     Item(A::Print),
     Line,
@@ -154,10 +147,7 @@ static EDIT: &[Node] = &[
             Item(A::ParameterHint),
         ],
     ),
-    Sub(
-        "menu.eol",
-        &[Item(A::EolCrlf), Item(A::EolLf), Item(A::EolCr)],
-    ),
+    Sub("menu.eol", &[Item(A::EolCrlf), Item(A::EolLf), Item(A::EolCr)]),
     Sub(
         "menu.blank",
         &[
@@ -267,11 +257,7 @@ static SEARCH: &[Node] = &[
     ),
     Sub(
         "menu.changes",
-        &[
-            Item(A::NextChange),
-            Item(A::PreviousChange),
-            Item(A::ClearChanges),
-        ],
+        &[Item(A::NextChange), Item(A::PreviousChange), Item(A::ClearChanges)],
     ),
     Item(A::FindCharacters),
 ];
@@ -294,10 +280,7 @@ static VIEW: &[Node] = &[
             Item(A::ShowWrapSymbol),
         ],
     ),
-    Sub(
-        "menu.zoom",
-        &[Item(A::ZoomIn), Item(A::ZoomOut), Item(A::ZoomReset)],
-    ),
+    Sub("menu.zoom", &[Item(A::ZoomIn), Item(A::ZoomOut), Item(A::ZoomReset)]),
     Sub(
         "menu.panels",
         &[
@@ -398,17 +381,8 @@ static MACRO: &[Node] = &[
     Dynamic(macros),
 ];
 static RUN: &[Node] = &[Item(A::Run), Dynamic(runs)];
-static PLUGINS: &[Node] = &[
-    Dynamic(plugins),
-    Item(A::PluginManager),
-    Item(A::OpenPluginsFolder),
-];
-static HELP: &[Node] = &[
-    Item(A::CommandLineHelp),
-    Item(A::DebugInfo),
-    Line,
-    Item(A::About),
-];
+static PLUGINS: &[Node] = &[Dynamic(plugins), Item(A::PluginManager), Item(A::OpenPluginsFolder)];
+static HELP: &[Node] = &[Item(A::CommandLineHelp), Item(A::DebugInfo), Line, Item(A::About)];
 
 fn tree(group: Group) -> &'static [Node] {
     match group {
@@ -496,9 +470,7 @@ pub fn bar(app: &mut App, ui: &mut Ui, limit: f32) {
         ui.spacing_mut().button_padding = vec2(8.0, 5.0);
         if ui.cursor().left() + width <= limit {
             for top in Top::all() {
-                ui.menu_button(RichText::new(top.label()).size(13.0), |ui| {
-                    top.show(app, ui)
-                });
+                ui.menu_button(RichText::new(top.label()).size(13.0), |ui| top.show(app, ui));
             }
         } else {
             let gutter = egui::Atom::custom(egui::IdSalt::new("menu_icon"), Vec2::splat(18.0));
@@ -533,17 +505,8 @@ fn nodes(app: &mut App, ui: &mut Ui, list: &[Node]) {
 
 pub fn separator(ui: &mut Ui) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 9.0), Sense::hover());
-    let stroke = egui::Stroke::new(
-        1.0,
-        ui.visuals()
-            .widgets
-            .inactive
-            .fg_stroke
-            .color
-            .gamma_multiply(0.14),
-    );
-    ui.painter()
-        .hline(rect.x_range().shrink(6.0), rect.center().y, stroke);
+    let stroke = egui::Stroke::new(1.0, ui.visuals().widgets.inactive.fg_stroke.color.gamma_multiply(0.14));
+    ui.painter().hline(rect.x_range().shrink(6.0), rect.center().y, stroke);
 }
 
 pub fn item(ui: &mut Ui, label: &str, hint: &str, checked: bool, enabled: bool) -> bool {
@@ -551,28 +514,18 @@ pub fn item(ui: &mut Ui, label: &str, hint: &str, checked: bool, enabled: bool) 
     let text = visuals.widgets.inactive.fg_stroke.color;
     let muted = visuals.weak_text_color();
     let font = FontId::proportional(13.0);
-    let label_galley = ui
+    let label_galley = ui.painter().layout_no_wrap(label.to_owned(), font.clone(), text);
+    let hint_galley = ui
         .painter()
-        .layout_no_wrap(label.to_owned(), font.clone(), text);
-    let hint_galley =
-        ui.painter()
-            .layout_no_wrap(hint.to_owned(), FontId::proportional(11.5), muted);
+        .layout_no_wrap(hint.to_owned(), FontId::proportional(11.5), muted);
     let wanted = 28.0 + label_galley.size().x + 28.0 + hint_galley.size().x + 10.0;
     let size = vec2(wanted.max(ui.available_width()), 27.0);
-    let sense = if enabled {
-        Sense::click()
-    } else {
-        Sense::hover()
-    };
+    let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(size, sense);
-    response
-        .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, checked, label));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, checked, label));
     if enabled && (response.hovered() || response.has_focus()) {
-        ui.painter().rect_filled(
-            rect,
-            theme::RADIUS_SMALL,
-            visuals.hyperlink_color.gamma_multiply(0.18),
-        );
+        ui.painter()
+            .rect_filled(rect, theme::RADIUS_SMALL, visuals.hyperlink_color.gamma_multiply(0.18));
     }
     let fade = if enabled { 1.0 } else { 0.4 };
     if checked {
@@ -586,10 +539,7 @@ pub fn item(ui: &mut Ui, label: &str, hint: &str, checked: bool, enabled: bool) 
     let label_at = egui::pos2(rect.left() + 28.0, y(label_galley.size().y));
     ui.painter()
         .galley_with_override_text_color(label_at, label_galley, text.gamma_multiply(fade));
-    let hint_at = egui::pos2(
-        rect.right() - 10.0 - hint_galley.size().x,
-        y(hint_galley.size().y),
-    );
+    let hint_at = egui::pos2(rect.right() - 10.0 - hint_galley.size().x, y(hint_galley.size().y));
     ui.painter()
         .galley_with_override_text_color(hint_at, hint_galley, muted.gamma_multiply(fade));
     let clicked = response.clicked();
@@ -651,11 +601,8 @@ fn marks(app: &mut App, ui: &mut Ui) {
             for style in 0..5u8 {
                 ui.horizontal(|ui| {
                     let (rect, _) = ui.allocate_exact_size(vec2(16.0, 27.0), Sense::hover());
-                    ui.painter().circle_filled(
-                        rect.center(),
-                        5.0,
-                        app.theme.marks[usize::from(style)].to_opaque(),
-                    );
+                    ui.painter()
+                        .circle_filled(rect.center(), 5.0, app.theme.marks[usize::from(style)].to_opaque());
                     let label = t!("mark.style", n = style + 1);
                     command_item(app, ui, &label, false, Command::Mark(action, style));
                 });
@@ -689,11 +636,8 @@ pub fn tab_colors(app: &mut App, ui: &mut Ui) {
                     .circle_filled(rect.center(), 7.0, egui::Color32::from_rgb(r, g, b));
             }
             if selected && index > 0 || response.hovered() {
-                ui.painter().circle_stroke(
-                    rect.center(),
-                    10.0,
-                    egui::Stroke::new(1.5, app.theme.text),
-                );
+                ui.painter()
+                    .circle_stroke(rect.center(), 10.0, egui::Stroke::new(1.5, app.theme.text));
             }
             if response.clicked() {
                 app.run(&ui.ctx().clone(), Command::TabColor(index));
@@ -704,10 +648,7 @@ pub fn tab_colors(app: &mut App, ui: &mut Ui) {
 }
 
 fn fold_levels(app: &mut App, ui: &mut Ui) {
-    for (label, fold) in [
-        (t!("menu.fold_level"), true),
-        (t!("menu.unfold_level"), false),
-    ] {
+    for (label, fold) in [(t!("menu.fold_level"), true), (t!("menu.unfold_level"), false)] {
         submenu(ui, label, |ui| {
             for level in 1..=8u8 {
                 let command = if fold {
@@ -722,10 +663,7 @@ fn fold_levels(app: &mut App, ui: &mut Ui) {
 }
 
 pub fn languages(app: &mut App, ui: &mut Ui) {
-    let current = app
-        .current()
-        .map(|d| d.doc.language.clone())
-        .unwrap_or_default();
+    let current = app.current().map(|d| d.doc.language.clone()).unwrap_or_default();
     command_item(
         app,
         ui,
@@ -738,11 +676,7 @@ pub fn languages(app: &mut App, ui: &mut Ui) {
     let initial = |name: &str| name.chars().next().map_or('#', |c| c.to_ascii_uppercase());
     while start < all.len() {
         let letter = initial(&all[start].name);
-        let end = start
-            + all[start..]
-                .iter()
-                .take_while(|l| initial(&l.name) == letter)
-                .count();
+        let end = start + all[start..].iter().take_while(|l| initial(&l.name) == letter).count();
         if end - start == 1 {
             let info = &all[start];
             command_item(
@@ -833,13 +767,7 @@ fn encoding_choices(app: &mut App, ui: &mut Ui, command: fn(String) -> Command) 
 fn themes(app: &mut App, ui: &mut Ui) {
     submenu(ui, t!("menu.theme"), |ui| {
         for (id, name, _) in theme::list() {
-            command_item(
-                app,
-                ui,
-                name,
-                app.settings.theme == id,
-                Command::SetTheme(id.into()),
-            );
+            command_item(app, ui, name, app.settings.theme == id, Command::SetTheme(id.into()));
         }
     });
 }
@@ -882,11 +810,7 @@ fn runs(app: &mut App, ui: &mut Ui) {
 }
 
 fn plugins(app: &mut App, ui: &mut Ui) {
-    let list = app
-        .plugins
-        .as_ref()
-        .map(|p| p.list().to_vec())
-        .unwrap_or_default();
+    let list = app.plugins.as_ref().map(|p| p.list().to_vec()).unwrap_or_default();
     for plugin in &list {
         submenu(ui, plugin.name.as_str(), |ui| {
             for command in &plugin.commands {
@@ -1025,8 +949,7 @@ mod tests {
 
     #[test]
     fn every_action_is_reachable_from_the_menus() {
-        let mut found: HashSet<Action> =
-            [A::RestoreClosed, A::OpenAllRecent, A::ClearRecent].into();
+        let mut found: HashSet<Action> = [A::RestoreClosed, A::OpenAllRecent, A::ClearRecent].into();
         for group in Group::ALL {
             collect(tree(group), &mut found);
         }

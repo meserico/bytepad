@@ -80,10 +80,7 @@ impl App {
     pub fn export_html(&self, print: bool) -> String {
         let theme = Theme::load("paper", None);
         let theme = if print { &theme } else { &self.theme };
-        let title = self
-            .current()
-            .map(|d| d.doc.title.clone())
-            .unwrap_or_default();
+        let title = self.current().map(|d| d.doc.title.clone()).unwrap_or_default();
         let body = std::cell::RefCell::new(String::new());
         self.each_token(
             |line| {
@@ -117,11 +114,7 @@ impl App {
             let _ = write!(styles, ".{}{{color:{}", style.key(), css(color));
             styles.push_str(if bold { ";font-weight:700" } else { "" });
             styles.push_str(if italic { ";font-style:italic" } else { "" });
-            styles.push_str(if underline {
-                ";text-decoration:underline"
-            } else {
-                ""
-            });
+            styles.push_str(if underline { ";text-decoration:underline" } else { "" });
             styles.push_str("}\n");
         }
         let mut heading = String::new();
@@ -146,13 +139,7 @@ impl App {
         let mut colors = String::from("{\\colortbl;");
         for style in Style::ALL {
             let color = self.theme.token(*style).color;
-            let _ = write!(
-                colors,
-                "\\red{}\\green{}\\blue{};",
-                color.r(),
-                color.g(),
-                color.b()
-            );
+            let _ = write!(colors, "\\red{}\\green{}\\blue{};", color.r(), color.g(), color.b());
         }
         colors.push('}');
         let body = std::cell::RefCell::new(String::new());
@@ -184,10 +171,7 @@ impl App {
     }
 
     pub fn print(&mut self) {
-        let path = std::env::temp_dir().join(format!(
-            "bytepad-print-{:x}.html",
-            bytepad_core::lines::random_u64()
-        ));
+        let path = std::env::temp_dir().join(format!("bytepad-print-{:x}.html", bytepad_core::lines::random_u64()));
         let opened = crate::platform::write_private(&path, self.export_html(true).as_bytes())
             .and_then(|()| open::that_detached(&path));
         if let Err(error) = opened {

@@ -41,11 +41,7 @@ impl Context<'_> {
     }
 
     pub fn position_or_end(&self, raw: i64) -> usize {
-        if raw < 0 {
-            self.length()
-        } else {
-            self.position(raw)
-        }
+        if raw < 0 { self.length() } else { self.position(raw) }
     }
 
     pub fn line(&self, raw: i64) -> usize {
@@ -55,9 +51,7 @@ impl Context<'_> {
     }
 
     pub fn valid_line(&self, raw: i64) -> Option<usize> {
-        usize::try_from(raw)
-            .ok()
-            .filter(|&line| line < self.line_count())
+        usize::try_from(raw).ok().filter(|&line| line < self.line_count())
     }
 
     pub fn line_count(&self) -> usize {
@@ -90,10 +84,7 @@ impl Context<'_> {
     pub fn next(&self, position: usize) -> usize {
         let length = self.length();
         (1..=4)
-            .map(|step| {
-                self.port
-                    .floor_boundary(self.view, (position + step).min(length))
-            })
+            .map(|step| self.port.floor_boundary(self.view, (position + step).min(length)))
             .find(|&next| next > position)
             .unwrap_or(length)
     }
@@ -130,9 +121,7 @@ impl Context<'_> {
     }
 
     pub fn character_before(&self, position: usize) -> Option<char> {
-        self.text(self.previous(position)..position)
-            .chars()
-            .next_back()
+        self.text(self.previous(position)..position).chars().next_back()
     }
 
     pub fn byte(&self, raw: i64) -> u8 {
@@ -169,9 +158,7 @@ impl Context<'_> {
     pub fn skip_forward(&self, mut position: usize, accept: impl Fn(char) -> bool) -> usize {
         let length = self.length();
         while position < length {
-            let end = self
-                .port
-                .floor_boundary(self.view, (position + SCAN_CHUNK).min(length));
+            let end = self.port.floor_boundary(self.view, (position + SCAN_CHUNK).min(length));
             for character in self.text(position..end).chars() {
                 if !accept(character) {
                     return position;
@@ -184,9 +171,7 @@ impl Context<'_> {
 
     pub fn skip_backward(&self, mut position: usize, accept: impl Fn(char) -> bool) -> usize {
         while position > 0 {
-            let start = self
-                .port
-                .floor_boundary(self.view, position.saturating_sub(SCAN_CHUNK));
+            let start = self.port.floor_boundary(self.view, position.saturating_sub(SCAN_CHUNK));
             for character in self.text(start..position).chars().rev() {
                 if !accept(character) {
                     return position;
@@ -248,10 +233,7 @@ impl Context<'_> {
         if selections.is_empty() {
             selections.push((0, 0));
         }
-        let main = self
-            .port
-            .main_selection(self.view)
-            .min(selections.len() - 1);
+        let main = self.port.main_selection(self.view).min(selections.len() - 1);
         (selections, main)
     }
 

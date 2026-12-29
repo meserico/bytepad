@@ -2,8 +2,7 @@ mod support;
 
 use bytepad_plugin_api::protocol::{Reply, Request, Target};
 use bytepad_plugin_api::{
-    Adapter, AdapterConfig, EditorNotification, Eol, HostCommand, Language, ViewId,
-    host_messages as msg, sci,
+    Adapter, AdapterConfig, EditorNotification, Eol, HostCommand, Language, ViewId, host_messages as msg, sci,
 };
 use support::FakeEditor;
 
@@ -117,13 +116,7 @@ fn edits_and_moves_the_caret() {
 fn hostile_arguments_are_clamped() {
     let mut bench = Bench::new("é\nü");
     for message in 2000..3010 {
-        for (wparam, lparam) in [
-            (i64::MIN, i64::MAX),
-            (i64::MAX, i64::MIN),
-            (-1, -1),
-            (1, 1),
-            (4, 3),
-        ] {
+        for (wparam, lparam) in [(i64::MIN, i64::MAX), (i64::MAX, i64::MIN), (-1, -1), (1, 1), (4, 3)] {
             bench.editor.documents[0].text = "é\nü".into();
             bench.editor.documents[0].selections = vec![(0, 2)];
             bench.editor.documents[0].main = 0;
@@ -172,10 +165,7 @@ fn rectangular_selection_spans_lines() {
     let mut bench = Bench::new("abcd\nefgh\nijkl");
     bench.sci(sci::SET_RECTANGULAR_SELECTION_ANCHOR, 1, 0);
     bench.sci(sci::SET_RECTANGULAR_SELECTION_CARET, 13, 0);
-    assert_eq!(
-        bench.editor.doc().selections,
-        vec![(1, 3), (6, 8), (11, 13)]
-    );
+    assert_eq!(bench.editor.doc().selections, vec![(1, 3), (6, 8), (11, 13)]);
 }
 
 #[test]
@@ -353,10 +343,7 @@ fn completion_and_call_tips_reach_the_port() {
     bench.sci(sci::AUTO_C_SET_SEPARATOR, i64::from(b','), 0);
     bench.sci_text(sci::AUTO_C_SHOW, 2, 0, "abc?1,abd?2");
     let list = bench.editor.completion.clone().unwrap();
-    assert_eq!(
-        (list.typed, list.items),
-        (2, vec!["abc".into(), "abd".into()])
-    );
+    assert_eq!((list.typed, list.items), (2, vec!["abc".into(), "abd".into()]));
     assert_eq!(bench.sci(sci::AUTO_C_ACTIVE, 0, 0), 1);
     assert_eq!(bench.sci(sci::AUTO_C_POS_START, 0, 0), 0);
     bench.sci(sci::AUTO_C_CANCEL, 0, 0);
@@ -391,20 +378,12 @@ fn host_buffer_messages() {
     assert_eq!(count(&mut bench, 0), 2);
     assert_eq!(count(&mut bench, 2), 0);
     let id = bench.host(msg::GET_BUFFER_ID_FROM_POSITION, 1, 0, "").value;
-    assert_eq!(
-        bench
-            .host(msg::GET_POSITION_FROM_BUFFER_ID, id, 0, "")
-            .value,
-        1
-    );
+    assert_eq!(bench.host(msg::GET_POSITION_FROM_BUFFER_ID, id, 0, "").value, 1);
     assert_eq!(bench.host(msg::SWITCH_TO_FILE, 0, 0, "/tmp/b.py").value, 1);
     assert_eq!(bench.host(msg::GET_CURRENT_BUFFER_ID, 0, 0, "").value, id);
     let python = Language::from_name("python").unwrap();
     bench.host(msg::SET_CURRENT_LANGUAGE, 0, python.code(), "");
-    assert_eq!(
-        bench.host(msg::GET_CURRENT_LANGUAGE, 0, 0, "").range.0,
-        python.code()
-    );
+    assert_eq!(bench.host(msg::GET_CURRENT_LANGUAGE, 0, 0, "").range.0, python.code());
     assert_eq!(bench.host(msg::GET_BUFFER_LANGUAGE, 99, 0, "").value, -1);
     assert_eq!(bench.host(msg::MENU_COMMAND, 0, 41006, "").value, 1);
     assert_eq!(bench.editor.commands, [HostCommand::Save]);

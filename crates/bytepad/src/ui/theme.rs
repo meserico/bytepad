@@ -242,23 +242,10 @@ impl Theme {
             selection: hex(seed.selection),
             current_line: tint(0.05),
             guide: tint(0.14),
-            danger: if seed.dark {
-                hex(0xff6b74)
-            } else {
-                hex(0xc62838)
-            },
-            warning: if seed.dark {
-                hex(0xf2b33d)
-            } else {
-                hex(0x9a6400)
-            },
-            success: if seed.dark {
-                hex(0x57c786)
-            } else {
-                hex(0x1c7d46)
-            },
-            marks: [0x2bb7c4, 0xf08c2e, 0xd6b91f, 0x9b6bf2, 0x3fae5a]
-                .map(|c| hex(c).gamma_multiply(0.38)),
+            danger: if seed.dark { hex(0xff6b74) } else { hex(0xc62838) },
+            warning: if seed.dark { hex(0xf2b33d) } else { hex(0x9a6400) },
+            success: if seed.dark { hex(0x57c786) } else { hex(0x1c7d46) },
+            marks: [0x2bb7c4, 0xf08c2e, 0xd6b91f, 0x9b6bf2, 0x3fae5a].map(|c| hex(c).gamma_multiply(0.38)),
             tokens: Token::ALL.iter().map(|t| seed.token(*t)).collect(),
         };
         if let Some(overrides) = overrides {
@@ -290,11 +277,7 @@ impl Theme {
     }
 
     pub fn visuals(&self) -> Visuals {
-        let mut v = if self.dark {
-            Visuals::dark()
-        } else {
-            Visuals::light()
-        };
+        let mut v = if self.dark { Visuals::dark() } else { Visuals::light() };
         let radius = CornerRadius::same(RADIUS_SMALL);
         v.override_text_color = None;
         v.panel_fill = self.surface;
@@ -315,12 +298,7 @@ impl Theme {
         let fill = self.raised.lerp_to_gamma(self.text, 0.07);
         let widgets = &mut v.widgets;
         for (state, background, border, text) in [
-            (
-                &mut widgets.noninteractive,
-                self.raised,
-                self.border,
-                self.text,
-            ),
+            (&mut widgets.noninteractive, self.raised, self.border, self.text),
             (&mut widgets.inactive, fill, self.border, self.text),
             (
                 &mut widgets.hovered,
@@ -445,10 +423,7 @@ mod tests {
                 assert!(contrast(theme.text, background) >= 7.0, "{id} text");
                 assert!(contrast(theme.muted, background) >= 4.0, "{id} muted");
             }
-            assert!(
-                contrast(theme.on_accent, theme.accent) >= 4.5,
-                "{id} accent"
-            );
+            assert!(contrast(theme.on_accent, theme.accent) >= 4.5, "{id} accent");
         }
     }
 }

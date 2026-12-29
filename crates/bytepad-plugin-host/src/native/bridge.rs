@@ -7,9 +7,7 @@ use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-use bytepad_plugin_api::protocol::{
-    ClientMessage, HostMessage, Reply, Request, read_message, write_message,
-};
+use bytepad_plugin_api::protocol::{ClientMessage, HostMessage, Reply, Request, read_message, write_message};
 use windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE;
 use windows_sys::Win32::System::Console::{
     GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, SetStdHandle,
@@ -120,10 +118,7 @@ pub fn call(request: Request) -> Reply {
             Incoming::Message(ClientMessage::Reply { id: other, reply }) => {
                 with(|state| state.replies.borrow_mut().insert(other, reply));
             }
-            Incoming::Message(ClientMessage::Notify {
-                ticket,
-                notification,
-            }) => {
+            Incoming::Message(ClientMessage::Notify { ticket, notification }) => {
                 plugins::notify(&notification);
                 acknowledge(ticket);
             }
@@ -151,10 +146,7 @@ fn acknowledge(ticket: u32) {
 fn close() {
     with(|state| {
         state.closed.set(true);
-        state
-            .deferred
-            .borrow_mut()
-            .push_back(ClientMessage::Shutdown);
+        state.deferred.borrow_mut().push_back(ClientMessage::Shutdown);
     });
     wake(main_window() as usize);
 }
@@ -182,10 +174,7 @@ pub fn drain() {
                 plugins::run_command(id.0);
                 send(&HostMessage::CommandDone { id });
             }
-            ClientMessage::Notify {
-                ticket,
-                notification,
-            } => {
+            ClientMessage::Notify { ticket, notification } => {
                 plugins::notify(&notification);
                 acknowledge(ticket);
             }

@@ -13,8 +13,8 @@ use crate::paths::PathStyle;
 use crate::pe::Machine;
 use crate::port::EditorPort;
 use crate::protocol::{
-    ClientMessage, HostMessage, LoadFailure, PROTOCOL_VERSION, PluginInfo, Reply, Setup, Target,
-    read_message, write_message,
+    ClientMessage, HostMessage, LoadFailure, PROTOCOL_VERSION, PluginInfo, Reply, Setup, Target, read_message,
+    write_message,
 };
 use crate::types::{CommandId, StatusField};
 
@@ -248,10 +248,7 @@ impl PluginClient {
                 self.tickets = self.tickets.wrapping_add(1).max(1);
                 ticket = self.tickets;
             }
-            self.send(ClientMessage::Notify {
-                ticket,
-                notification,
-            });
+            self.send(ClientMessage::Notify { ticket, notification });
         }
         (ticket != 0).then_some(NotificationTicket(ticket))
     }
@@ -307,12 +304,7 @@ impl PluginClient {
         }
     }
 
-    fn receive(
-        &mut self,
-        port: &mut dyn EditorPort,
-        message: HostMessage,
-        events: &mut Vec<PluginEvent>,
-    ) {
+    fn receive(&mut self, port: &mut dyn EditorPort, message: HostMessage, events: &mut Vec<PluginEvent>) {
         match message {
             HostMessage::Hello { version, machine } => {
                 if version == PROTOCOL_VERSION {
@@ -407,12 +399,7 @@ impl Drop for PluginClient {
     }
 }
 
-fn read_loop(
-    reader: impl Read,
-    inbox: SyncSender<HostMessage>,
-    signalled: &AtomicBool,
-    wake: &Wake,
-) {
+fn read_loop(reader: impl Read, inbox: SyncSender<HostMessage>, signalled: &AtomicBool, wake: &Wake) {
     let mut reader = BufReader::new(reader);
     while let Ok(Some(message)) = read_message(&mut reader) {
         if inbox.send(message).is_err() {

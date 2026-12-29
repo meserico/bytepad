@@ -65,10 +65,7 @@ impl Query {
             .dot_matches_new_line(self.dot_matches_newline)
             .build()
             .map_err(Box::new)?;
-        Ok(Matcher {
-            regex,
-            mode: self.mode,
-        })
+        Ok(Matcher { regex, mode: self.mode })
     }
 }
 
@@ -78,11 +75,7 @@ impl Matcher {
         Some(found.start()..found.end())
     }
 
-    pub fn iter<'a>(
-        &'a self,
-        text: &'a str,
-        range: Range<usize>,
-    ) -> impl Iterator<Item = Range<usize>> + 'a {
+    pub fn iter<'a>(&'a self, text: &'a str, range: Range<usize>) -> impl Iterator<Item = Range<usize>> + 'a {
         let mut position = range.start;
         std::iter::from_fn(move || {
             if position > range.end {
@@ -132,14 +125,8 @@ impl Matcher {
         }
     }
 
-    pub fn replace_all(
-        &self,
-        text: &str,
-        range: Range<usize>,
-        template: &str,
-    ) -> Vec<(Range<usize>, String)> {
-        let fixed =
-            (self.mode != SearchMode::Regex).then(|| self.replacement("", &(0..0), template));
+    pub fn replace_all(&self, text: &str, range: Range<usize>, template: &str) -> Vec<(Range<usize>, String)> {
+        let fixed = (self.mode != SearchMode::Regex).then(|| self.replacement("", &(0..0), template));
         self.iter(text, range)
             .map(|found| {
                 let new = match &fixed {
@@ -334,10 +321,7 @@ mod tests {
             let m = Query::literal("foo", case, word).compile().unwrap();
             m.iter(text, 0..text.len()).count()
         };
-        assert_eq!(
-            (count(false, false), count(true, false), count(false, true)),
-            (3, 1, 2)
-        );
+        assert_eq!((count(false, false), count(true, false), count(false, true)), (3, 1, 2));
     }
 
     #[test]

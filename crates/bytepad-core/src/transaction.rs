@@ -99,11 +99,7 @@ impl Transaction {
 
     pub fn replace_minimal(rope: &Rope, start: usize, end: usize, text: &str) -> Self {
         let old = rope.slice(start..end);
-        let prefix = old
-            .chars()
-            .zip(text.chars())
-            .take_while(|(a, b)| a == b)
-            .count();
+        let prefix = old.chars().zip(text.chars()).take_while(|(a, b)| a == b).count();
         let new_len = text.chars().count();
         let room = (end - start).min(new_len) - prefix;
         let mut old_tail = old.chars_at(old.len_chars());
@@ -113,11 +109,7 @@ impl Transaction {
             .take(room)
             .take_while(|c| old_tail.prev() == Some(*c))
             .count();
-        let middle: String = text
-            .chars()
-            .skip(prefix)
-            .take(new_len - prefix - suffix)
-            .collect();
+        let middle: String = text.chars().skip(prefix).take(new_len - prefix - suffix).collect();
         Self::replace(rope, start + prefix, end - suffix, &middle)
     }
 
@@ -153,8 +145,7 @@ impl Transaction {
                 let start_line = change.start_line.saturating_add_signed(lines);
                 delta += change.delta();
                 bytes += change.inserted.len() as isize - change.removed.len() as isize;
-                lines +=
-                    line_breaks(&change.inserted) as isize - line_breaks(&change.removed) as isize;
+                lines += line_breaks(&change.inserted) as isize - line_breaks(&change.removed) as isize;
                 Change {
                     start_byte,
                     start_line,
@@ -269,9 +260,6 @@ mod tests {
         assert_eq!(out.to_string(), "aa");
         let rope = Rope::from_str("head old tail");
         let tx = Transaction::replace_minimal(&rope, 0, 13, "head new tail");
-        assert_eq!(
-            (tx.changes()[0].start(), tx.changes()[0].inserted()),
-            (5, "new")
-        );
+        assert_eq!((tx.changes()[0].start(), tx.changes()[0].inserted()), (5, "new"));
     }
 }

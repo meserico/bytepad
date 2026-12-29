@@ -5,17 +5,9 @@ use super::{
 use crate::app::{App, Tone, jobs::Purpose};
 use bytepad_core::search::SearchMode;
 use bytepad_i18n::t;
-use eframe::egui::{
-    self, Align2, Button, CornerRadius, Frame, Key, Margin, Stroke, TextEdit, Ui, vec2,
-};
+use eframe::egui::{self, Align2, Button, CornerRadius, Frame, Key, Margin, Stroke, TextEdit, Ui, vec2};
 
-fn history_field(
-    ui: &mut Ui,
-    id: &str,
-    text: &mut String,
-    history: &[String],
-    focus: bool,
-) -> egui::Response {
+fn history_field(ui: &mut Ui, id: &str, text: &mut String, history: &[String], focus: bool) -> egui::Response {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         let width = ui.available_width() - 30.0;
@@ -31,10 +23,7 @@ fn history_field(
             let end = egui::text::CCursor::new(text.chars().count());
             state
                 .cursor
-                .set_char_range(Some(egui::text::CCursorRange::two(
-                    egui::text::CCursor::default(),
-                    end,
-                )));
+                .set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::default(), end)));
             state.store(ui.ctx(), response.id);
         }
         let button = IconButton::new(Icon::ChevronDown, t!("find.history"))
@@ -133,15 +122,9 @@ fn fields(app: &mut App, ui: &mut Ui, tab: FindTab, focus: bool) {
                         .desired_width(width)
                         .margin(vec2(8.0, 6.0)),
                 );
-                if IconButton::new(Icon::Folder, t!("find.browse"))
-                    .show(ui)
-                    .clicked()
-                {
-                    app.jobs.pick(
-                        Purpose::SearchFolder,
-                        Some(app.find.directory.clone().into()),
-                        None,
-                    );
+                if IconButton::new(Icon::Folder, t!("find.browse")).show(ui).clicked() {
+                    app.jobs
+                        .pick(Purpose::SearchFolder, Some(app.find.directory.clone().into()), None);
                 }
             });
         });
@@ -168,36 +151,18 @@ fn options_row(app: &mut App, ui: &mut Ui, tab: FindTab) {
                 ui.checkbox(&mut find.purge, t!("find.purge"));
             }
         }
-        if tab != FindTab::Files
-            && ui
-                .checkbox(&mut find.in_selection, t!("find.in_selection"))
-                .clicked()
-        {
+        if tab != FindTab::Files && ui.checkbox(&mut find.in_selection, t!("find.in_selection")).clicked() {
             find.scope = None;
         }
     });
     if app.find.in_selection && app.find.scope.is_none() {
-        app.find.scope = app
-            .current()
-            .map(|d| d.doc.selections(app.focused).primary().range());
+        app.find.scope = app.current().map(|d| d.doc.selections(app.focused).primary().range());
     }
     let find = &mut app.find;
     ui.horizontal_wrapped(|ui| {
-        ui.radio_value(
-            &mut find.query.mode,
-            SearchMode::Normal,
-            t!("find.mode_normal"),
-        );
-        ui.radio_value(
-            &mut find.query.mode,
-            SearchMode::Extended,
-            t!("find.mode_extended"),
-        );
-        ui.radio_value(
-            &mut find.query.mode,
-            SearchMode::Regex,
-            t!("find.mode_regex"),
-        );
+        ui.radio_value(&mut find.query.mode, SearchMode::Normal, t!("find.mode_normal"));
+        ui.radio_value(&mut find.query.mode, SearchMode::Extended, t!("find.mode_extended"));
+        ui.radio_value(&mut find.query.mode, SearchMode::Regex, t!("find.mode_regex"));
         ui.add_enabled(
             find.query.mode == SearchMode::Regex,
             egui::Checkbox::new(&mut find.query.dot_matches_newline, t!("find.dot_newline")),
@@ -206,16 +171,12 @@ fn options_row(app: &mut App, ui: &mut Ui, tab: FindTab) {
     if tab == FindTab::Mark {
         ui.horizontal(|ui| {
             for style in 0..5 {
-                let (rect, response) =
-                    ui.allocate_exact_size(vec2(26.0, 26.0), egui::Sense::click());
+                let (rect, response) = ui.allocate_exact_size(vec2(26.0, 26.0), egui::Sense::click());
                 ui.painter()
                     .circle_filled(rect.center(), 8.0, app.theme.marks[style].to_opaque());
                 if app.find.mark_style == style {
-                    ui.painter().circle_stroke(
-                        rect.center(),
-                        11.0,
-                        Stroke::new(2.0, app.theme.text),
-                    );
+                    ui.painter()
+                        .circle_stroke(rect.center(), 11.0, Stroke::new(2.0, app.theme.text));
                 }
                 if response.clicked() {
                     app.find.mark_style = style;
@@ -226,10 +187,7 @@ fn options_row(app: &mut App, ui: &mut Ui, tab: FindTab) {
 }
 
 fn buttons(app: &mut App, ui: &mut Ui, tab: FindTab) {
-    let plain = |ui: &mut Ui, label: &str| {
-        ui.add(Button::new(label).min_size(vec2(0.0, 30.0)))
-            .clicked()
-    };
+    let plain = |ui: &mut Ui, label: &str| ui.add(Button::new(label).min_size(vec2(0.0, 30.0))).clicked();
     ui.horizontal_wrapped(|ui| match tab {
         FindTab::Find => {
             if primary(ui, app, t!("find.next"), true) {
@@ -310,9 +268,7 @@ fn incremental(app: &mut App, ctx: &egui::Context) {
                         response.request_focus();
                     }
                     if response.changed() {
-                        let origin = app
-                            .current()
-                            .map(|d| d.doc.selections(app.focused).primary().start());
+                        let origin = app.current().map(|d| d.doc.selections(app.focused).primary().start());
                         app.find_from(true, origin);
                     }
                     if response.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {

@@ -18,8 +18,6 @@ pub use client::{HostConfig, PluginClient, PluginEvent};
 pub use commands::HostCommand;
 pub use languages::Language;
 pub use notification::{EditorNotification, NotificationTicket};
-pub use port::{
-    Appearance, CompletionList, EditorPort, IndicatorRun, Panel, TextPort, ViewPort, WorkspacePort,
-};
+pub use port::{Appearance, CompletionList, EditorPort, IndicatorRun, Panel, TextPort, ViewPort, WorkspacePort};
 pub use protocol::{LoadFailure, PluginCommand, PluginInfo, Shortcut};
 pub use types::{BufferId, BufferInfo, CommandId, Encoding, Eol, StatusField, ViewId};

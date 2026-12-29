@@ -8,11 +8,11 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Controls::NMHDR;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::SetFocus;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, GCLP_HBRBACKGROUND, GWL_STYLE, GetClientRect,
-    GetSystemMetrics, GetWindowLongPtrW, ICON_SMALL, MoveWindow, SM_CXSCREEN, SM_CYSCREEN, SW_HIDE,
-    SW_SHOW, SendMessageW, SetClassLongPtrW, SetForegroundWindow, SetParent, SetWindowLongPtrW,
-    SetWindowTextW, ShowWindow, WM_CLOSE, WM_NOTIFY, WM_SETFOCUS, WM_SETICON, WM_SIZE, WS_CAPTION,
-    WS_CHILD, WS_EX_CONTROLPARENT, WS_EX_TOOLWINDOW, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    CreateWindowExW, DefWindowProcW, GCLP_HBRBACKGROUND, GWL_STYLE, GetClientRect, GetSystemMetrics, GetWindowLongPtrW,
+    ICON_SMALL, MoveWindow, SM_CXSCREEN, SM_CYSCREEN, SW_HIDE, SW_SHOW, SendMessageW, SetClassLongPtrW,
+    SetForegroundWindow, SetParent, SetWindowLongPtrW, SetWindowTextW, ShowWindow, WM_CLOSE, WM_NOTIFY, WM_SETFOCUS,
+    WM_SETICON, WM_SIZE, WS_CAPTION, WS_CHILD, WS_EX_CONTROLPARENT, WS_EX_TOOLWINDOW, WS_POPUP, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 
 use super::abi::DockData;
@@ -110,11 +110,7 @@ pub fn register(data: DockData) {
         if frame.is_null() {
             return;
         }
-        SetClassLongPtrW(
-            frame,
-            GCLP_HBRBACKGROUND,
-            GetSysColorBrush(COLOR_BTNFACE) as _,
-        );
+        SetClassLongPtrW(frame, GCLP_HBRBACKGROUND, GetSysColorBrush(COLOR_BTNFACE) as _);
         let style = GetWindowLongPtrW(data.client, GWL_STYLE) as u32;
         let style = style & !(WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU) | WS_CHILD;
         SetWindowLongPtrW(data.client, GWL_STYLE, style as i32 as _);
@@ -199,12 +195,7 @@ fn send_notification(client: HWND, code: u32) -> isize {
     unsafe { SendMessageW(client, WM_NOTIFY, 0, &raw const header as isize) }
 }
 
-unsafe extern "system" fn frame_procedure(
-    window: HWND,
-    message: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-) -> LRESULT {
+unsafe extern "system" fn frame_procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if let Some(client) = client_of(window) {
         match message {
             WM_SIZE => {

@@ -79,11 +79,7 @@ fn node(app: &mut App, ui: &mut Ui, path: &Path, folder: bool, depth: usize) {
     }
     let open = folder && app.panels.expanded.contains(path);
     let selected = app.current().and_then(|d| d.doc.path.as_deref()) == Some(path);
-    let color = if folder {
-        app.theme.accent
-    } else {
-        app.theme.muted
-    };
+    let color = if folder { app.theme.accent } else { app.theme.muted };
     let row = Row {
         depth,
         icon: Some((if folder { Icon::Folder } else { Icon::File }, color)),
@@ -137,10 +133,7 @@ fn node(app: &mut App, ui: &mut Ui, path: &Path, folder: bool, depth: usize) {
     }
 }
 
-pub fn children_at<'a>(
-    projects: &'a mut Vec<ProjectNode>,
-    path: &[usize],
-) -> &'a mut Vec<ProjectNode> {
+pub fn children_at<'a>(projects: &'a mut Vec<ProjectNode>, path: &[usize]) -> &'a mut Vec<ProjectNode> {
     let Some((first, rest)) = path.split_first() else {
         return projects;
     };
@@ -212,8 +205,7 @@ pub fn project(app: &mut App, ui: &mut Ui) {
         }
         Edit::Rename(mut path, new) => {
             if let Some(last) = path.pop()
-                && let Some(ProjectNode::Group { name, .. }) =
-                    children_at(&mut app.projects, &path).get_mut(last)
+                && let Some(ProjectNode::Group { name, .. }) = children_at(&mut app.projects, &path).get_mut(last)
                 && !new.trim().is_empty()
             {
                 *name = new;
@@ -222,13 +214,7 @@ pub fn project(app: &mut App, ui: &mut Ui) {
     }
 }
 
-fn branch(
-    app: &mut App,
-    ui: &mut Ui,
-    nodes: &[ProjectNode],
-    path: &mut Vec<usize>,
-    edit: &mut Option<Edit>,
-) {
+fn branch(app: &mut App, ui: &mut Ui, nodes: &[ProjectNode], path: &mut Vec<usize>, edit: &mut Option<Edit>) {
     for (index, node) in nodes.iter().enumerate() {
         path.push(index);
         match node {

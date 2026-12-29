@@ -322,12 +322,7 @@ impl Default for LanguageDef {
             keywords: Vec::new(),
             rules: Vec::new(),
             embedded: Vec::new(),
-            auto_close: vec![
-                pair("(", ")"),
-                pair("[", "]"),
-                pair("{", "}"),
-                pair("\"", "\""),
-            ],
+            auto_close: vec![pair("(", ")"), pair("[", "]"), pair("{", "}"), pair("\"", "\"")],
             symbols: Vec::new(),
             signatures: BTreeMap::new(),
         }
@@ -396,9 +391,7 @@ pub(crate) fn inherit(child: &mut Table, parent: Table) {
             (None, inherited) => {
                 child.insert(key, inherited);
             }
-            (Some(Value::Array(own)), Value::Array(inherited))
-                if ACCUMULATED.contains(&key.as_str()) =>
-            {
+            (Some(Value::Array(own)), Value::Array(inherited)) if ACCUMULATED.contains(&key.as_str()) => {
                 own.extend(inherited);
             }
             (Some(Value::Table(own)), Value::Table(inherited)) => {
@@ -432,9 +425,7 @@ mod word_list {
         }
     }
 
-    pub fn deserialize<'de, D: Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Vec<String>, D::Error> {
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<String>, D::Error> {
         Ok(match Words::deserialize(deserializer)? {
             Words::Line(line) => line.split_whitespace().map(str::to_owned).collect(),
             Words::List(list) => list,

@@ -65,11 +65,7 @@ pub fn functions(app: &mut App, ui: &mut Ui) {
     ui.checkbox(&mut app.panels.sort_symbols, t!("panel.sort"));
     filter_box(app, ui);
     let Some(open) = app.current() else { return };
-    let (id, revision, language) = (
-        open.doc.id(),
-        open.doc.revision(),
-        open.doc.language.clone(),
-    );
+    let (id, revision, language) = (open.doc.id(), open.doc.revision(), open.doc.language.clone());
     let fresh = app
         .panels
         .symbols
@@ -188,22 +184,14 @@ pub fn characters(app: &mut App, ui: &mut Ui) {
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-                        let all = ranges
-                            .iter()
-                            .flat_map(|(a, b)| *a..=*b)
-                            .filter_map(char::from_u32);
+                        let all = ranges.iter().flat_map(|(a, b)| *a..=*b).filter_map(char::from_u32);
                         for c in all {
-                            let (rect, response) =
-                                ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
+                            let (rect, response) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
                             if !ui.is_rect_visible(rect) {
                                 continue;
                             }
                             if response.hovered() {
-                                ui.painter().rect_filled(
-                                    rect,
-                                    theme::RADIUS_SMALL,
-                                    app.theme.hover(),
-                                );
+                                ui.painter().rect_filled(rect, theme::RADIUS_SMALL, app.theme.hover());
                             }
                             ui.painter().rect_stroke(
                                 rect,

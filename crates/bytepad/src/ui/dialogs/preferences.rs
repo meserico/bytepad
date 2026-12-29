@@ -41,44 +41,37 @@ fn combo<T: PartialEq + Clone>(ui: &mut Ui, id: &str, value: &mut T, options: &[
 
 pub fn show(app: &mut App, ctx: &egui::Context) -> bool {
     let before = app.settings.clone();
-    let keep = window(
-        app,
-        ctx,
-        "preferences",
-        t!("pref.title"),
-        680.0,
-        |app, ui| {
-            let mut page = app.dialogs.preferences.page;
-            tabs(
-                ui,
-                app,
-                &mut page,
-                &[
-                    (Page::General, t!("pref.general")),
-                    (Page::Editor, t!("pref.editor")),
-                    (Page::Margins, t!("pref.margins")),
-                    (Page::Indentation, t!("pref.indentation")),
-                    (Page::Completion, t!("pref.completion")),
-                    (Page::Files, t!("pref.files")),
-                    (Page::Search, t!("pref.search")),
-                ],
-            );
-            app.dialogs.preferences.page = page;
-            ScrollArea::vertical()
-                .max_height(440.0)
-                .auto_shrink([false, true])
-                .show(ui, |ui| match page {
-                    Page::General => general(app, ui, ctx),
-                    Page::Editor => editor(app, ui),
-                    Page::Margins => margins(&mut app.settings, ui),
-                    Page::Indentation => indentation(app, ui),
-                    Page::Completion => completion(&mut app.settings, ui),
-                    Page::Files => files(app, ui),
-                    Page::Search => search(&mut app.settings, ui),
-                });
-            true
-        },
-    );
+    let keep = window(app, ctx, "preferences", t!("pref.title"), 680.0, |app, ui| {
+        let mut page = app.dialogs.preferences.page;
+        tabs(
+            ui,
+            app,
+            &mut page,
+            &[
+                (Page::General, t!("pref.general")),
+                (Page::Editor, t!("pref.editor")),
+                (Page::Margins, t!("pref.margins")),
+                (Page::Indentation, t!("pref.indentation")),
+                (Page::Completion, t!("pref.completion")),
+                (Page::Files, t!("pref.files")),
+                (Page::Search, t!("pref.search")),
+            ],
+        );
+        app.dialogs.preferences.page = page;
+        ScrollArea::vertical()
+            .max_height(440.0)
+            .auto_shrink([false, true])
+            .show(ui, |ui| match page {
+                Page::General => general(app, ui, ctx),
+                Page::Editor => editor(app, ui),
+                Page::Margins => margins(&mut app.settings, ui),
+                Page::Indentation => indentation(app, ui),
+                Page::Completion => completion(&mut app.settings, ui),
+                Page::Files => files(app, ui),
+                Page::Search => search(&mut app.settings, ui),
+            });
+        true
+    });
     if before.font != app.settings.font {
         fonts::install(ctx, app.settings.font.as_deref());
     }
@@ -101,10 +94,7 @@ fn general(app: &mut App, ui: &mut Ui, ctx: &egui::Context) {
             .selected_text(current.name)
             .show_ui(ui, |ui| {
                 for locale in bytepad_i18n::LOCALES {
-                    if ui
-                        .selectable_label(locale.code == current.code, locale.name)
-                        .clicked()
-                    {
+                    if ui.selectable_label(locale.code == current.code, locale.name).clicked() {
                         app.run(ctx, Command::SetLocale(locale.code.into()));
                     }
                 }
@@ -119,10 +109,7 @@ fn general(app: &mut App, ui: &mut Ui, ctx: &egui::Context) {
             .selected_text(current)
             .show_ui(ui, |ui| {
                 for (id, name, _) in super::super::theme::list() {
-                    if ui
-                        .selectable_label(app.settings.theme == id, name)
-                        .clicked()
-                    {
+                    if ui.selectable_label(app.settings.theme == id, name).clicked() {
                         app.run(ctx, Command::SetTheme(id.into()));
                     }
                 }
@@ -152,16 +139,8 @@ fn general(app: &mut App, ui: &mut Ui, ctx: &egui::Context) {
 
 fn editor(app: &mut App, ui: &mut Ui) {
     labelled(ui, t!("pref.font"), |ui| {
-        let list = app
-            .dialogs
-            .preferences
-            .fonts
-            .get_or_insert_with(fonts::families);
-        let current = app
-            .settings
-            .font
-            .clone()
-            .unwrap_or_else(|| "JetBrains Mono".into());
+        let list = app.dialogs.preferences.fonts.get_or_insert_with(fonts::families);
+        let current = app.settings.font.clone().unwrap_or_else(|| "JetBrains Mono".into());
         ComboBox::from_id_salt("font")
             .width(260.0)
             .height(360.0)
@@ -239,20 +218,16 @@ fn indent_fields(ui: &mut Ui, indent: &mut Indent) {
 }
 
 fn indentation(app: &mut App, ui: &mut Ui) {
-    let language = app.current().and_then(|d| {
-        d.language()
-            .map(|l| (l.id().to_owned(), l.name().to_owned()))
-    });
+    let language = app
+        .current()
+        .and_then(|d| d.language().map(|l| (l.id().to_owned(), l.name().to_owned())));
     let s = &mut app.settings;
     indent_fields(ui, &mut s.indent);
     ui.checkbox(&mut s.auto_indent, t!("pref.auto_indent"));
     if let Some((id, name)) = language {
         ui.add_space(10.0);
         let mut custom = s.indent_overrides.contains_key(&id);
-        if ui
-            .checkbox(&mut custom, t!("pref.indent_for", name = name))
-            .changed()
-        {
+        if ui.checkbox(&mut custom, t!("pref.indent_for", name = name)).changed() {
             if custom {
                 s.indent_overrides.insert(id.clone(), s.indent);
             } else {
@@ -260,9 +235,7 @@ fn indentation(app: &mut App, ui: &mut Ui) {
             }
         }
         if let Some(indent) = s.indent_overrides.get_mut(&id) {
-            ui.push_id("override", |ui| {
-                ui.indent("override", |ui| indent_fields(ui, indent))
-            });
+            ui.push_id("override", |ui| ui.indent("override", |ui| indent_fields(ui, indent)));
         }
     }
 }
@@ -284,19 +257,15 @@ fn completion(s: &mut Settings, ui: &mut Ui) {
     labelled(ui, t!("pref.completion_from"), |ui| {
         ui.add(DragValue::new(&mut s.completion_min_chars).range(1..=9));
     });
-    ui.checkbox(
-        &mut s.completion_ignore_numbers,
-        t!("pref.completion_numbers"),
-    );
+    ui.checkbox(&mut s.completion_ignore_numbers, t!("pref.completion_numbers"));
     ui.checkbox(&mut s.parameter_hints, t!("pref.parameter_hints"));
     ui.checkbox(&mut s.auto_close, t!("pref.auto_close"));
 }
 
 fn files(app: &mut App, ui: &mut Ui) {
-    let languages: Vec<(String, String)> =
-        std::iter::once((String::new(), t!("plain_text").to_owned()))
-            .chain(app.registry.ids().into_iter().map(|l| (l.id, l.name)))
-            .collect();
+    let languages: Vec<(String, String)> = std::iter::once((String::new(), t!("plain_text").to_owned()))
+        .chain(app.registry.ids().into_iter().map(|l| (l.id, l.name)))
+        .collect();
     let s = &mut app.settings;
     super::super::heading(ui, t!("pref.new_document"));
     labelled(ui, t!("menu.eol"), |ui| {
@@ -312,17 +281,11 @@ fn files(app: &mut App, ui: &mut Ui) {
         );
     });
     labelled(ui, t!("menu.encoding"), |ui| {
-        let options: Vec<(String, &str)> = encoding::ALL
-            .iter()
-            .map(|e| (e.id.to_owned(), e.label))
-            .collect();
+        let options: Vec<(String, &str)> = encoding::ALL.iter().map(|e| (e.id.to_owned(), e.label)).collect();
         combo(ui, "encoding", &mut s.new_encoding, &options);
     });
     labelled(ui, t!("menu.language"), |ui| {
-        let options: Vec<(String, &str)> = languages
-            .iter()
-            .map(|(id, name)| (id.clone(), name.as_str()))
-            .collect();
+        let options: Vec<(String, &str)> = languages.iter().map(|(id, name)| (id.clone(), name.as_str())).collect();
         combo(ui, "language", &mut s.new_language, &options);
     });
     ui.add_space(8.0);

@@ -117,6 +117,7 @@ pub struct App {
     pub snapshot_revisions: HashMap<DocumentId, u64>,
     pub exiting: bool,
     pub persist: bool,
+    swallow_text: bool,
 }
 
 pub struct Launch {
@@ -173,6 +174,7 @@ impl App {
             snapshot_revisions: HashMap::new(),
             exiting: false,
             persist: launch.persist,
+            swallow_text: false,
             settings,
             paths,
         };
@@ -188,17 +190,13 @@ impl App {
             app.toast(Tone::Error, format!("{}: {error}", path.display()));
         }
         if app.settings.plugins_enabled {
-            app.plugins =
-                crate::plugins::PluginHost::start(&app.paths, &app.settings, app.theme.dark, ctx);
+            app.plugins = crate::plugins::PluginHost::start(&app.paths, &app.settings, app.theme.dark, ctx);
         }
         app
     }
 
     pub fn apply_appearance(&mut self, ctx: &egui::Context) {
-        self.theme = Theme::load(
-            &self.settings.theme,
-            self.settings.styles.get(&self.settings.theme),
-        );
+        self.theme = Theme::load(&self.settings.theme, self.settings.styles.get(&self.settings.theme));
         self.theme.install(ctx);
         ctx.set_zoom_factor(self.settings.ui_scale.clamp(0.6, 2.5));
     }
@@ -207,20 +205,17 @@ impl App {
         let actions = Action::ALL
             .iter()
             .filter_map(|action| Some((self.shortcut(*action)?, Command::Action(*action))));
-        let macros =
-            self.automation.macros.iter().filter_map(|(name, saved)| {
-                Some((saved.shortcut?, Command::RunMacro(name.clone())))
-            });
-        let runs =
-            self.automation.runs.iter().filter_map(|(name, saved)| {
-                Some((saved.shortcut?, Command::RunSaved(name.clone())))
-            });
-        let tabs = (1..=9u8).filter_map(|n| {
-            Some((
-                Shortcut::parse(&format!("Ctrl+{n}"))?,
-                Command::SelectTab(n),
-            ))
-        });
+        let macros = self
+            .automation
+            .macros
+            .iter()
+            .filter_map(|(name, saved)| Some((saved.shortcut?, Command::RunMacro(name.clone()))));
+        let runs = self
+            .automation
+            .runs
+            .iter()
+            .filter_map(|(name, saved)| Some((saved.shortcut?, Command::RunSaved(name.clone()))));
+        let tabs = (1..=9u8).filter_map(|n| Some((Shortcut::parse(&format!("Ctrl+{n}"))?, Command::SelectTab(n))));
         self.shortcuts = tabs.chain(actions).chain(macros).chain(runs).collect();
     }
 
@@ -324,10 +319,7 @@ impl App {
         if ctx.input(|i| i.focused) || monitoring {
             ctx.request_repaint_after(interval);
         }
-        if self.persist
-            && now - self.last_snapshot
-                >= Duration::from_secs(self.settings.snapshot_seconds.max(1))
-        {
+        if self.persist && now - self.last_snapshot >= Duration::from_secs(self.settings.snapshot_seconds.max(1)) {
             self.last_snapshot = now;
             self.store_session();
             self.store_settings();
@@ -343,22 +335,37 @@ impl App {
                 .is_some_and(|id| Pane::ALL.iter().all(|p| EditorView::id(*p) != id))
         }) && ctx.egui_wants_keyboard_input();
         let shortcuts = &self.shortcuts;
+        let mut swallow = self.swallow_text;
         let mut commands = Vec::new();
         ctx.input_mut(|input| {
             input.events.retain(|event| {
-                let Event::Key { key, pressed: true, modifiers, .. } = event else {
+                let Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } = event
+                else {
+                    if matches!(event, Event::Key { .. }) {
+                        swallow = false;
+                    }
+                    return !(swallow && matches!(event, Event::Text(_)));
+                };
+                swallow = false;
+                let shortcut = Shortcut::from_event(*modifiers, *key);
+                let Some(command) = shortcuts.get(&shortcut) else {
                     return true;
                 };
-                let shortcut = Shortcut::from_event(*modifiers, *key);
-                let Some(command) = shortcuts.get(&shortcut) else { return true };
                 let edits = matches!(command, Command::Action(a) if a.group() == crate::command::Group::Edit);
                 if typing_elsewhere && edits {
                     return true;
                 }
                 commands.push(command.clone());
+                swallow = true;
                 false
             });
         });
+        self.swallow_text = swallow;
         commands
     }
 
@@ -443,25 +450,13 @@ impl App {
         let (first, divider, second) = if vertical {
             let y = area.top() + area.height() * ratio;
             let bar = Rect::from_x_y_ranges(area.x_range(), y - GAP / 2.0..=y + GAP / 2.0);
-            (
-                area.with_max_y(bar.top()),
-                bar,
-                area.with_min_y(bar.bottom()),
-            )
+            (area.with_max_y(bar.top()), bar, area.with_min_y(bar.bottom()))
         } else {
             let x = area.left() + area.width() * ratio;
             let bar = Rect::from_x_y_ranges(x - GAP / 2.0..=x + GAP / 2.0, area.y_range());
-            (
-                area.with_max_x(bar.left()),
-                bar,
-                area.with_min_x(bar.right()),
-            )
+            (area.with_max_x(bar.left()), bar, area.with_min_x(bar.right()))
         };
-        let response = ui.interact(
-            divider,
-            ui.scope_id().with("divider"),
-            egui::Sense::click_and_drag(),
-        );
+        let response = ui.interact(divider, ui.scope_id().with("divider"), egui::Sense::click_and_drag());
         let color = if response.hovered() || response.dragged() {
             self.theme.accent
         } else {
@@ -477,10 +472,7 @@ impl App {
         }
         if response.double_clicked() {
             self.settings.split_ratio = 0.5;
-        } else if let Some(pointer) = response
-            .interact_pointer_pos()
-            .filter(|_| response.dragged())
-        {
+        } else if let Some(pointer) = response.interact_pointer_pos().filter(|_| response.dragged()) {
             self.settings.split_ratio = if vertical {
                 (pointer.y - area.top()) / area.height()
             } else {
@@ -492,11 +484,7 @@ impl App {
     }
 
     fn show_pane(&mut self, ui: &mut Ui, pane: Pane, area: Rect) {
-        let mut child = ui.new_child(
-            egui::UiBuilder::new()
-                .id_salt(("pane", pane))
-                .max_rect(area),
-        );
+        let mut child = ui.new_child(egui::UiBuilder::new().id_salt(("pane", pane)).max_rect(area));
         let ui = &mut child;
         ui.set_clip_rect(area.intersect(ui.clip_rect()));
         ui.spacing_mut().item_spacing = egui::Vec2::ZERO;
@@ -543,9 +531,7 @@ impl App {
         if output.response.drag_started() || output.response.is_pointer_button_down_on() {
             self.settle_undo(pane);
         }
-        output
-            .response
-            .context_menu(|ui| ui::menu::editor_context(self, ui));
+        output.response.context_menu(|ui| ui::menu::editor_context(self, ui));
         let ctx = ui.ctx().clone();
         for event in output.events {
             self.editor_event(&ctx, event);

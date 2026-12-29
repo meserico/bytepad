@@ -206,18 +206,14 @@ pub fn handle(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::GET_LINE_END_POSITION => value(
             cx.valid_line(w)
-                .map_or(if w < 0 { 0 } else { cx.length() }, |line| {
-                    cx.line_end(line)
-                }),
+                .map_or(if w < 0 { 0 } else { cx.length() }, |line| cx.line_end(line)),
         ),
         sci::LINE_LENGTH => value(
             cx.valid_line(w)
                 .map_or(0, |line| cx.line_start(line + 1) - cx.line_start(line)),
         ),
         sci::GET_COLUMN => value(cx.column(cx.position(w))),
-        sci::FIND_COLUMN => {
-            value(cx.position_at_column(cx.line(w), usize::try_from(l).unwrap_or(0)))
-        }
+        sci::FIND_COLUMN => value(cx.position_at_column(cx.line(w), usize::try_from(l).unwrap_or(0))),
         sci::GET_LINE_INDENTATION => value(cx.column(indent_end(cx, cx.line(w)))),
         sci::GET_LINE_INDENT_POSITION => value(indent_end(cx, cx.line(w))),
         sci::SET_LINE_INDENTATION => {
@@ -229,18 +225,12 @@ pub fn handle(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         sci::POSITION_RELATIVE => value(relative(cx, w, l, |_| 1)),
         sci::POSITION_RELATIVE_CODE_UNITS => value(relative(cx, w, l, char::len_utf16)),
         sci::COUNT_CHARACTERS => value(cx.text(cx.position(w)..cx.position(l)).chars().count()),
-        sci::COUNT_CODE_UNITS => value(
-            cx.text(cx.position(w)..cx.position(l))
-                .encode_utf16()
-                .count(),
-        ),
+        sci::COUNT_CODE_UNITS => value(cx.text(cx.position(w)..cx.position(l)).encode_utf16().count()),
         sci::WORD_START_POSITION => value(cx.word_start(cx.position(w), l != 0)),
         sci::WORD_END_POSITION => value(cx.word_end(cx.position(w), l != 0)),
         sci::IS_RANGE_WORD => {
             let (start, end) = (cx.position(w), cx.position(l));
-            flag(
-                start < end && cx.word_end(start, true) == end && cx.word_start(end, true) == start,
-            )
+            flag(start < end && cx.word_end(start, true) == end && cx.word_start(end, true) == start)
         }
         sci::ENCODED_FROM_UTF8 => text_reply(request, request.text.clone()),
         _ => None,

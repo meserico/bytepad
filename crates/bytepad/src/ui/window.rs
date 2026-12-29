@@ -1,8 +1,8 @@
 use super::theme::WINDOW_RADIUS;
 use crate::app::App;
 use eframe::egui::{
-    self, CornerRadius, CursorIcon, Rect, ResizeDirection, Sense, Stroke, StrokeKind, Ui,
-    UiBuilder, ViewportBuilder, ViewportCommand, pos2,
+    self, CornerRadius, CursorIcon, Rect, ResizeDirection, Sense, Stroke, StrokeKind, Ui, UiBuilder, ViewportBuilder,
+    ViewportCommand, pos2,
 };
 
 const EDGE: f32 = 5.0;
@@ -22,9 +22,7 @@ pub fn viewport(builder: ViewportBuilder) -> ViewportBuilder {
 }
 
 pub fn is_expanded(ctx: &egui::Context) -> bool {
-    ctx.input(|i| {
-        i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false)
-    })
+    ctx.input(|i| i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false))
 }
 
 pub fn toggle_maximized(ctx: &egui::Context) {
@@ -46,12 +44,8 @@ pub fn frame(app: &mut App, ui: &mut Ui, rect: Rect, contents: impl FnOnce(&mut 
     if is_expanded(&ctx) {
         return;
     }
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.0, app.theme.border),
-        StrokeKind::Inside,
-    );
+    ui.painter()
+        .rect_stroke(rect, radius, Stroke::new(1.0, app.theme.border), StrokeKind::Inside);
     if !cfg!(target_os = "macos") {
         edges(ui, rect);
     }
@@ -129,8 +123,7 @@ fn edges(ui: &Ui, rect: Rect) {
             ui.ctx().set_cursor_icon(cursor);
         }
         if response.contains_pointer() && ui.input(|i| i.pointer.primary_pressed()) {
-            ui.ctx()
-                .send_viewport_cmd(ViewportCommand::BeginResize(direction));
+            ui.ctx().send_viewport_cmd(ViewportCommand::BeginResize(direction));
         }
     }
 }

@@ -35,8 +35,7 @@ const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx
 pub fn base64_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
-        let value =
-            chunk.iter().fold(0u32, |acc, b| acc << 8 | u32::from(*b)) << (8 * (3 - chunk.len()));
+        let value = chunk.iter().fold(0u32, |acc, b| acc << 8 | u32::from(*b)) << (8 * (3 - chunk.len()));
         for index in 0..4 {
             if index <= chunk.len() {
                 out.push(ALPHABET[(value >> (18 - 6 * index) & 63) as usize] as char);
@@ -173,10 +172,7 @@ mod tests {
     #[test]
     fn encodings_round_trip() {
         for text in ["", "a", "ab", "abc", "perché 🙂"] {
-            assert_eq!(
-                base64_decode(&base64_encode(text.as_bytes())).unwrap(),
-                text.as_bytes()
-            );
+            assert_eq!(base64_decode(&base64_encode(text.as_bytes())).unwrap(), text.as_bytes());
             assert_eq!(url_decode(&url_encode(text)).unwrap(), text);
         }
         assert_eq!(base64_encode(b"hello"), "aGVsbG8=");

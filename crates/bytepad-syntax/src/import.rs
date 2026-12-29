@@ -3,9 +3,7 @@ use std::collections::HashMap;
 use quick_xml::events::{BytesRef, BytesStart, Event};
 use quick_xml::{Reader, XmlVersion};
 
-use crate::definition::{
-    BlockComment, CommentPosition, FoldPair, KeywordGroup, LanguageDef, RuleDef, StringDef,
-};
+use crate::definition::{BlockComment, CommentPosition, FoldPair, KeywordGroup, LanguageDef, RuleDef, StringDef};
 use crate::{Style, SyntaxError};
 
 const KEYWORD_STYLES: [Style; 8] = [
@@ -50,9 +48,7 @@ fn attributes(element: &BytesStart) -> Result<HashMap<String, String>, SyntaxErr
         .map(|attribute| {
             let attribute = attribute.map_err(xml_error)?;
             let key = attribute.key.as_ref().to_owned();
-            let value = attribute
-                .normalized_value(XmlVersion::Implicit1_0)
-                .map_err(xml_error)?;
+            let value = attribute.normalized_value(XmlVersion::Implicit1_0).map_err(xml_error)?;
             Ok((key, value.into_owned()))
         })
         .collect()
@@ -128,9 +124,7 @@ fn read_element(
     match name.as_ref() {
         "Global" => {
             let attributes = attributes(element)?;
-            language.ignore_case = attributes
-                .get("caseIgnored")
-                .is_some_and(|value| value == "yes");
+            language.ignore_case = attributes.get("caseIgnored").is_some_and(|value| value == "yes");
             language.line_comment_position = attributes
                 .get("forcePureLC")
                 .and_then(|value| value.parse().ok())
@@ -188,10 +182,7 @@ fn numbered(text: &str) -> HashMap<u8, Vec<String>> {
         };
         let value = &item[2..];
         let values = slots.entry(slot).or_default();
-        match value
-            .strip_prefix("((")
-            .and_then(|value| value.strip_suffix("))"))
-        {
+        match value.strip_prefix("((").and_then(|value| value.strip_suffix("))")) {
             Some(alternatives) => {
                 let known = alternatives.split_whitespace().map(|word| match word {
                     "EOL" => END_OF_LINE.to_owned(),
@@ -249,13 +240,7 @@ fn slug(name: &str) -> String {
     id.trim_end_matches('-').to_owned()
 }
 
-fn add_region(
-    language: &mut LanguageDef,
-    open: &str,
-    escape: &str,
-    close: &[String],
-    style: Style,
-) {
+fn add_region(language: &mut LanguageDef, open: &str, escape: &str, close: &[String], style: Style) {
     let ends_with_line = close.iter().any(|close| close == END_OF_LINE);
     let explicit = close.iter().find(|close| *close != END_OF_LINE);
     language.strings.push(StringDef {
@@ -274,21 +259,14 @@ impl Imported {
     }
 
     fn words(&self, names: &[&str]) -> Vec<String> {
-        names
-            .iter()
-            .flat_map(|name| split_quoted(self.list(name)))
-            .collect()
+        names.iter().flat_map(|name| split_quoted(self.list(name))).collect()
     }
 
     fn build(self) -> LanguageDef {
         let mut language = LanguageDef {
             id: slug(&self.name),
             name: self.name.clone(),
-            extensions: self
-                .extensions
-                .split_whitespace()
-                .map(str::to_owned)
-                .collect(),
+            extensions: self.extensions.split_whitespace().map(str::to_owned).collect(),
             case_sensitive: !self.ignore_case,
             line_comment_position: match self.line_comment_position {
                 0 => CommentPosition::Anywhere,
@@ -352,11 +330,7 @@ impl Imported {
             let escape = escape.first().map_or("", String::as_str);
             let paired = open.len() == close.len();
             for (index, open) in open.iter().enumerate() {
-                let close = if paired {
-                    &close[index..=index]
-                } else {
-                    &close[..]
-                };
+                let close = if paired { &close[index..=index] } else { &close[..] };
                 add_region(language, open, escape, close, style);
             }
         }

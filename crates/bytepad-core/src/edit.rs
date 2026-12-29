@@ -82,10 +82,7 @@ impl Document {
     pub fn move_carets(&mut self, pane: Pane, motion: Motion, context: &MotionContext<'_>) {
         let rope = self.rope();
         let width = context.tab_width;
-        let is_vertical = matches!(
-            motion,
-            Motion::Up | Motion::Down | Motion::PageUp | Motion::PageDown
-        );
+        let is_vertical = matches!(motion, Motion::Up | Motion::Down | Motion::PageUp | Motion::PageDown);
         let current = self.selections(pane);
         let goals = match &self.view(pane).goals {
             goals if goals.len() == current.len() => goals.clone(),
@@ -185,21 +182,12 @@ impl Document {
             .into_iter()
             .map(|(start, caret)| Selection::caret(tx.map(start, Bias::Before) + caret))
             .collect();
-        self.apply(
-            pane,
-            tx,
-            Some(Selections::from_ranges(after, primary)),
-            kind,
-        )
+        self.apply(pane, tx, Some(Selections::from_ranges(after, primary)), kind)
     }
 
     pub fn insert(&mut self, pane: Pane, new: &str) -> bool {
         let single = new.chars().nth(1).is_none();
-        let kind = if single {
-            EditKind::Typing
-        } else {
-            EditKind::Other
-        };
+        let kind = if single { EditKind::Typing } else { EditKind::Other };
         self.insert_as(pane, new, kind)
     }
 
@@ -322,19 +310,13 @@ impl Document {
 
     pub fn delete_selection(&mut self, pane: Pane) -> bool {
         !self.selections(pane).is_empty()
-            && self.replace_each(pane, EditKind::Other, |_, _, s| {
-                (s.range(), String::new(), 0)
-            })
+            && self.replace_each(pane, EditKind::Other, |_, _, s| (s.range(), String::new(), 0))
     }
 
     pub fn selected_line_range(&self, pane: Pane) -> Range<usize> {
         let selections = self.selections(pane);
         let start = selections.iter().map(Selection::start).min().unwrap_or(0);
-        let last = selections
-            .iter()
-            .max_by_key(|s| s.end())
-            .copied()
-            .unwrap_or_default();
+        let last = selections.iter().max_by_key(|s| s.end()).copied().unwrap_or_default();
         self.line_span(&Selection::new(start, last.end()))
     }
 
@@ -470,21 +452,11 @@ impl Document {
         });
         let edits: Vec<_> = selections
             .iter()
-            .map(|s| {
-                (
-                    s.start(),
-                    s.end(),
-                    op.apply(&rope.slice(s.range()).to_string()),
-                )
-            })
+            .map(|s| (s.start(), s.end(), op.apply(&rope.slice(s.range()).to_string())))
             .collect();
         let tx = Transaction::replace_all(rope, edits);
-        let after = selections.transform(|s| {
-            Selection::new(
-                tx.map(s.start(), Bias::Before),
-                tx.map(s.end(), Bias::After),
-            )
-        });
+        let after =
+            selections.transform(|s| Selection::new(tx.map(s.start(), Bias::Before), tx.map(s.end(), Bias::After)));
         self.apply(pane, tx, Some(after), EditKind::Other)
     }
 
@@ -541,11 +513,7 @@ impl Document {
         let shift = text::line_text(rope, neighbour).chars().count() + self.eol.as_str().len();
         let after = self.selections(pane).transform(|s| {
             let shifted = |at: usize| {
-                if down {
-                    at + shift
-                } else {
-                    at.saturating_sub(shift)
-                }
+                if down { at + shift } else { at.saturating_sub(shift) }
             };
             Selection::new(shifted(s.anchor), shifted(s.head))
         });
@@ -583,10 +551,7 @@ impl Document {
     pub fn split_lines(&mut self, pane: Pane, columns: usize) -> bool {
         let lines = self.selected_line_range(pane);
         self.rewrite_lines(pane, lines, true, |lines| {
-            lines
-                .into_iter()
-                .flat_map(|l| wrap_words(l, columns.max(1)))
-                .collect()
+            lines.into_iter().flat_map(|l| wrap_words(l, columns.max(1))).collect()
         })
     }
 
@@ -643,11 +608,7 @@ impl Document {
             text::line_start(rope, line)
         };
         let tx = Transaction::replace(rope, at, at, self.eol.as_str());
-        let caret = if below {
-            at + self.eol.as_str().len()
-        } else {
-            at
-        };
+        let caret = if below { at + self.eol.as_str().len() } else { at };
         self.apply(pane, tx, Some(Selections::caret(caret)), EditKind::Other)
     }
 
@@ -661,13 +622,10 @@ impl Document {
             .collect();
         let relevant = || {
             let single = lines.len() == 1;
-            lines
-                .iter()
-                .filter(move |(_, t)| single || !t.trim().is_empty())
+            lines.iter().filter(move |(_, t)| single || !t.trim().is_empty())
         };
         let commented = relevant().all(|(_, t)| t.trim_start().starts_with(marker));
-        let remove =
-            action == CommentAction::Remove || (action == CommentAction::Toggle && commented);
+        let remove = action == CommentAction::Remove || (action == CommentAction::Toggle && commented);
         let column = relevant()
             .map(|(_, t)| text::indentation(t).chars().count())
             .min()
@@ -707,15 +665,10 @@ impl Document {
             }
             let content = rope.slice(range.clone()).to_string();
             let trimmed = content.trim();
-            if trimmed.len() < open.len() + close.len()
-                || !trimmed.starts_with(open)
-                || !trimmed.ends_with(close)
-            {
+            if trimmed.len() < open.len() + close.len() || !trimmed.starts_with(open) || !trimmed.ends_with(close) {
                 continue;
             }
-            let lead = content[..content.len() - content.trim_start().len()]
-                .chars()
-                .count();
+            let lead = content[..content.len() - content.trim_start().len()].chars().count();
             let start = range.start + lead;
             let end = start + trimmed.chars().count();
             edits.push((start, start + open.chars().count(), ""));
@@ -726,21 +679,12 @@ impl Document {
             if s.is_empty() {
                 return Selection::caret(tx.map(s.head, Bias::After));
             }
-            Selection::new(
-                tx.map(s.start(), Bias::Before),
-                tx.map(s.end(), Bias::After),
-            )
+            Selection::new(tx.map(s.start(), Bias::Before), tx.map(s.end(), Bias::After))
         });
         self.apply(pane, tx, Some(after), EditKind::Other)
     }
 
-    pub fn select_columns(
-        &mut self,
-        pane: Pane,
-        from: (usize, usize),
-        to: (usize, usize),
-        tab_width: usize,
-    ) {
+    pub fn select_columns(&mut self, pane: Pane, from: (usize, usize), to: (usize, usize), tab_width: usize) {
         let rope = self.rope();
         let last = rope.len_lines() - 1;
         let (first, end) = (from.0.min(to.0), from.0.max(to.0).min(last));
@@ -756,12 +700,7 @@ impl Document {
         self.set_selections(pane, Selections::from_ranges(ranges, primary));
     }
 
-    pub fn column_insert(
-        &mut self,
-        pane: Pane,
-        tab_width: usize,
-        mut value: impl FnMut(usize) -> String,
-    ) -> bool {
+    pub fn column_insert(&mut self, pane: Pane, tab_width: usize, mut value: impl FnMut(usize) -> String) -> bool {
         let rope = self.rope();
         let selections = self.selections(pane);
         let targets: Vec<(usize, usize, usize)> = if selections.is_multiple() {

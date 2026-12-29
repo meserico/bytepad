@@ -143,10 +143,7 @@ impl FindState {
     }
 
     pub fn highlighter(&self) -> Option<&Matcher> {
-        self.compiled
-            .as_ref()
-            .filter(|_| self.highlight)
-            .map(|c| &c.1)
+        self.compiled.as_ref().filter(|_| self.highlight).map(|c| &c.1)
     }
 
     pub fn dismiss_highlight(&mut self) {
@@ -183,8 +180,7 @@ impl FindState {
 }
 
 fn byte_range(doc: &Document, range: &Range<usize>) -> Range<usize> {
-    doc.rope().char_to_byte(range.start.min(doc.len()))
-        ..doc.rope().char_to_byte(range.end.min(doc.len()))
+    doc.rope().char_to_byte(range.start.min(doc.len()))..doc.rope().char_to_byte(range.end.min(doc.len()))
 }
 
 fn char_range(doc: &Document, range: &Range<usize>) -> Range<usize> {
@@ -216,10 +212,7 @@ impl App {
             }
         }
         if self.find.directory.is_empty() {
-            self.find.directory = self
-                .directory()
-                .map(|d| d.display().to_string())
-                .unwrap_or_default();
+            self.find.directory = self.directory().map(|d| d.display().to_string()).unwrap_or_default();
         }
         self.dialogs.find = Some(tab);
         self.find.focus = true;
@@ -228,9 +221,7 @@ impl App {
 
     fn scope(&self, doc: &Document) -> Range<usize> {
         match &self.find.scope {
-            Some(scope) if self.find.in_selection => {
-                scope.start.min(doc.len())..scope.end.min(doc.len())
-            }
+            Some(scope) if self.find.in_selection => scope.start.min(doc.len())..scope.end.min(doc.len()),
             _ => 0..doc.len(),
         }
     }
@@ -271,30 +262,20 @@ impl App {
                 .clone()
                 .filter(|r| r.is_empty() && r.start == current.start && selection.is_empty())
             {
-                let step = content[empty.end..]
-                    .chars()
-                    .next()
-                    .map_or(1, char::len_utf8);
+                let step = content[empty.end..].chars().next().map_or(1, char::len_utf8);
                 found = (empty.end + step <= content.len())
                     .then(|| matcher.next(&content, empty.end + step))
                     .flatten();
             }
             match found.filter(inside) {
                 Some(found) => (Some(found), false),
-                None if self.find.wrap => {
-                    (matcher.next(&content, scope.start).filter(inside), true)
-                }
+                None if self.find.wrap => (matcher.next(&content, scope.start).filter(inside), true),
                 None => (None, false),
             }
         } else {
-            match matcher
-                .previous(&content, current.start.min(scope.end))
-                .filter(inside)
-            {
+            match matcher.previous(&content, current.start.min(scope.end)).filter(inside) {
                 Some(found) => (Some(found), false),
-                None if self.find.wrap => {
-                    (matcher.previous(&content, scope.end).filter(inside), true)
-                }
+                None if self.find.wrap => (matcher.previous(&content, scope.end).filter(inside), true),
                 None => (None, false),
             }
         };
@@ -337,10 +318,7 @@ impl App {
         if self.find.matcher().is_none() {
             return;
         }
-        remember(
-            &mut self.find.replace_history,
-            &self.find.replacement.clone(),
-        );
+        remember(&mut self.find.replace_history, &self.find.replacement.clone());
         let Some((_, matcher)) = &self.find.compiled else {
             return;
         };
@@ -420,10 +398,7 @@ impl App {
         if self.find.matcher().is_none() {
             return;
         }
-        remember(
-            &mut self.find.replace_history,
-            &self.find.replacement.clone(),
-        );
+        remember(&mut self.find.replace_history, &self.find.replacement.clone());
         let Some(id) = self.current_id() else { return };
         let count = self.replace_in(id, self.focused, true);
         self.find.message = Some((Tone::Info, t!("find.replaced", count = count)));
@@ -433,15 +408,9 @@ impl App {
         if self.find.matcher().is_none() {
             return;
         }
-        remember(
-            &mut self.find.replace_history,
-            &self.find.replacement.clone(),
-        );
+        remember(&mut self.find.replace_history, &self.find.replacement.clone());
         let ids: Vec<DocumentId> = self.docs.keys().copied().collect();
-        let count: usize = ids
-            .into_iter()
-            .map(|id| self.replace_in(id, Pane::Main, false))
-            .sum();
+        let count: usize = ids.into_iter().map(|id| self.replace_in(id, Pane::Main, false)).sum();
         self.find.message = Some((Tone::Info, t!("find.replaced", count = count)));
     }
 
@@ -490,10 +459,7 @@ impl App {
             return;
         };
         let ids: Vec<DocumentId> = if everywhere {
-            self.panes
-                .iter()
-                .flat_map(|p| p.tabs.iter().copied())
-                .collect()
+            self.panes.iter().flat_map(|p| p.tabs.iter().copied()).collect()
         } else {
             self.current_id().into_iter().collect()
         };
@@ -563,10 +529,7 @@ impl App {
                 if let Some(template) = &template {
                     let canonical = std::fs::canonicalize(path).map(super::files::dunce);
                     if canonical.is_ok_and(|p| open.contains(&p)) {
-                        outbox.send(Message::Failed(t!(
-                            "error.unsaved_skip",
-                            file = path.display()
-                        )));
+                        outbox.send(Message::Failed(t!("error.unsaved_skip", file = path.display())));
                         return;
                     }
                     match replace_file(path, &matcher, encoding, &bytes, &content, template) {
@@ -574,11 +537,7 @@ impl App {
                             replaced.fetch_add(count, Ordering::Relaxed);
                         }
                         Err(error) => {
-                            outbox.send(Message::Failed(t!(
-                                "error.save",
-                                file = path.display(),
-                                error = error
-                            )));
+                            outbox.send(Message::Failed(t!("error.save", file = path.display(), error = error)));
                             return;
                         }
                     }
@@ -617,10 +576,7 @@ impl App {
         if flat.is_empty() {
             return;
         }
-        let at = self
-            .results
-            .selected
-            .and_then(|s| flat.iter().position(|f| *f == s));
+        let at = self.results.selected.and_then(|s| flat.iter().position(|f| *f == s));
         let next = match (at, forward) {
             (None, true) => 0,
             (None, false) => flat.len() - 1,

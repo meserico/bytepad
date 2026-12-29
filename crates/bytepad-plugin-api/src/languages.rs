@@ -126,8 +126,7 @@ impl Language {
             return Self::from_name("javascript.js");
         }
         Self::all().find(|language| {
-            language.name().eq_ignore_ascii_case(name)
-                || language.description().eq_ignore_ascii_case(name)
+            language.name().eq_ignore_ascii_case(name) || language.description().eq_ignore_ascii_case(name)
         })
     }
 

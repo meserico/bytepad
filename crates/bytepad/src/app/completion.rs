@@ -10,9 +10,7 @@ use bytepad_core::{
     text::{self, CharClass, classify},
     transaction::Transaction,
 };
-use eframe::egui::{
-    self, Align2, CornerRadius, FontFamily, FontId, Frame, Margin, Order, RichText, Stroke, vec2,
-};
+use eframe::egui::{self, Align2, CornerRadius, FontFamily, FontId, Frame, Margin, Order, RichText, Stroke, vec2};
 use std::{collections::BTreeSet, path::PathBuf};
 
 const LIMIT: usize = 200;
@@ -83,9 +81,7 @@ impl App {
         if !manual && prefix.chars().count() < self.settings.completion_min_chars.max(1) {
             return None;
         }
-        if self.settings.completion_ignore_numbers
-            && prefix.starts_with(|c: char| c.is_ascii_digit())
-        {
+        if self.settings.completion_ignore_numbers && prefix.starts_with(|c: char| c.is_ascii_digit()) {
             return None;
         }
         let (start, items) = if source == Source::Paths {
@@ -123,9 +119,7 @@ impl App {
             .flatten()
             .filter_map(|entry| {
                 let mut file = entry.file_name().into_string().ok()?;
-                if !file.to_lowercase().starts_with(&wanted)
-                    || file.starts_with('.') && name.is_empty()
-                {
+                if !file.to_lowercase().starts_with(&wanted) || file.starts_with('.') && name.is_empty() {
                     return None;
                 }
                 if entry.path().is_dir() {
@@ -154,11 +148,7 @@ impl App {
         let mut found: BTreeSet<(bool, String, String)> = BTreeSet::new();
         let mut add = |word: &str| {
             if matches(word) {
-                found.insert((
-                    !word.starts_with(prefix),
-                    word.to_lowercase(),
-                    word.to_owned(),
-                ));
+                found.insert((!word.starts_with(prefix), word.to_lowercase(), word.to_owned()));
             }
         };
         if source != Source::Words
@@ -171,8 +161,7 @@ impl App {
         if source != Source::Functions {
             let rope = open.doc.rope();
             let caret = rope.char_to_line(start);
-            let lines =
-                caret.saturating_sub(SCAN_LINES)..(caret + SCAN_LINES).min(rope.len_lines());
+            let lines = caret.saturating_sub(SCAN_LINES)..(caret + SCAN_LINES).min(rope.len_lines());
             for line in lines {
                 let slice = rope.line(line);
                 if slice.len_chars() > 2000 {
@@ -180,8 +169,7 @@ impl App {
                 }
                 let content = slice.to_string();
                 let offset = rope.line_to_char(line);
-                let words = content
-                    .split(|c: char| classify(c, &self.settings.word_chars) != CharClass::Word);
+                let words = content.split(|c: char| classify(c, &self.settings.word_chars) != CharClass::Word);
                 for word in words.filter(|w| w.len() > 1) {
                     let own = line == caret && {
                         let byte = word.as_ptr() as usize - content.as_ptr() as usize;
@@ -193,11 +181,7 @@ impl App {
                 }
             }
         }
-        found
-            .into_iter()
-            .take(LIMIT)
-            .map(|(_, _, word)| word)
-            .collect()
+        found.into_iter().take(LIMIT).map(|(_, _, word)| word).collect()
     }
 
     pub fn accept_completion(&mut self) {
@@ -217,12 +201,7 @@ impl App {
             let start = popup.start.min(head);
             let tx = Transaction::replace(doc.rope(), start, head, &item);
             let caret = Selections::caret(start + item.chars().count());
-            doc.apply(
-                pane,
-                tx,
-                Some(caret),
-                bytepad_core::history::EditKind::Other,
-            )
+            doc.apply(pane, tx, Some(caret), bytepad_core::history::EditKind::Other)
         });
         if again {
             self.completion = self.build_completion(Source::Paths, true);
@@ -230,11 +209,8 @@ impl App {
     }
 
     pub fn after_typing(&mut self, typed: &str) {
-        self.notify(crate::plugins::Notice::Typed(
-            typed.chars().last().unwrap_or(' '),
-        ));
-        if self.settings.parameter_hints && (typed.contains(['(', ',', ')']) || self.hint.is_some())
-        {
+        self.notify(crate::plugins::Notice::Typed(typed.chars().last().unwrap_or(' ')));
+        if self.settings.parameter_hints && (typed.contains(['(', ',', ')']) || self.hint.is_some()) {
             self.show_hint();
         }
         if self
@@ -265,10 +241,9 @@ impl App {
 
     pub fn after_deletion(&mut self) {
         if let Some(popup) = &self.completion {
-            self.completion = self.build_completion(popup.source, true).filter(|_| {
-                self.caret_prefix(Source::Both)
-                    .is_some_and(|(_, p)| !p.is_empty())
-            });
+            self.completion = self
+                .build_completion(popup.source, true)
+                .filter(|_| self.caret_prefix(Source::Both).is_some_and(|(_, p)| !p.is_empty()));
         }
         if self.hint.is_some() {
             self.show_hint();
@@ -337,13 +312,7 @@ pub fn intercept(app: &mut App, ctx: &egui::Context, event: &EditorEvent) -> boo
             && hint.signatures.len() > 1
         {
             let count = hint.signatures.len();
-            hint.index = (hint.index
-                + if *motion == Motion::Down {
-                    1
-                } else {
-                    count - 1
-                })
-                % count;
+            hint.index = (hint.index + if *motion == Motion::Down { 1 } else { count - 1 }) % count;
             return true;
         }
         return false;
@@ -353,17 +322,11 @@ pub fn intercept(app: &mut App, ctx: &egui::Context, event: &EditorEvent) -> boo
     };
     let count = popup.items.len();
     match event {
-        EditorEvent::VisualMove {
-            rows,
-            extend: false,
-        } => {
+        EditorEvent::VisualMove { rows, extend: false } => {
             let step = if *rows > 0 { 1 } else { count - 1 };
             popup.selected = (popup.selected + step) % count;
         }
-        EditorEvent::Step(Step::Move {
-            motion,
-            extend: false,
-        }) => match motion {
+        EditorEvent::Step(Step::Move { motion, extend: false }) => match motion {
             Motion::Up => popup.selected = (popup.selected + count - 1) % count,
             Motion::Down => popup.selected = (popup.selected + 1) % count,
             Motion::PageUp => popup.selected = popup.selected.saturating_sub(8),
@@ -387,10 +350,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         return;
     };
     let theme = app.theme.clone();
-    let font = FontId::new(
-        app.settings.editor_font_size().clamp(11.0, 18.0),
-        FontFamily::Monospace,
-    );
+    let font = FontId::new(app.settings.editor_font_size().clamp(11.0, 18.0), FontFamily::Monospace);
     let frame = Frame::new()
         .fill(theme.raised)
         .stroke(Stroke::new(1.0, theme.border))
@@ -411,9 +371,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                             let label = format!("{}/{}  ", hint.index + 1, hint.signatures.len());
                             ui.label(RichText::new(label).font(font.clone()).color(theme.muted));
                         }
-                        for (text, active) in
-                            signature_parts(&hint.signatures[hint.index], hint.argument)
-                        {
+                        for (text, active) in signature_parts(&hint.signatures[hint.index], hint.argument) {
                             let color = if active { theme.accent } else { theme.text };
                             ui.label(RichText::new(text).font(font.clone()).color(color));
                         }
@@ -441,27 +399,20 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 ui.set_width(width);
                 ui.spacing_mut().item_spacing.y = 0.0;
                 let shown = 9.0f32.min(popup.items.len() as f32);
-                let target = (popup.selected as f32 - 4.0)
-                    .clamp(0.0, (popup.items.len() as f32 - shown).max(0.0))
-                    * row;
+                let target =
+                    (popup.selected as f32 - 4.0).clamp(0.0, (popup.items.len() as f32 - shown).max(0.0)) * row;
                 egui::ScrollArea::vertical()
                     .max_height(shown * row)
                     .vertical_scroll_offset(target)
                     .show_rows(ui, row, popup.items.len(), |ui, range| {
                         for index in range {
-                            let (rect, response) = ui.allocate_exact_size(
-                                vec2(ui.available_width(), row),
-                                egui::Sense::click(),
-                            );
+                            let (rect, response) =
+                                ui.allocate_exact_size(vec2(ui.available_width(), row), egui::Sense::click());
                             if index == popup.selected {
-                                ui.painter().rect_filled(
-                                    rect,
-                                    theme::RADIUS_SMALL,
-                                    theme.accent.gamma_multiply(0.22),
-                                );
-                            } else if response.hovered() {
                                 ui.painter()
-                                    .rect_filled(rect, theme::RADIUS_SMALL, theme.hover());
+                                    .rect_filled(rect, theme::RADIUS_SMALL, theme.accent.gamma_multiply(0.22));
+                            } else if response.hovered() {
+                                ui.painter().rect_filled(rect, theme::RADIUS_SMALL, theme.hover());
                             }
                             ui.painter().with_clip_rect(rect).text(
                                 rect.left_center() + vec2(8.0, 0.0),

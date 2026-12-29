@@ -35,13 +35,7 @@ impl EditorView {
         Rect::from_min_size(pos2(left, track.top() + 3.0), vec2(width, SCROLLBAR - 6.0))
     }
 
-    pub(super) fn paint_scrollbars(
-        &self,
-        ui: &Ui,
-        painter: &egui::Painter,
-        scene: &Scene<'_>,
-        open: &OpenDocument,
-    ) {
+    pub(super) fn paint_scrollbars(&self, ui: &Ui, painter: &egui::Painter, scene: &Scene<'_>, open: &OpenDocument) {
         let Scene {
             rect,
             text_rect,
@@ -52,15 +46,11 @@ impl EditorView {
         let max_scroll = max_scroll(scene, open, self.pane);
         let view_rows = rect.height() / metrics.row_height;
         let track = Rect::from_min_max(pos2(text_rect.right(), rect.top()), rect.max);
-        let hovered = ui
-            .input(|i| i.pointer.hover_pos())
-            .is_some_and(|p| track.contains(p));
+        let hovered = ui.input(|i| i.pointer.hover_pos()).is_some_and(|p| track.contains(p));
         let active = matches!(self.drag, Some(Drag::Scroll { .. }));
         let total = open.map(self.pane).total().max(1) as f32;
-        let y_of = |line: usize| {
-            track.top()
-                + open.map(self.pane).row_of(line) as f32 / total.max(view_rows) * track.height()
-        };
+        let y_of =
+            |line: usize| track.top() + open.map(self.pane).row_of(line) as f32 / total.max(view_rows) * track.height();
         let tick = |line: usize, x: f32, width: f32, color: Color32| {
             let area = Rect::from_min_size(pos2(track.left() + x, y_of(line)), vec2(width, 2.0));
             painter.rect_filled(area, 0.0, color);
@@ -75,25 +65,14 @@ impl EditorView {
         }
         for (style, color) in theme.marks.iter().enumerate() {
             for mark in open.doc.marks(style).iter().take(2000) {
-                tick(
-                    open.doc.rope().char_to_line(mark.start),
-                    4.0,
-                    5.0,
-                    color.to_opaque(),
-                );
+                tick(open.doc.rope().char_to_line(mark.start), 4.0, 5.0, color.to_opaque());
             }
         }
         for line in open.doc.bookmarked_lines() {
             tick(line, 3.0, 8.0, theme.accent);
         }
         if max_scroll > 0.0 {
-            let thumb = thumb_rect(
-                track,
-                open.doc.view(self.pane).scroll.1,
-                max_scroll,
-                view_rows,
-                total,
-            );
+            let thumb = thumb_rect(track, open.doc.view(self.pane).scroll.1, max_scroll, view_rows, total);
             let strength = if active {
                 0.5
             } else if hovered {
@@ -101,11 +80,7 @@ impl EditorView {
             } else {
                 0.2
             };
-            painter.rect_filled(
-                thumb.shrink2(vec2(3.0, 0.0)),
-                3.0,
-                theme.text.gamma_multiply(strength),
-            );
+            painter.rect_filled(thumb.shrink2(vec2(3.0, 0.0)), 3.0, theme.text.gamma_multiply(strength));
         }
         if self.horizontal_track(scene).is_some() {
             let thumb = self.horizontal_thumb(scene, open);
@@ -127,11 +102,7 @@ pub(super) fn max_scroll(scene: &Scene<'_>, open: &OpenDocument, pane: Pane) -> 
         ..
     } = *scene;
     let rows = f64::from(rect.height() / metrics.row_height);
-    let slack = if settings.scroll_past_end {
-        1.0
-    } else {
-        rows - 0.5
-    };
+    let slack = if settings.scroll_past_end { 1.0 } else { rows - 0.5 };
     (open.map(pane).total() as f64 - slack).max(0.0)
 }
 
@@ -151,8 +122,7 @@ pub(super) fn scroll_thumb(scene: &Scene<'_>, open: &OpenDocument, pane: Pane) -
 }
 
 fn thumb_rect(track: Rect, scroll: f64, max_scroll: f64, view_rows: f32, total: f32) -> Rect {
-    let height =
-        (track.height() * view_rows / total.max(view_rows)).clamp(28.0, track.height().max(28.0));
+    let height = (track.height() * view_rows / total.max(view_rows)).clamp(28.0, track.height().max(28.0));
     let fraction = if max_scroll > 0.0 {
         (scroll / max_scroll) as f32
     } else {

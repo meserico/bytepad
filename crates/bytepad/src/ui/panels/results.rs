@@ -5,22 +5,19 @@ use super::{
 use crate::app::{App, files::file_name, search::Source};
 use bytepad_i18n::t;
 use eframe::egui::{
-    self, Align, Color32, FontId, Layout, Margin, Panel, ScrollArea, Sense, TextFormat, Ui,
-    text::LayoutJob, vec2,
+    self, Align, Color32, FontId, Layout, Margin, Panel, ScrollArea, Sense, TextFormat, Ui, text::LayoutJob, vec2,
 };
 
 pub fn show(app: &mut App, ui: &mut Ui) {
     if !app.results.visible {
         return;
     }
-    let frame = egui::Frame::new()
-        .fill(app.theme.surface)
-        .inner_margin(Margin {
-            left: 10,
-            right: 8,
-            top: 4,
-            bottom: 6,
-        });
+    let frame = egui::Frame::new().fill(app.theme.surface).inner_margin(Margin {
+        left: 10,
+        right: 8,
+        top: 4,
+        bottom: 6,
+    });
     Panel::bottom("results")
         .default_size(220.0)
         .size_range(90.0..=700.0)
@@ -154,10 +151,7 @@ fn hit_row(app: &App, ui: &mut Ui, file: usize, index: usize) -> bool {
     );
     let mut job = LayoutJob::default();
     let mut add = |text: &str, background: Color32| {
-        let text: String = text
-            .chars()
-            .map(|c| if c.is_control() { ' ' } else { c })
-            .collect();
+        let text: String = text.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
         job.append(
             &text,
             0.0,
@@ -173,9 +167,7 @@ fn hit_row(app: &App, ui: &mut Ui, file: usize, index: usize) -> bool {
     let trimmed = hit.text.len() - hit.text.trim_start().len();
     let mut at = trimmed.min(first);
     for range in hit.ranges.iter().take(50) {
-        let (Some(before), Some(found)) =
-            (hit.text.get(at..range.start), hit.text.get(range.clone()))
-        else {
+        let (Some(before), Some(found)) = (hit.text.get(at..range.start), hit.text.get(range.clone())) else {
             break;
         };
         add(before, Color32::TRANSPARENT);

@@ -357,16 +357,9 @@ mod tests {
     fn actions_have_messages_and_unique_shortcuts() {
         let mut shortcuts = HashSet::new();
         for action in Action::ALL {
-            assert!(
-                bytepad_i18n::has(&format!("cmd.{}", action.id())),
-                "{action:?}"
-            );
+            assert!(bytepad_i18n::has(&format!("cmd.{}", action.id())), "{action:?}");
             if let Some(shortcut) = action.default_shortcut() {
-                assert!(
-                    shortcuts.insert(shortcut),
-                    "{action:?} reuses {}",
-                    shortcut.label()
-                );
+                assert!(shortcuts.insert(shortcut), "{action:?} reuses {}", shortcut.label());
             }
         }
     }

@@ -28,9 +28,7 @@ fn is_public(built_in: &BuiltIn) -> bool {
 }
 
 fn built_in_index(id: &str) -> Option<usize> {
-    BUILT_INS
-        .binary_search_by(|built_in| built_in.id.cmp(id))
-        .ok()
+    BUILT_INS.binary_search_by(|built_in| built_in.id.cmp(id)).ok()
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -90,9 +88,7 @@ impl Query<'_> {
     }
 
     fn suffixes(&self) -> impl Iterator<Item = &str> {
-        self.name
-            .match_indices('.')
-            .map(|(at, _)| &self.name[at + 1..])
+        self.name.match_indices('.').map(|(at, _)| &self.name[at + 1..])
     }
 
     fn hints_at(&self, patterns: &[&str]) -> bool {
@@ -171,10 +167,7 @@ impl LanguageRegistry {
         };
         let mut paths: Vec<PathBuf> = entries
             .filter_map(|entry| Some(entry.ok()?.path()))
-            .filter(|path| {
-                path.extension()
-                    .is_some_and(|extension| extension == "toml")
-            })
+            .filter(|path| path.extension().is_some_and(|extension| extension == "toml"))
             .collect();
         paths.sort();
         let mut failures = Vec::new();
@@ -245,12 +238,10 @@ impl LanguageRegistry {
         }
         let resolved = resolve(source.clone(), &|parent| {
             let user = self.user().get(parent).map(|entry| entry.source.clone());
-            user.filter(|_| parent != id)
-                .map_or_else(|| built_in_table(parent), Ok)
+            user.filter(|_| parent != id).map_or_else(|| built_in_table(parent), Ok)
         })?;
         let language = Arc::new(Language::compile(resolved.try_into()?)?);
-        self.user_mut()
-            .insert(id, UserLanguage { source, language });
+        self.user_mut().insert(id, UserLanguage { source, language });
         Ok(())
     }
 
@@ -328,12 +319,7 @@ impl LanguageRegistry {
             let (patterns, owners): (Vec<&str>, Vec<usize>) = BUILT_INS
                 .iter()
                 .enumerate()
-                .flat_map(|(index, built_in)| {
-                    built_in
-                        .first_line
-                        .iter()
-                        .map(move |pattern| (*pattern, index))
-                })
+                .flat_map(|(index, built_in)| built_in.first_line.iter().map(move |pattern| (*pattern, index)))
                 .unzip();
             FirstLineRules {
                 patterns: PatternSet::new(patterns, true).unwrap_or(None),
@@ -361,28 +347,20 @@ fn compile_built_in(built_in: &BuiltIn) -> Result<Language, SyntaxError> {
     Language::compile(table.try_into()?)
 }
 
-fn resolve(
-    mut table: Table,
-    lookup: &dyn Fn(&str) -> Result<Table, SyntaxError>,
-) -> Result<Table, SyntaxError> {
+fn resolve(mut table: Table, lookup: &dyn Fn(&str) -> Result<Table, SyntaxError>) -> Result<Table, SyntaxError> {
     for _ in 0..MAX_ANCESTORS {
         let Some(parent) = table.get("extends").and_then(toml::Value::as_str) else {
             return Ok(table);
         };
         let parent = lookup(parent)?;
         let next = parent.get("extends").cloned();
-        let replaced = [&table, &parent]
-            .map(|table| word_values(table, "replace"))
-            .concat();
+        let replaced = [&table, &parent].map(|table| word_values(table, "replace")).concat();
         inherit(&mut table, parent);
         if let Some(next) = next {
             table.insert("extends".into(), next);
             table.insert("replace".into(), replaced.into());
         }
     }
-    let name = table
-        .get("extends")
-        .and_then(toml::Value::as_str)
-        .unwrap_or_default();
+    let name = table.get("extends").and_then(toml::Value::as_str).unwrap_or_default();
     Err(SyntaxError::ParentLoop(name.to_owned()))
 }

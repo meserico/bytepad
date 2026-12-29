@@ -1,9 +1,7 @@
 use super::{
     OpenDocument,
     layout::dim,
-    view::{
-        BLINK, EditorView, FOLD_WIDTH, Gutter, Line, MARGIN_WIDTH, Scene, TEXT_PADDING, number_font,
-    },
+    view::{BLINK, EditorView, FOLD_WIDTH, Gutter, Line, MARGIN_WIDTH, Scene, TEXT_PADDING, number_font},
 };
 use crate::{
     settings::CaretStyle,
@@ -13,19 +11,11 @@ use bytepad_core::{
     document::{LineChange, Pane},
     text,
 };
-use eframe::egui::{
-    self, Align2, CornerRadius, FontFamily, FontId, Rect, Stroke, Ui, Vec2, pos2, vec2,
-};
+use eframe::egui::{self, Align2, CornerRadius, FontFamily, FontId, Rect, Stroke, Ui, Vec2, pos2, vec2};
 use std::time::Duration;
 
 impl EditorView {
-    pub(super) fn paint_line_end(
-        &self,
-        painter: &egui::Painter,
-        scene: &Scene<'_>,
-        open: &OpenDocument,
-        line: &Line,
-    ) {
+    pub(super) fn paint_line_end(&self, painter: &egui::Painter, scene: &Scene<'_>, open: &OpenDocument, line: &Line) {
         let Scene {
             settings,
             metrics,
@@ -36,18 +26,11 @@ impl EditorView {
         let Some(piece) = line.pieces.last() else {
             return;
         };
-        let end = piece.end()
-            + vec2(
-                origin + 4.0,
-                line.top + piece.first_row as f32 * metrics.row_height,
-            );
+        let end = piece.end() + vec2(origin + 4.0, line.top + piece.first_row as f32 * metrics.row_height);
         let center = end + vec2(0.0, metrics.row_height / 2.0);
         let font = FontId::new(metrics.font.size * 0.62, FontFamily::Monospace);
         if open.is_folded(self.pane, line.index) {
-            let area = Rect::from_center_size(
-                center + vec2(14.0, 0.0),
-                vec2(22.0, metrics.row_height * 0.62),
-            );
+            let area = Rect::from_center_size(center + vec2(14.0, 0.0), vec2(22.0, metrics.row_height * 0.62));
             painter.rect_filled(area, 4.0, theme.accent.gamma_multiply(0.25));
             Icon::More.paint(painter, centered(area, 16.0), theme.accent);
         } else if settings.show_eol {
@@ -63,23 +46,15 @@ impl EditorView {
                 _ => return,
             };
             let galley = painter.layout_no_wrap(label.into(), font, theme.muted);
-            let area =
-                Rect::from_min_size(center - vec2(0.0, galley.size().y / 2.0), galley.size());
+            let area = Rect::from_min_size(center - vec2(0.0, galley.size().y / 2.0), galley.size());
             painter.rect_filled(area.expand2(vec2(3.0, 1.0)), 3.0, theme.guide);
             painter.galley(area.min, galley, theme.muted);
         }
         if settings.show_wrap_symbol {
             for piece in &line.pieces {
                 for row in piece.galley.rows.iter().skip(1) {
-                    let at = pos2(
-                        origin - 7.0,
-                        line.top + row.pos.y + metrics.row_height / 2.0,
-                    );
-                    Icon::WrapMark.paint(
-                        painter,
-                        Rect::from_center_size(at, Vec2::splat(12.0)),
-                        theme.muted,
-                    );
+                    let at = pos2(origin - 7.0, line.top + row.pos.y + metrics.row_height / 2.0);
+                    Icon::WrapMark.paint(painter, Rect::from_center_size(at, Vec2::splat(12.0)), theme.muted);
                 }
             }
         }
@@ -120,27 +95,17 @@ impl EditorView {
             let Some(piece) = line.pieces.iter().rev().find(|p| p.contains(column)) else {
                 continue;
             };
-            let caret = piece.caret(column).translate(vec2(
-                origin,
-                line.top + piece.first_row as f32 * metrics.row_height,
-            ));
+            let caret = piece
+                .caret(column)
+                .translate(vec2(origin, line.top + piece.first_row as f32 * metrics.row_height));
             let caret = Rect::from_min_size(caret.min, vec2(0.0, metrics.row_height));
             if index == selections.primary_index() {
                 self.caret_rect = Some(caret);
                 if !self.preedit.is_empty() {
-                    let galley = painter.layout_no_wrap(
-                        self.preedit.clone(),
-                        metrics.font.clone(),
-                        theme.text,
-                    );
-                    let area =
-                        Rect::from_min_size(caret.min, vec2(galley.size().x, metrics.row_height));
+                    let galley = painter.layout_no_wrap(self.preedit.clone(), metrics.font.clone(), theme.text);
+                    let area = Rect::from_min_size(caret.min, vec2(galley.size().x, metrics.row_height));
                     painter.rect_filled(area, 2.0, theme.raised);
-                    painter.hline(
-                        area.x_range(),
-                        area.bottom() - 2.0,
-                        Stroke::new(1.5, theme.accent),
-                    );
+                    painter.hline(area.x_range(), area.bottom() - 2.0, Stroke::new(1.5, theme.accent));
                     painter.galley(area.min, galley, theme.text);
                 }
             }
@@ -151,10 +116,7 @@ impl EditorView {
                 let width = settings.caret_width.clamp(1.0, 6.0);
                 let (area, color) = match settings.caret {
                     CaretStyle::Line => (
-                        Rect::from_min_size(
-                            caret.min + vec2(-width / 2.0, 1.0),
-                            vec2(width, caret.height() - 2.0),
-                        ),
+                        Rect::from_min_size(caret.min + vec2(-width / 2.0, 1.0), vec2(width, caret.height() - 2.0)),
                         theme.accent,
                     ),
                     CaretStyle::Block => (
@@ -175,8 +137,7 @@ impl EditorView {
         if focused {
             if settings.caret_blink {
                 let next = BLINK - (now - self.blink_from).rem_euclid(BLINK);
-                ui.ctx()
-                    .request_repaint_after(Duration::from_secs_f64(next.max(0.02)));
+                ui.ctx().request_repaint_after(Duration::from_secs_f64(next.max(0.02)));
             }
             if !open.doc.is_read_only() {
                 let cursor_rect = self
@@ -194,13 +155,7 @@ impl EditorView {
         }
     }
 
-    pub(super) fn paint_gutter(
-        &self,
-        painter: &egui::Painter,
-        scene: &Scene<'_>,
-        open: &OpenDocument,
-        lines: &[Line],
-    ) {
+    pub(super) fn paint_gutter(&self, painter: &egui::Painter, scene: &Scene<'_>, open: &OpenDocument, lines: &[Line]) {
         let Scene {
             settings,
             theme,
@@ -223,10 +178,7 @@ impl EditorView {
             .input(|i| i.pointer.hover_pos())
             .is_some_and(|p| rect.contains(p) && p.x < right);
         for line in lines {
-            let row = Rect::from_min_size(
-                pos2(rect.left(), line.top),
-                vec2(right - rect.left(), row_height),
-            );
+            let row = Rect::from_min_size(pos2(rect.left(), line.top), vec2(right - rect.left(), row_height));
             let middle = row.center().y;
             if settings.show_bookmarks && open.doc.is_bookmarked(line.index) {
                 let area = Rect::from_center_size(
@@ -263,20 +215,12 @@ impl EditorView {
             if settings.show_folding && open.syntax.is_fold_header(open.doc.rope(), line.index) {
                 let folded = open.is_folded(self.pane, line.index);
                 if folded || hovering {
-                    let icon = if folded {
-                        Icon::ChevronRight
-                    } else {
-                        Icon::ChevronDown
-                    };
+                    let icon = if folded { Icon::ChevronRight } else { Icon::ChevronDown };
                     let area = centered(
                         Rect::from_min_size(pos2(fold_x, line.top), vec2(FOLD_WIDTH, row_height)),
                         14.0,
                     );
-                    icon.paint(
-                        painter,
-                        area,
-                        if folded { theme.accent } else { theme.muted },
-                    );
+                    icon.paint(painter, area, if folded { theme.accent } else { theme.muted });
                 }
             }
         }
@@ -285,10 +229,7 @@ impl EditorView {
 
 pub(super) fn paint_spaces(painter: &egui::Painter, scene: &Scene<'_>, line: &Line) {
     let Scene {
-        metrics,
-        origin,
-        theme,
-        ..
+        metrics, origin, theme, ..
     } = *scene;
     let color = dim(theme.muted, 0.6);
     let left = painter.clip_rect().left();
@@ -326,10 +267,7 @@ pub(super) fn paint_guides(
     lines: &[Line],
 ) {
     let Scene {
-        metrics,
-        origin,
-        theme,
-        ..
+        metrics, origin, theme, ..
     } = *scene;
     let width = metrics.tab_width.max(1);
     let depth_of = |content: &str| {
@@ -344,12 +282,7 @@ pub(super) fn paint_guides(
     for index in 0..depths.len() {
         if depths[index].is_none() {
             let before = index.checked_sub(1).and_then(|i| depths[i]).unwrap_or(0);
-            let after = depths[index..]
-                .iter()
-                .flatten()
-                .next()
-                .copied()
-                .unwrap_or(0);
+            let after = depths[index..].iter().flatten().next().copied().unwrap_or(0);
             depths[index] = Some(before.min(after));
         }
     }
@@ -358,11 +291,7 @@ pub(super) fn paint_guides(
         let mut column = width;
         while column < depth.unwrap_or(0) {
             let x = (origin + column as f32 * metrics.char_width).round() + 0.5;
-            painter.vline(
-                x,
-                line.top..=line.top + height,
-                Stroke::new(1.0, theme.guide),
-            );
+            painter.vline(x, line.top..=line.top + height, Stroke::new(1.0, theme.guide));
             column += width;
         }
     }

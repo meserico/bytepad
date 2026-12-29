@@ -14,8 +14,7 @@ fn sources() -> Vec<(String, LanguageDef)> {
             let path = entry.unwrap().path();
             let stem = path.file_stem().unwrap().to_str().unwrap().to_owned();
             let source = fs::read_to_string(&path).unwrap();
-            let definition =
-                LanguageDef::from_toml(&source).unwrap_or_else(|e| panic!("{stem}: {e}"));
+            let definition = LanguageDef::from_toml(&source).unwrap_or_else(|e| panic!("{stem}: {e}"));
             (stem, definition)
         })
         .collect();
@@ -41,10 +40,7 @@ fn every_language_compiles_and_round_trips() {
         };
         let resolved = language.definition();
         assert!(resolved.extends.is_none());
-        assert_eq!(
-            &LanguageDef::from_toml(&resolved.to_toml().unwrap()).unwrap(),
-            resolved
-        );
+        assert_eq!(&LanguageDef::from_toml(&resolved.to_toml().unwrap()).unwrap(), resolved);
     }
     assert!(broken.is_empty(), "{}", broken.join("\n"));
 }
@@ -57,11 +53,7 @@ fn there_are_many_languages_with_unique_names() {
     let names: HashSet<&str> = infos.iter().map(|info| info.name.as_str()).collect();
     assert_eq!((ids.len(), names.len()), (infos.len(), infos.len()));
     assert!(infos.is_sorted_by_key(|info| info.name.to_lowercase()));
-    assert!(
-        infos
-            .iter()
-            .all(|info| !info.user && !info.id.starts_with('_'))
-    );
+    assert!(infos.iter().all(|info| !info.user && !info.id.starts_with('_')));
 }
 
 #[test]
@@ -71,10 +63,7 @@ fn shared_extensions_have_an_unambiguous_priority() {
     for (id, definition) in sources() {
         for extension in &definition.extensions {
             let key = extension.to_lowercase();
-            owners
-                .entry(key)
-                .or_default()
-                .push((definition.priority, id.clone()));
+            owners.entry(key).or_default().push((definition.priority, id.clone()));
         }
         for name in &definition.filenames {
             let previous = names.insert(name.to_lowercase(), id.clone());
@@ -102,17 +91,10 @@ fn completion_words_are_sorted_and_unique() {
     for info in registry.ids() {
         let language = registry.get(&info.id).unwrap();
         let words = language.completion_words();
-        assert!(
-            words.windows(2).all(|pair| pair[0] < pair[1]),
-            "{}",
-            info.id
-        );
+        assert!(words.windows(2).all(|pair| pair[0] < pair[1]), "{}", info.id);
     }
     for id in ["c", "python", "php", "javascript"] {
-        assert!(
-            registry.get(id).unwrap().completion_words().len() > 150,
-            "{id}"
-        );
+        assert!(registry.get(id).unwrap().completion_words().len() > 150, "{id}");
     }
 }
 
@@ -291,17 +273,11 @@ fn listed_words_get_their_style() {
             {
                 lexer.line(&format!("  {word} "), StateId::default(), &mut spans);
                 total += 1;
-                if group.style != Style::Default
-                    && !spans.iter().any(|span| span.style == group.style)
-                {
+                if group.style != Style::Default && !spans.iter().any(|span| span.style == group.style) {
                     wrong.push(word.as_str());
                 }
             }
         }
-        assert!(
-            wrong.len() * 8 <= total,
-            "{}: {wrong:?} of {total}",
-            info.id
-        );
+        assert!(wrong.len() * 8 <= total, "{}: {wrong:?} of {total}", info.id);
     }
 }

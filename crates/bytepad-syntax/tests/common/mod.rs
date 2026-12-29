@@ -44,9 +44,7 @@ pub fn check_spans(text: &str, spans: &[Span], context: &str) {
 }
 
 pub fn lex_with(registry: &LanguageRegistry, id: &str, source: &str) -> Vec<Line> {
-    let language = registry
-        .get(id)
-        .unwrap_or_else(|| panic!("no language `{id}`"));
+    let language = registry.get(id).unwrap_or_else(|| panic!("no language `{id}`"));
     let mut lexer = Lexer::new(language, registry);
     let mut state = StateId::default();
     source

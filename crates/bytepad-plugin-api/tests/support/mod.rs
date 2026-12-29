@@ -4,8 +4,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 
 use bytepad_plugin_api::{
-    BufferId, BufferInfo, CompletionList, EditorNotification, Encoding, Eol, HostCommand,
-    IndicatorRun, Language, StatusField, TextPort, ViewId, ViewPort, WorkspacePort,
+    BufferId, BufferInfo, CompletionList, EditorNotification, Encoding, Eol, HostCommand, IndicatorRun, Language,
+    StatusField, TextPort, ViewId, ViewPort, WorkspacePort,
 };
 
 #[derive(Default)]
@@ -96,9 +96,7 @@ impl TextPort for FakeEditor {
         self.line_starts().len()
     }
     fn line_from_position(&self, _: ViewId, position: usize) -> usize {
-        self.line_starts()
-            .partition_point(|&start| start <= position)
-            - 1
+        self.line_starts().partition_point(|&start| start <= position) - 1
     }
     fn position_from_line(&self, _: ViewId, line: usize) -> usize {
         self.line_starts()[line]

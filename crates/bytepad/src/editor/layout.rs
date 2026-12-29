@@ -49,11 +49,7 @@ impl Piece {
         let mut at = 0;
         for span in spans {
             let (start, end) = (span.start as usize, span.end as usize);
-            if start < at
-                || end > content.len()
-                || !content.is_char_boundary(start)
-                || !content.is_char_boundary(end)
-            {
+            if start < at || end > content.len() || !content.is_char_boundary(start) || !content.is_char_boundary(end) {
                 continue;
             }
             builder.push(&content[at..start], Style::Default);
@@ -63,11 +59,7 @@ impl Piece {
         builder.push(&content[at..], Style::Default);
         let (mut job, map, len) = builder.finish();
         job.wrap = TextWrapping {
-            max_width: if wrap {
-                metrics.wrap_width()
-            } else {
-                f32::INFINITY
-            },
+            max_width: if wrap { metrics.wrap_width() } else { f32::INFINITY },
             ..TextWrapping::default()
         };
         job.break_on_newline = false;
@@ -98,11 +90,7 @@ impl Piece {
                 match after.checked_sub(1) {
                     Some(before) if after < map.len() => {
                         let (low, high) = (map[before] as usize, map[after] as usize);
-                        if display - low < high - display {
-                            before
-                        } else {
-                            after
-                        }
+                        if display - low < high - display { before } else { after }
                     }
                     _ => after,
                 }
@@ -117,9 +105,7 @@ impl Piece {
 
     pub fn caret(&self, column: usize) -> Rect {
         let cursor = CCursor::new(CharIndex(self.to_display(column)));
-        self.galley
-            .pos_from_cursor(cursor)
-            .translate(egui::vec2(self.x, 0.0))
+        self.galley.pos_from_cursor(cursor).translate(egui::vec2(self.x, 0.0))
     }
 
     pub fn column_at(&self, position: Pos2) -> usize {

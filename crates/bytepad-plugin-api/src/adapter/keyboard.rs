@@ -52,13 +52,9 @@ fn motion(message: u32) -> Option<(Motion, bool)> {
         sci::HOME | sci::HOME_DISPLAY | sci::HOME_WRAP => (Motion::Home, false),
         sci::HOME_EXTEND | sci::HOME_DISPLAY_EXTEND | sci::HOME_WRAP_EXTEND => (Motion::Home, true),
         sci::VC_HOME | sci::VC_HOME_WRAP | sci::VC_HOME_DISPLAY => (Motion::SmartHome, false),
-        sci::VC_HOME_EXTEND | sci::VC_HOME_WRAP_EXTEND | sci::VC_HOME_DISPLAY_EXTEND => {
-            (Motion::SmartHome, true)
-        }
+        sci::VC_HOME_EXTEND | sci::VC_HOME_WRAP_EXTEND | sci::VC_HOME_DISPLAY_EXTEND => (Motion::SmartHome, true),
         sci::LINE_END | sci::LINE_END_DISPLAY | sci::LINE_END_WRAP => (Motion::LineEnd, false),
-        sci::LINE_END_EXTEND | sci::LINE_END_DISPLAY_EXTEND | sci::LINE_END_WRAP_EXTEND => {
-            (Motion::LineEnd, true)
-        }
+        sci::LINE_END_EXTEND | sci::LINE_END_DISPLAY_EXTEND | sci::LINE_END_WRAP_EXTEND => (Motion::LineEnd, true),
         sci::DOCUMENT_START => (Motion::DocumentStart, false),
         sci::DOCUMENT_START_EXTEND => (Motion::DocumentStart, true),
         sci::DOCUMENT_END => (Motion::DocumentEnd, false),
@@ -124,8 +120,7 @@ pub fn handle(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
             }
         }
         sci::CAN_PASTE => {
-            let available = !cx.port.read_only(cx.view)
-                && cx.port.clipboard().is_some_and(|text| !text.is_empty());
+            let available = !cx.port.read_only(cx.view) && cx.port.clipboard().is_some_and(|text| !text.is_empty());
             return super::flag(available);
         }
         sci::COPY_RANGE => {
@@ -237,11 +232,7 @@ fn target(cx: &Context<'_>, motion: Motion, selection: (usize, usize), extend: b
     let last = cx.line_count() - 1;
     let page = cx.port.lines_on_screen(cx.view).max(1);
     let vertical = |to: usize| cx.position_at_column(to.min(last), cx.column(caret));
-    let blank = |line: usize| {
-        cx.text(cx.line_start(line)..cx.line_end(line))
-            .trim()
-            .is_empty()
-    };
+    let blank = |line: usize| cx.text(cx.line_start(line)..cx.line_end(line)).trim().is_empty();
     match motion {
         Motion::CharLeft if !extend && anchor != caret => anchor.min(caret),
         Motion::CharRight if !extend && anchor != caret => anchor.max(caret),
@@ -255,10 +246,7 @@ fn target(cx: &Context<'_>, motion: Motion, selection: (usize, usize), extend: b
         Motion::ParagraphUp => {
             let text = (0..line).rev().find(|&line| !blank(line));
             let start = text.map_or(0, |text| {
-                (0..text)
-                    .rev()
-                    .find(|&line| blank(line))
-                    .map_or(0, |line| line + 1)
+                (0..text).rev().find(|&line| blank(line)).map_or(0, |line| line + 1)
             });
             cx.line_start(start)
         }
@@ -269,11 +257,7 @@ fn target(cx: &Context<'_>, motion: Motion, selection: (usize, usize), extend: b
         }
         Motion::WordLeft => {
             let end = cx.skip_backward(caret, |c| cx.class(c) == CharClass::Space);
-            if end == 0 {
-                0
-            } else {
-                cx.word_start(end, false)
-            }
+            if end == 0 { 0 } else { cx.word_start(end, false) }
         }
         Motion::WordRight => {
             let end = cx.word_end(caret, false);

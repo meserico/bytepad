@@ -23,10 +23,7 @@ pub fn paint(painter: &Painter, rect: Rect) {
     );
     for (x0, y, x1) in LINES {
         let at = |x: f32, y: f32| pos2(rect.left() + x * size, rect.top() + y * size);
-        painter.line_segment(
-            [at(x0, y), at(x1, y)],
-            egui::Stroke::new(size * 0.075, Color32::WHITE),
-        );
+        painter.line_segment([at(x0, y), at(x1, y)], egui::Stroke::new(size * 0.075, Color32::WHITE));
     }
 }
 

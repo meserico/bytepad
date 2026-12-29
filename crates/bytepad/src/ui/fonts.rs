@@ -45,10 +45,9 @@ pub fn install(ctx: &Context, editor: Option<&str>) {
         add("editor", data);
         mono.insert(0, "editor".into());
     }
-    fonts.families.insert(
-        FontFamily::Proportional,
-        vec!["inter".into(), "mono".into()],
-    );
+    fonts
+        .families
+        .insert(FontFamily::Proportional, vec!["inter".into(), "mono".into()]);
     fonts.families.insert(FontFamily::Monospace, mono);
     ctx.set_fonts(fonts);
 }

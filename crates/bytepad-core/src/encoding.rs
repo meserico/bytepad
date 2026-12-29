@@ -163,14 +163,7 @@ fn detect_utf16(sample: &[u8]) -> Option<&'static TextEncoding> {
         return None;
     }
     let pairs = sample.len() / 2;
-    let zeros = |offset: usize| {
-        sample
-            .iter()
-            .skip(offset)
-            .step_by(2)
-            .filter(|b| **b == 0)
-            .count()
-    };
+    let zeros = |offset: usize| sample.iter().skip(offset).step_by(2).filter(|b| **b == 0).count();
     let (even, odd) = (zeros(0), zeros(1));
     if odd * 10 > pairs * 7 && even * 20 < pairs {
         Some(&UTF_16_LE)
@@ -188,9 +181,7 @@ impl TextEncoding {
 
     pub fn decode<'a>(&self, bytes: &'a [u8]) -> Cow<'a, str> {
         match self.codec {
-            Codec::Utf8 { .. } => {
-                String::from_utf8_lossy(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes))
-            }
+            Codec::Utf8 { .. } => String::from_utf8_lossy(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes)),
             Codec::Utf16 { big_endian, .. } => {
                 let encoding = if big_endian {
                     encoding_rs::UTF_16BE
@@ -257,8 +248,7 @@ fn encode_web(encoding: &'static Encoding, text: &str) -> (Vec<u8>, usize) {
     let mut rest = text;
     loop {
         out.reserve(rest.len().max(16) + 16);
-        let (result, read) =
-            encoder.encode_from_utf8_to_vec_without_replacement(rest, &mut out, true);
+        let (result, read) = encoder.encode_from_utf8_to_vec_without_replacement(rest, &mut out, true);
         rest = &rest[read..];
         match result {
             encoding_rs::EncoderResult::InputEmpty => return (out, lost),
@@ -308,12 +298,7 @@ mod tests {
     fn every_encoding_keeps_ascii() {
         for encoding in ALL {
             let bytes = encoding.encode("Plain text 123\r\n").unwrap();
-            assert_eq!(
-                encoding.decode(&bytes),
-                "Plain text 123\r\n",
-                "{}",
-                encoding.id
-            );
+            assert_eq!(encoding.decode(&bytes), "Plain text 123\r\n", "{}", encoding.id);
         }
     }
 
@@ -330,19 +315,10 @@ mod tests {
     fn detection() {
         assert_eq!(detect(b"plain"), &UTF_8);
         assert_eq!(detect("perché".as_bytes()), &UTF_8);
-        assert_eq!(
-            detect(&UTF_16_LE_BOM.encode("abc").unwrap()),
-            &UTF_16_LE_BOM
-        );
-        assert_eq!(
-            detect(&UTF_16_BE.encode("hello world").unwrap()),
-            &UTF_16_BE
-        );
+        assert_eq!(detect(&UTF_16_LE_BOM.encode("abc").unwrap()), &UTF_16_LE_BOM);
+        assert_eq!(detect(&UTF_16_BE.encode("hello world").unwrap()), &UTF_16_BE);
         let russian = "Съешь ещё этих мягких французских булок, да выпей чаю";
-        assert_eq!(
-            detect(&WINDOWS_1251.encode(russian).unwrap()),
-            &WINDOWS_1251
-        );
+        assert_eq!(detect(&WINDOWS_1251.encode(russian).unwrap()), &WINDOWS_1251);
         assert_eq!(detect(b"perch\xe9 no, citt\xe0 e virt\xf9"), &WINDOWS_1252);
     }
 }

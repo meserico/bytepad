@@ -117,12 +117,7 @@ impl Adapter {
         })
     }
 
-    fn editor_message(
-        &mut self,
-        port: &mut dyn EditorPort,
-        view: ViewId,
-        request: &Request,
-    ) -> Option<Reply> {
+    fn editor_message(&mut self, port: &mut dyn EditorPort, view: ViewId, request: &Request) -> Option<Reply> {
         let state = &mut self.views[view.index()];
         let mut context = Context { port, view, state };
         [

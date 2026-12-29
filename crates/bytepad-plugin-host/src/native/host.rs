@@ -58,12 +58,7 @@ pub unsafe fn handle(message: u32, wparam: usize, lparam: isize) -> isize {
             HostShape::WidePairIn => {
                 let text = wide_text(wparam as *const u16).into_bytes();
                 let extra = vec![wide_text(lparam as *const u16).into_bytes()];
-                call(Request {
-                    text,
-                    extra,
-                    ..request
-                })
-                .value as isize
+                call(Request { text, extra, ..request }).value as isize
             }
             HostShape::SizedWideOut { queryable, result } => {
                 if lparam == 0 && !queryable {
@@ -160,11 +155,7 @@ pub unsafe fn handle(message: u32, wparam: usize, lparam: isize) -> isize {
                     extra,
                     ..request
                 });
-                if reply.value != 0 {
-                    session.path as isize
-                } else {
-                    0
-                }
+                if reply.value != 0 { session.path as isize } else { 0 }
             }
         }
     }

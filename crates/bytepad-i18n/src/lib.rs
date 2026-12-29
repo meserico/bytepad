@@ -87,10 +87,7 @@ fn parse(locale: &'static Locale) -> Catalog {
             Cow::Owned(arranged) => arranged.leak(),
         }
     };
-    locale
-        .entries()
-        .map(|(key, text)| (key, shape(text)))
-        .collect()
+    locale.entries().map(|(key, text)| (key, shape(text))).collect()
 }
 
 fn catalog(index: usize) -> &'static Catalog {
@@ -99,9 +96,7 @@ fn catalog(index: usize) -> &'static Catalog {
 
 impl Locale {
     pub fn entries(&self) -> impl Iterator<Item = (&'static str, &'static str)> {
-        self.source
-            .lines()
-            .filter_map(|line| line.split_once(" = "))
+        self.source.lines().filter_map(|line| line.split_once(" = "))
     }
 }
 
@@ -114,9 +109,7 @@ pub fn select(code: &str) {
 }
 
 pub fn select_system() {
-    let index = sys_locale::get_locales()
-        .find_map(|tag| find(&tag))
-        .unwrap_or(0);
+    let index = sys_locale::get_locales().find_map(|tag| find(&tag)).unwrap_or(0);
     CURRENT.store(index, Ordering::Relaxed);
 }
 
@@ -127,21 +120,12 @@ fn resolve(code: &str) -> usize {
 fn find(tag: &str) -> Option<usize> {
     let tag = tag.replace('_', "-").to_lowercase();
     let tag = tag.split(['.', '@']).next().unwrap_or_default();
-    let exact = |code: &str| {
-        LOCALES
-            .iter()
-            .position(|l| l.code.eq_ignore_ascii_case(code))
-    };
+    let exact = |code: &str| LOCALES.iter().position(|l| l.code.eq_ignore_ascii_case(code));
     let mut parts = tag.split('-');
     let language = parts.next()?;
     let rest: Vec<&str> = parts.collect();
     let alias = match language {
-        "zh" if rest
-            .iter()
-            .any(|p| matches!(*p, "tw" | "hk" | "mo" | "hant")) =>
-        {
-            "zh-TW"
-        }
+        "zh" if rest.iter().any(|p| matches!(*p, "tw" | "hk" | "mo" | "hant")) => "zh-TW",
         "zh" => "zh-CN",
         "pt" if rest.contains(&"pt") => "pt-PT",
         "pt" => "pt-BR",

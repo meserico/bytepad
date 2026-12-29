@@ -3,8 +3,8 @@ use std::io::Cursor;
 use bytepad_plugin_api::notification::{NativeNotification, NotificationSource};
 use bytepad_plugin_api::pe::Machine;
 use bytepad_plugin_api::protocol::{
-    ClientMessage, HostMessage, LoadFailure, PluginCommand, PluginInfo, Reply, Request, Setup,
-    Shortcut, Target, Wire, read_message, write_message,
+    ClientMessage, HostMessage, LoadFailure, PluginCommand, PluginInfo, Reply, Request, Setup, Shortcut, Target, Wire,
+    read_message, write_message,
 };
 use bytepad_plugin_api::{CommandId, EditorNotification, ViewId, sci};
 
@@ -110,10 +110,7 @@ fn damaged_streams_are_errors() {
     let lying = [&(1u32 << 29).to_le_bytes()[..], b"abc"].concat();
     assert!(read_message::<HostMessage>(&mut Cursor::new(lying)).is_err());
     let empty: &[u8] = &[];
-    assert_eq!(
-        read_message::<HostMessage>(&mut Cursor::new(empty)).unwrap(),
-        None
-    );
+    assert_eq!(read_message::<HostMessage>(&mut Cursor::new(empty)).unwrap(), None);
     let mut seed = 0x2545_f491_4f6c_dd1du64;
     for _ in 0..20_000 {
         let bytes: Vec<u8> = (0..24)

@@ -276,11 +276,7 @@ impl Wire for PluginInfo {
         Ok(Self {
             file: input.text()?,
             name: input.text()?,
-            version: if input.flag()? {
-                Some(input.text()?)
-            } else {
-                None
-            },
+            version: if input.flag()? { Some(input.text()?) } else { None },
             commands: input.list(PluginCommand::decode)?,
         })
     }
@@ -377,9 +373,7 @@ impl Wire for HostMessage {
                 version: input.uint()?,
                 machine: Machine::from_code(input.uint()?),
             },
-            2 => HostMessage::Loading {
-                file: input.text()?,
-            },
+            2 => HostMessage::Loading { file: input.text()? },
             3 => HostMessage::Loaded(PluginInfo::decode(input)?),
             4 => HostMessage::LoadFailed {
                 file: input.text()?,
@@ -397,9 +391,7 @@ impl Wire for HostMessage {
             8 => HostMessage::CommandDone {
                 id: CommandId(input.int()?),
             },
-            9 => HostMessage::NotificationDone {
-                ticket: input.uint()?,
-            },
+            9 => HostMessage::NotificationDone { ticket: input.uint()? },
             10 => HostMessage::ShortcutRemoved {
                 id: CommandId(input.int()?),
             },
@@ -470,11 +462,7 @@ impl Wire for NativeNotification {
             updated: input.int()?,
             list_type: input.int()?,
             margin: input.int()?,
-            text: if input.flag()? {
-                Some(input.blob()?)
-            } else {
-                None
-            },
+            text: if input.flag()? { Some(input.blob()?) } else { None },
         })
     }
 }
@@ -495,10 +483,7 @@ impl Wire for ClientMessage {
                 out.byte(3);
                 out.signed(id.0.into());
             }
-            ClientMessage::Notify {
-                ticket,
-                notification,
-            } => {
+            ClientMessage::Notify { ticket, notification } => {
                 out.byte(4);
                 out.unsigned((*ticket).into());
                 notification.encode(out);

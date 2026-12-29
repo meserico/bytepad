@@ -11,8 +11,8 @@ mod style;
 mod symbols;
 
 pub use definition::{
-    AutoClose, BlockComment, CommentPosition, EmbeddedDef, FoldDef, FoldPair, InterpolationDef,
-    KeywordGroup, LanguageDef, NumberDef, RuleDef, SectionDef, StringDef, SymbolDef,
+    AutoClose, BlockComment, CommentPosition, EmbeddedDef, FoldDef, FoldPair, InterpolationDef, KeywordGroup,
+    LanguageDef, NumberDef, RuleDef, SectionDef, StringDef, SymbolDef,
 };
 pub use error::SyntaxError;
 pub use import::import_udl_xml;

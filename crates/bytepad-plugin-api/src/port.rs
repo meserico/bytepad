@@ -149,9 +149,7 @@ pub trait ViewPort {
         (from..lines).find(|&line| self.markers(view, line) & mask != 0)
     }
     fn previous_marker(&self, view: ViewId, from: usize, mask: u32) -> Option<usize> {
-        (0..=from)
-            .rev()
-            .find(|&line| self.markers(view, line) & mask != 0)
+        (0..=from).rev().find(|&line| self.markers(view, line) & mask != 0)
     }
 
     fn fill_indicator(&mut self, _view: ViewId, _id: u32, _range: Range<usize>, _value: i32) {}

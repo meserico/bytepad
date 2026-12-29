@@ -138,12 +138,8 @@ impl App {
             | Action::CopyDir
             | Action::MoveToInstance
             | Action::OpenInInstance => saved,
-            Action::MacroPlay | Action::MacroSave => {
-                !self.recorder.active && !self.recorder.steps.is_empty()
-            }
-            Action::RestoreClosed | Action::OpenAllRecent | Action::ClearRecent => {
-                !self.recent.is_empty()
-            }
+            Action::MacroPlay | Action::MacroSave => !self.recorder.active && !self.recorder.steps.is_empty(),
+            Action::RestoreClosed | Action::OpenAllRecent | Action::ClearRecent => !self.recent.is_empty(),
             Action::FocusOther => self.is_split(),
             _ => true,
         }
@@ -185,9 +181,7 @@ impl App {
                     self.act(ctx, action);
                 }
             }
-            Command::Mark(action, style) => {
-                self.mark(action, usize::from(style).min(MARK_STYLES - 1))
-            }
+            Command::Mark(action, style) => self.mark(action, usize::from(style).min(MARK_STYLES - 1)),
             Command::FoldLevel(level) => self.fold_all(Some(level.into()), true),
             Command::UnfoldLevel(level) => self.fold_all(Some(level.into()), false),
             Command::TabColor(color) => {
@@ -220,9 +214,7 @@ impl App {
                 self.settings.locale = Some(code);
             }
             Command::SetTheme(id) => {
-                let dark = crate::ui::theme::list()
-                    .find(|t| t.0 == id)
-                    .is_some_and(|t| t.2);
+                let dark = crate::ui::theme::list().find(|t| t.0 == id).is_some_and(|t| t.2);
                 if dark {
                     self.settings.dark_theme = id.clone();
                 } else {
@@ -321,11 +313,7 @@ impl App {
                 }
             }
             MarkAction::Copy => {
-                let lines: Vec<_> = doc
-                    .marks(style)
-                    .iter()
-                    .map(|m| doc.slice(m.clone()))
-                    .collect();
+                let lines: Vec<_> = doc.marks(style).iter().map(|m| doc.slice(m.clone())).collect();
                 self.copy_text(lines.join("\n"));
             }
         }
@@ -345,10 +333,7 @@ impl App {
         let open = self.current()?;
         let selected = open.doc.selected_text(self.focused);
         if selected.is_empty() {
-            Some(
-                open.doc
-                    .lines_text(open.doc.selected_line_range(self.focused)),
-            )
+            Some(open.doc.lines_text(open.doc.selected_line_range(self.focused)))
         } else {
             Some(selected)
         }
@@ -405,8 +390,7 @@ impl App {
             Action::SaveCopy => {
                 if let Some(id) = id {
                     let name = self.current().map(|d| d.doc.title.clone());
-                    self.jobs
-                        .pick(Purpose::SaveCopy(id), self.directory(), name);
+                    self.jobs.pick(Purpose::SaveCopy(id), self.directory(), name);
                 }
             }
             Action::SaveAll => {
@@ -431,21 +415,14 @@ impl App {
             Action::Trash => self.dialogs.open(Dialog::ConfirmTrash),
             Action::LoadSession => self.jobs.pick(Purpose::LoadSession, self.directory(), None),
             Action::SaveSession => {
-                self.jobs.pick(
-                    Purpose::SaveSession,
-                    self.directory(),
-                    Some("session.json".into()),
-                );
+                self.jobs
+                    .pick(Purpose::SaveSession, self.directory(), Some("session.json".into()));
             }
             Action::Print => self.print(),
             Action::ExportHtml => self.export_dialog(Purpose::ExportHtml, "html"),
             Action::ExportRtf => self.export_dialog(Purpose::ExportRtf, "rtf"),
             Action::RestoreClosed => {
-                let closed = self
-                    .recent
-                    .iter()
-                    .find(|p| self.find_open(p).is_none())
-                    .cloned();
+                let closed = self.recent.iter().find(|p| self.find_open(p).is_none()).cloned();
                 if let Some(path) = closed {
                     self.open_path(&path);
                 }
@@ -503,9 +480,7 @@ impl App {
                 }
             }
             Action::BeginEndSelect => {
-                let head = self
-                    .current()
-                    .map(|d| d.doc.selections(self.focused).primary().head);
+                let head = self.current().map(|d| d.doc.selections(self.focused).primary().head);
                 match self.begin_select.take() {
                     None => self.begin_select = head,
                     Some(start) => {
@@ -584,19 +559,14 @@ impl App {
             Action::CommentAdd => self.comment(CommentAction::Add),
             Action::CommentRemove => self.comment(CommentAction::Remove),
             Action::BlockComment | Action::BlockUncomment => {
-                let block = self.current().and_then(|d| d.language()).and_then(|l| {
-                    l.definition()
-                        .block_comments
-                        .iter()
-                        .find(|b| !b.pattern)
-                        .cloned()
-                });
+                let block = self
+                    .current()
+                    .and_then(|d| d.language())
+                    .and_then(|l| l.definition().block_comments.iter().find(|b| !b.pattern).cloned());
                 match block {
                     Some(block) => {
                         let add = action == Action::BlockComment;
-                        self.edit(|doc, pane| {
-                            doc.comment_block(pane, &block.open, &block.close, add)
-                        });
+                        self.edit(|doc, pane| doc.comment_block(pane, &block.open, &block.close, add));
                     }
                     None => self.toast(Tone::Info, t!("toast.no_comments")),
                 }
@@ -641,11 +611,9 @@ impl App {
                 let url = self.settings.search_url.replace("{query}", &query);
                 ctx.open_url(egui::OpenUrl::new_tab(url));
             }
-            Action::Redact => self.transform_selection(|s| {
-                Ok(s.chars()
-                    .map(|c| if c.is_whitespace() { c } else { '█' })
-                    .collect())
-            }),
+            Action::Redact => {
+                self.transform_selection(|s| Ok(s.chars().map(|c| if c.is_whitespace() { c } else { '█' }).collect()))
+            }
             Action::MultiSelectAll => self.select_occurrences(),
             Action::MultiSelectNext => self.add_occurrence(false),
             Action::MultiSelectSkip => self.add_occurrence(true),
@@ -736,9 +704,7 @@ impl App {
                 }
             }
             Action::NextBookmark | Action::PreviousBookmark => {
-                self.jump(action == Action::NextBookmark, |doc| {
-                    doc.bookmarked_lines().collect()
-                });
+                self.jump(action == Action::NextBookmark, |doc| doc.bookmarked_lines().collect());
             }
             Action::ClearBookmarks => {
                 if let Some(open) = self.current_mut() {
@@ -835,21 +801,13 @@ impl App {
             Action::ZoomReset => self.settings.zoom = 0,
             Action::MoveToOther => self.move_to_other(false),
             Action::CloneToOther => self.move_to_other(true),
-            Action::MoveToInstance | Action::OpenInInstance => {
-                self.open_elsewhere(action == Action::MoveToInstance)
-            }
+            Action::MoveToInstance | Action::OpenInInstance => self.open_elsewhere(action == Action::MoveToInstance),
             Action::FirstTab => self.activate(self.focused, 0),
-            Action::LastTab => {
-                self.activate(self.focused, self.pane().tabs.len().saturating_sub(1))
-            }
+            Action::LastTab => self.activate(self.focused, self.pane().tabs.len().saturating_sub(1)),
             Action::NextTab | Action::PreviousTab => {
                 let count = self.pane().tabs.len();
                 if count > 0 {
-                    let step = if action == Action::NextTab {
-                        1
-                    } else {
-                        count - 1
-                    };
+                    let step = if action == Action::NextTab { 1 } else { count - 1 };
                     self.activate(self.focused, (self.pane().active + step) % count);
                 }
             }
@@ -930,8 +888,7 @@ impl App {
             }
             Action::OpenPluginsFolder => {
                 let folder = self.paths.plugins();
-                let opened =
-                    std::fs::create_dir_all(&folder).and_then(|()| open::that_detached(&folder));
+                let opened = std::fs::create_dir_all(&folder).and_then(|()| open::that_detached(&folder));
                 if let Err(error) = opened {
                     self.toast(Tone::Error, error.to_string());
                 }
@@ -977,12 +934,7 @@ impl App {
         let pane = self.focused;
         let Some(open) = self.current() else { return };
         let doc = &open.doc;
-        let mut targets: Vec<Selection> = doc
-            .selections(pane)
-            .iter()
-            .filter(|s| !s.is_empty())
-            .copied()
-            .collect();
+        let mut targets: Vec<Selection> = doc.selections(pane).iter().filter(|s| !s.is_empty()).copied().collect();
         if targets.is_empty() {
             targets.push(Selection::new(0, doc.len()));
         }
@@ -996,17 +948,9 @@ impl App {
                     let tx = bytepad_core::transaction::Transaction::replace_all(doc.rope(), edits);
                     let after = Selections::from_ranges(targets, 0).transform(|s| {
                         use bytepad_core::transaction::Bias;
-                        Selection::new(
-                            tx.map(s.start(), Bias::Before),
-                            tx.map(s.end(), Bias::After),
-                        )
+                        Selection::new(tx.map(s.start(), Bias::Before), tx.map(s.end(), Bias::After))
                     });
-                    doc.apply(
-                        pane,
-                        tx,
-                        Some(after),
-                        bytepad_core::history::EditKind::Other,
-                    )
+                    doc.apply(pane, tx, Some(after), bytepad_core::history::EditKind::Other)
                 });
             }
             Err(error) => self.toast(Tone::Error, error),
@@ -1068,12 +1012,8 @@ impl App {
             return;
         };
         let id = open.doc.id();
-        let started = std::env::current_exe().and_then(|exe| {
-            std::process::Command::new(exe)
-                .arg("--new-window")
-                .arg(path)
-                .spawn()
-        });
+        let started = std::env::current_exe()
+            .and_then(|exe| std::process::Command::new(exe).arg("--new-window").arg(path).spawn());
         match started {
             Ok(_) if close => self.remove_document(id),
             Ok(_) => {}
@@ -1139,9 +1079,7 @@ impl App {
         let Some((query, word)) = self.occurrence_query() else {
             return;
         };
-        let before = self
-            .current()
-            .map(|d| d.doc.selections(self.focused).clone());
+        let before = self.current().map(|d| d.doc.selections(self.focused).clone());
         self.edit(|doc, pane| {
             if let Some(word) = word {
                 doc.set_selections(pane, Selections::single(word));
@@ -1149,13 +1087,8 @@ impl App {
             }
             let Ok(matcher) = query.compile() else { return };
             let content = doc.text().into_owned();
-            let from = doc
-                .rope()
-                .char_to_byte(doc.selections(pane).primary().end());
-            let Some(found) = matcher
-                .next(&content, from)
-                .or_else(|| matcher.next(&content, 0))
-            else {
+            let from = doc.rope().char_to_byte(doc.selections(pane).primary().end());
+            let Some(found) = matcher.next(&content, from).or_else(|| matcher.next(&content, 0)) else {
                 return;
             };
             let rope = doc.rope();
@@ -1183,14 +1116,9 @@ impl App {
         let doc = self.current().map(|d| &d.doc);
         let path = doc.and_then(|d| d.path.clone());
         let show = |p: Option<&Path>| p.map(|p| p.display().to_string()).unwrap_or_default();
-        let part = |p: Option<&std::ffi::OsStr>| {
-            p.map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-        };
+        let part = |p: Option<&std::ffi::OsStr>| p.map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
         let word = doc
-            .and_then(|d| {
-                Some(d.slice(d.word_under_caret(self.focused, &self.settings.word_chars)?))
-            })
+            .and_then(|d| Some(d.slice(d.word_under_caret(self.focused, &self.settings.word_chars)?)))
             .unwrap_or_default();
         let head = doc.map_or(0, |d| d.selections(self.focused).primary().head);
         let line = doc.map_or(0, |d| d.caret_line(self.focused));

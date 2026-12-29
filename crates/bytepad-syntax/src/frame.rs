@@ -2,15 +2,8 @@ use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum Nest {
-    Interpolation {
-        language: u16,
-        region: u16,
-        index: u16,
-    },
-    Embed {
-        host: u16,
-        index: u16,
-    },
+    Interpolation { language: u16, region: u16, index: u16 },
+    Embed { host: u16, index: u16 },
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]

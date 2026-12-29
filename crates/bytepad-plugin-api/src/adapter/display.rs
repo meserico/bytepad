@@ -22,8 +22,7 @@ fn scrolling(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
     match request.message {
         sci::GET_FIRST_VISIBLE_LINE => value(cx.port.first_visible_line(view)),
         sci::SET_FIRST_VISIBLE_LINE => {
-            cx.port
-                .set_first_visible_line(view, usize::try_from(w).unwrap_or(0));
+            cx.port.set_first_visible_line(view, usize::try_from(w).unwrap_or(0));
             done()
         }
         sci::LINES_ON_SCREEN => value(cx.port.lines_on_screen(view)),
@@ -143,8 +142,7 @@ fn markers(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
             let (Some(line), Some(mask)) = (cx.valid_line(w), bit(l)) else {
                 return value(-1);
             };
-            cx.port
-                .set_markers(view, line, cx.port.markers(view, line) | mask);
+            cx.port.set_markers(view, line, cx.port.markers(view, line) | mask);
             let handles = &mut cx.state.marker_handles;
             if handles.len() >= MAX_STORED_VALUES {
                 handles.clear();
@@ -154,42 +152,28 @@ fn markers(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::MARKER_ADD_SET => {
             if let Some(line) = cx.valid_line(w) {
-                cx.port
-                    .set_markers(view, line, cx.port.markers(view, line) | l as u32);
+                cx.port.set_markers(view, line, cx.port.markers(view, line) | l as u32);
             }
             done()
         }
         sci::MARKER_DELETE => {
             if let Some(line) = cx.valid_line(w) {
-                let removed = if l == -1 {
-                    u32::MAX
-                } else {
-                    bit(l).unwrap_or(0)
-                };
-                cx.port
-                    .set_markers(view, line, cx.port.markers(view, line) & !removed);
+                let removed = if l == -1 { u32::MAX } else { bit(l).unwrap_or(0) };
+                cx.port.set_markers(view, line, cx.port.markers(view, line) & !removed);
             }
             done()
         }
         sci::MARKER_DELETE_ALL => {
-            let mask = if w == -1 {
-                u32::MAX
-            } else {
-                bit(w).unwrap_or(0)
-            };
+            let mask = if w == -1 { u32::MAX } else { bit(w).unwrap_or(0) };
             let lines = cx.line_count();
             let mut from = 0;
             while let Some(line) = cx.port.next_marker(view, from, lines, mask) {
-                cx.port
-                    .set_markers(view, line, cx.port.markers(view, line) & !mask);
+                cx.port.set_markers(view, line, cx.port.markers(view, line) & !mask);
                 from = line + 1;
             }
             done()
         }
-        sci::MARKER_GET => value(
-            cx.valid_line(w)
-                .map_or(0, |line| cx.port.markers(view, line) as i32),
-        ),
+        sci::MARKER_GET => value(cx.valid_line(w).map_or(0, |line| cx.port.markers(view, line) as i32)),
         sci::MARKER_NEXT => {
             let from = usize::try_from(w).unwrap_or(0);
             let lines = cx.line_count();
@@ -213,8 +197,7 @@ fn markers(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         sci::MARKER_LINE_FROM_HANDLE => value(marker_of(cx, w).map_or(-1, |(line, _)| line as i64)),
         sci::MARKER_DELETE_HANDLE => {
             if let Some((line, mask)) = marker_of(cx, w) {
-                cx.port
-                    .set_markers(view, line, cx.port.markers(view, line) & !mask);
+                cx.port.set_markers(view, line, cx.port.markers(view, line) & !mask);
             }
             done()
         }
@@ -269,9 +252,7 @@ fn indicators(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::INDICATOR_VALUE_AT => value(indicator(cx, w, l).map_or(0, |run| run.value)),
         sci::INDICATOR_START => value(indicator(cx, w, l).map_or(0, |run| run.range.start)),
-        sci::INDICATOR_END => {
-            value(indicator(cx, w, l).map_or_else(|| cx.length(), |run| run.range.end))
-        }
+        sci::INDICATOR_END => value(indicator(cx, w, l).map_or_else(|| cx.length(), |run| run.range.end)),
         _ => None,
     }
 }
@@ -328,9 +309,7 @@ fn folding(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
             let wanted = match w & 3 {
                 0 => false,
                 1 => true,
-                _ => !headers
-                    .first()
-                    .is_none_or(|&line| cx.port.fold_expanded(view, line)),
+                _ => !headers.first().is_none_or(|&line| cx.port.fold_expanded(view, line)),
             };
             for line in headers {
                 cx.port.set_fold_expanded(view, line, wanted);
@@ -339,9 +318,7 @@ fn folding(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::CONTRACTED_FOLD_NEXT => value(
             (cx.line(w)..cx.line_count())
-                .find(|&line| {
-                    level(cx, line) & sci::FOLD_HEADER != 0 && !cx.port.fold_expanded(view, line)
-                })
+                .find(|&line| level(cx, line) & sci::FOLD_HEADER != 0 && !cx.port.fold_expanded(view, line))
                 .map_or(-1, |line| line as i64),
         ),
         sci::GET_FOLD_PARENT => {
@@ -359,9 +336,7 @@ fn folding(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::GET_LAST_CHILD => value(last_child(cx, cx.line(w), (l >= 0).then_some(l))),
         sci::GET_LINE_VISIBLE => flag(cx.port.line_visible(view, cx.line(w))),
-        sci::GET_ALL_LINES_VISIBLE => {
-            flag((0..cx.line_count()).all(|line| cx.port.line_visible(view, line)))
-        }
+        sci::GET_ALL_LINES_VISIBLE => flag((0..cx.line_count()).all(|line| cx.port.line_visible(view, line))),
         sci::SHOW_LINES | sci::HIDE_LINES => {
             let lines = cx.line(w)..cx.line(l) + 1;
             if !lines.is_empty() {
@@ -445,9 +420,7 @@ fn popups(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::AUTO_C_ACTIVE => flag(cx.port.completion(view).is_some()),
         sci::AUTO_C_POS_START => value(cx.state.completion_start),
-        sci::AUTO_C_GET_CURRENT_TEXT => {
-            text_reply(request, cx.port.completion(view).unwrap_or_default())
-        }
+        sci::AUTO_C_GET_CURRENT_TEXT => text_reply(request, cx.port.completion(view).unwrap_or_default()),
         sci::CALL_TIP_SHOW => {
             let position = cx.position(w);
             cx.state.call_tip_position = position;
@@ -491,9 +464,7 @@ fn brace_match(cx: &Context<'_>, position: i64) -> Option<usize> {
         .filter(|&position| position < cx.length())
         .map(|_| cx.position(position))?;
     let brace = cx.character(origin)?;
-    let &(open, close) = BRACES
-        .iter()
-        .find(|&&(open, close)| brace == open || brace == close)?;
+    let &(open, close) = BRACES.iter().find(|&&(open, close)| brace == open || brace == close)?;
     let forward = brace == open;
     let style = cx.port.style_at(cx.view, origin);
     let mut depth = 0usize;
@@ -509,9 +480,7 @@ fn brace_match(cx: &Context<'_>, position: i64) -> Option<usize> {
         }
         let text = cx.text(from..to);
         let mut visit = |offset: usize, character: char| {
-            if (character != open && character != close)
-                || cx.port.style_at(cx.view, from + offset) != style
-            {
+            if (character != open && character != close) || cx.port.style_at(cx.view, from + offset) != style {
                 return false;
             }
             if character == brace {

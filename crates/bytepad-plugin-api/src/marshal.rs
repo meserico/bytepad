@@ -174,9 +174,9 @@ impl HostShape {
             | msg::GET_SETTINGS_DIR
             | msg::GET_COMMAND_LINE => directory,
             msg::GET_UI_LANGUAGE_FILE => Self::SizedNarrowOut,
-            msg::GET_FULL_PATH_FROM_BUFFER_ID
-            | msg::GET_LANGUAGE_NAME
-            | msg::GET_LANGUAGE_DESCRIPTION => Self::UnsizedWideOut,
+            msg::GET_FULL_PATH_FROM_BUFFER_ID | msg::GET_LANGUAGE_NAME | msg::GET_LANGUAGE_DESCRIPTION => {
+                Self::UnsizedWideOut
+            }
             msg::GET_CURRENT_EDITOR
             | msg::GET_CURRENT_LANGUAGE
             | msg::ALLOCATE_COMMAND_IDS
@@ -184,9 +184,9 @@ impl HostShape {
             | msg::ALLOCATE_INDICATORS => Self::IntOut { required: true },
             msg::GET_USER_LANGUAGE_COUNT => Self::IntOut { required: false },
             msg::GET_DARK_MODE_COLORS => Self::ColorsOut,
-            msg::GET_OPEN_FILE_NAMES
-            | msg::GET_OPEN_FILE_NAMES_MAIN
-            | msg::GET_OPEN_FILE_NAMES_SECOND => Self::FileNames,
+            msg::GET_OPEN_FILE_NAMES | msg::GET_OPEN_FILE_NAMES_MAIN | msg::GET_OPEN_FILE_NAMES_SECOND => {
+                Self::FileNames
+            }
             msg::GET_SESSION_FILE_COUNT => Self::SessionCount,
             msg::GET_SESSION_FILES => Self::SessionFiles,
             msg::SAVE_SESSION => Self::SaveSession,

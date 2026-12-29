@@ -15,8 +15,7 @@ use bytepad_core::document::DocumentId;
 use bytepad_i18n::t;
 use bytepad_syntax::Symbol;
 use eframe::egui::{
-    self, Align, Color32, CornerRadius, FontId, Layout, Margin, Panel, Rect, Response, Sense, Ui,
-    Vec2, vec2,
+    self, Align, Color32, CornerRadius, FontId, Layout, Margin, Panel, Rect, Response, Sense, Ui, Vec2, vec2,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -67,14 +66,12 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let Some(kind) = app.settings.panel else {
         return;
     };
-    let frame = egui::Frame::new()
-        .fill(app.theme.surface)
-        .inner_margin(Margin {
-            left: 8,
-            right: 6,
-            top: 0,
-            bottom: 6,
-        });
+    let frame = egui::Frame::new().fill(app.theme.surface).inner_margin(Margin {
+        left: 8,
+        right: 6,
+        top: 0,
+        bottom: 6,
+    });
     let response = Panel::left("side")
         .default_size(app.settings.panel_width)
         .size_range(180.0..=640.0)
@@ -139,11 +136,8 @@ pub struct Row<'a> {
 
 impl Row<'_> {
     pub fn show(self, app: &App, ui: &mut Ui) -> Response {
-        let (rect, response) =
-            ui.allocate_exact_size(vec2(ui.available_width(), 25.0), Sense::click());
-        response.widget_info(|| {
-            egui::WidgetInfo::selected(egui::Role::Button, true, self.selected, self.text)
-        });
+        let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 25.0), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, self.selected, self.text));
         let painter = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
         if self.selected {
             painter.rect_filled(
@@ -152,11 +146,7 @@ impl Row<'_> {
                 app.theme.accent.gamma_multiply(0.18),
             );
         } else if response.hovered() {
-            painter.rect_filled(
-                rect,
-                CornerRadius::same(theme::RADIUS_SMALL),
-                app.theme.hover(),
-            );
+            painter.rect_filled(rect, CornerRadius::same(theme::RADIUS_SMALL), app.theme.hover());
         }
         let mut x = rect.left() + 4.0 + self.depth as f32 * 14.0;
         let mut place = |width: f32| {
@@ -165,11 +155,7 @@ impl Row<'_> {
             area
         };
         if let Some(open) = self.arrow {
-            let icon = if open {
-                Icon::ChevronDown
-            } else {
-                Icon::ChevronRight
-            };
+            let icon = if open { Icon::ChevronDown } else { Icon::ChevronRight };
             let area = place(16.0);
             icon.paint(
                 &painter,
@@ -185,11 +171,7 @@ impl Row<'_> {
                 color,
             );
         }
-        let label = painter.layout_no_wrap(
-            self.text.to_owned(),
-            FontId::proportional(13.0),
-            app.theme.text,
-        );
+        let label = painter.layout_no_wrap(self.text.to_owned(), FontId::proportional(13.0), app.theme.text);
         let area = place(label.size().x + 8.0);
         painter.galley(
             egui::pos2(area.left() + 2.0, rect.center().y - label.size().y / 2.0),
@@ -197,11 +179,7 @@ impl Row<'_> {
             app.theme.text,
         );
         if !self.detail.is_empty() {
-            let detail = painter.layout_no_wrap(
-                self.detail.to_owned(),
-                FontId::proportional(11.5),
-                app.theme.muted,
-            );
+            let detail = painter.layout_no_wrap(self.detail.to_owned(), FontId::proportional(11.5), app.theme.muted);
             let area = place(detail.size().x);
             painter.galley(
                 egui::pos2(area.left(), rect.center().y - detail.size().y / 2.0),

@@ -38,14 +38,7 @@ pub fn add_caret(doc: &mut Document, pane: Pane, down: bool, tab_width: usize) {
     doc.set_selections(pane, next);
 }
 
-const PAIRS: [(char, char); 6] = [
-    ('(', ')'),
-    ('[', ']'),
-    ('{', '}'),
-    ('"', '"'),
-    ('\'', '\''),
-    ('`', '`'),
-];
+const PAIRS: [(char, char); 6] = [('(', ')'), ('[', ']'), ('{', '}'), ('"', '"'), ('\'', '\''), ('`', '`')];
 
 impl App {
     pub fn perform(&mut self, ctx: &egui::Context, step: Step) {
@@ -103,10 +96,7 @@ impl App {
     }
 
     pub fn indent(&self) -> bytepad_core::edit::Indent {
-        let language = self
-            .current()
-            .map(|d| d.doc.language.as_str())
-            .unwrap_or_default();
+        let language = self.current().map(|d| d.doc.language.as_str()).unwrap_or_default();
         self.settings.indent_for(language)
     }
 
@@ -127,10 +117,7 @@ impl App {
             if let Some(c) = single.filter(|_| auto_close) {
                 let next = doc.rope().get_char(doc.selections(pane).primary().head);
                 let selection = doc.selections(pane);
-                if !selection.is_multiple()
-                    && selection.is_empty()
-                    && next == Some(c)
-                    && PAIRS.iter().any(|p| p.1 == c)
+                if !selection.is_multiple() && selection.is_empty() && next == Some(c) && PAIRS.iter().any(|p| p.1 == c)
                 {
                     let head = selection.primary().head + 1;
                     doc.set_caret(pane, head);
@@ -141,8 +128,7 @@ impl App {
                     let previous = head.checked_sub(1).and_then(|at| doc.rope().get_char(at));
                     let quote = open == close;
                     let roomy = next.is_none_or(|n| n.is_whitespace() || ")]};,.:".contains(n));
-                    let after_word =
-                        previous.is_some_and(|p| p.is_alphanumeric() || p == c || p == '\\');
+                    let after_word = previous.is_some_and(|p| p.is_alphanumeric() || p == c || p == '\\');
                     if !selection.is_empty() || roomy && !(quote && after_word) {
                         return doc.type_pair(pane, *open, *close);
                     }

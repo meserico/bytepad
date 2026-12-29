@@ -74,14 +74,10 @@ impl Highlighter {
             _ => None,
         };
         let gap = lines - tail - keep;
-        self.states.splice(
-            keep..old - tail,
-            std::iter::repeat_n(StateId::default(), gap),
-        );
-        self.folds.splice(
-            keep..old - tail,
-            std::iter::repeat_n(LineFold::default(), gap),
-        );
+        self.states
+            .splice(keep..old - tail, std::iter::repeat_n(StateId::default(), gap));
+        self.folds
+            .splice(keep..old - tail, std::iter::repeat_n(LineFold::default(), gap));
         self.valid = self.valid.min(dirty.first);
         self.tail = previous;
         Some(dirty)
@@ -160,9 +156,7 @@ impl Highlighter {
     }
 
     fn by_indentation(&self) -> bool {
-        self.lexer
-            .as_ref()
-            .is_none_or(|l| l.language().folds_by_indentation())
+        self.lexer.as_ref().is_none_or(|l| l.language().folds_by_indentation())
     }
 
     pub fn is_fold_header(&self, rope: &Rope, line: usize) -> bool {
@@ -244,10 +238,7 @@ impl Highlighter {
         self.advance(rope, line + 1, None);
         (line.saturating_sub(20_000)..=line).rev().find(|header| {
             self.is_fold_header(rope, *header)
-                && (*header == line
-                    || self
-                        .fold_range(rope, *header)
-                        .is_some_and(|(_, end)| end >= line))
+                && (*header == line || self.fold_range(rope, *header).is_some_and(|(_, end)| end >= line))
         })
     }
 }
@@ -313,11 +304,7 @@ mod tests {
                 let content = text::line_text(document.rope(), line);
                 highlighter.spans(line, &content, &mut a);
                 fresh.spans(line, &content, &mut b);
-                let flat = |s: &[Span]| {
-                    s.iter()
-                        .map(|s| (s.start, s.end, s.style))
-                        .collect::<Vec<_>>()
-                };
+                let flat = |s: &[Span]| s.iter().map(|s| (s.start, s.end, s.style)).collect::<Vec<_>>();
                 assert_eq!(flat(&a), flat(&b), "round {round} line {line}");
             }
         }
@@ -325,18 +312,12 @@ mod tests {
 
     #[test]
     fn folds_keep_the_closing_line() {
-        let (mut document, mut highlighter, _) = open(
-            "f() {\n  if (a) {\n    b;\n  } else {\n    c;\n  }\n}\nz",
-            "c",
-        );
+        let (mut document, mut highlighter, _) = open("f() {\n  if (a) {\n    b;\n  } else {\n    c;\n  }\n}\nz", "c");
         highlighter.sync(&mut document);
         highlighter.advance(document.rope(), usize::MAX, None);
         assert_eq!(highlighter.fold_range(document.rope(), 0), Some((1, 6)));
         assert_eq!(highlighter.fold_range(document.rope(), 1), Some((2, 3)));
         assert_eq!(highlighter.fold_range(document.rope(), 3), Some((4, 5)));
-        assert_eq!(
-            highlighter.fold_headers(document.rope()),
-            [(0, 1), (1, 2), (3, 2)]
-        );
+        assert_eq!(highlighter.fold_headers(document.rope()), [(0, 1), (1, 2), (3, 2)]);
     }
 }

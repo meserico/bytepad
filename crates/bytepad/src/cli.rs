@@ -116,13 +116,7 @@ mod tests {
     #[test]
     fn positions_in_file_names() {
         let parsed = run(&["Cargo.toml:3:7"]);
-        assert_eq!(
-            (parsed.files[0].line, parsed.files[0].column),
-            (Some(3), Some(7))
-        );
-        assert_eq!(
-            run(&["missing:3"]).files[0].path,
-            PathBuf::from("missing:3")
-        );
+        assert_eq!((parsed.files[0].line, parsed.files[0].column), (Some(3), Some(7)));
+        assert_eq!(run(&["missing:3"]).files[0].path, PathBuf::from("missing:3"));
     }
 }

@@ -5,8 +5,7 @@ use regex::Regex;
 
 use crate::frame::{Frame, Nest, State};
 use crate::language::{
-    Action, Fold, NUMBER_PREFIX, TokenKind, WORD, WORD_START, comment_position_allows,
-    is_line_start,
+    Action, Fold, NUMBER_PREFIX, TokenKind, WORD, WORD_START, comment_position_allows, is_line_start,
 };
 use crate::pattern::{self, Found};
 use crate::{Language, LanguageRegistry, Span, Style, markup};
@@ -96,10 +95,7 @@ impl Lexer {
             self.registry.get_by_alias(name)
         };
         let index = language.map(|language| {
-            let known = self
-                .languages
-                .iter()
-                .position(|other| Arc::ptr_eq(other, &language));
+            let known = self.languages.iter().position(|other| Arc::ptr_eq(other, &language));
             known.unwrap_or_else(|| {
                 self.languages.push(language);
                 self.languages.len() - 1
@@ -110,10 +106,7 @@ impl Lexer {
     }
 
     pub(crate) fn closer(&mut self, source: String, case_sensitive: bool) -> u16 {
-        let known = self
-            .closers
-            .iter()
-            .position(|(other, _)| **other == *source);
+        let known = self.closers.iter().position(|(other, _)| **other == *source);
         known.unwrap_or_else(|| {
             let regex = pattern::single(&source, case_sensitive).ok();
             self.closers.push((source.into(), regex));
@@ -276,10 +269,7 @@ impl<'a> Cursor<'a> {
         };
         let language = self.language(index);
         if self.stack.is_empty()
-            && let Some(found) = language
-                .sections
-                .as_ref()
-                .and_then(|set| set.find(self.text, 0))
+            && let Some(found) = language.sections.as_ref().and_then(|set| set.find(self.text, 0))
         {
             let section = &language.definition().fold.sections[found.which];
             let matched = found.groups.first().copied().flatten();
@@ -289,9 +279,7 @@ impl<'a> Cursor<'a> {
             };
             self.enter_section(level.min(31));
         }
-        let matches = |set: &Option<pattern::PatternSet>| {
-            set.as_ref().is_some_and(|set| set.is_match(self.text))
-        };
+        let matches = |set: &Option<pattern::PatternSet>| set.as_ref().is_some_and(|set| set.is_match(self.text));
         let (closes, opens) = (matches(&language.line_close), matches(&language.line_open));
         if closes {
             self.fold(Fold::Close);
@@ -344,10 +332,7 @@ impl<'a> Cursor<'a> {
     }
 
     fn leave_embed(&mut self, index: usize, end: usize) {
-        let Frame::Embed {
-            host, index: embed, ..
-        } = self.stack[index]
-        else {
+        let Frame::Embed { host, index: embed, .. } = self.stack[index] else {
             return;
         };
         let host = self.language(host);
@@ -423,9 +408,7 @@ impl<'a> Cursor<'a> {
         for (index, frame) in self.stack.iter().enumerate().rev() {
             match frame {
                 Frame::Embed { .. } => break,
-                Frame::Region {
-                    language, region, ..
-                } => {
+                Frame::Region { language, region, .. } => {
                     let language = &self.lexer.languages[usize::from(*language)];
                     let keeps = self.continued && index + 1 == self.stack.len();
                     if !language.regions[usize::from(*region)].multiline && !keeps {
@@ -515,10 +498,7 @@ impl<'a> Cursor<'a> {
     }
 
     fn next_char(&self, at: usize) -> usize {
-        self.text[at..]
-            .chars()
-            .next()
-            .map_or(at + 1, |c| at + c.len_utf8())
+        self.text[at..].chars().next().map_or(at + 1, |c| at + c.len_utf8())
     }
 
     pub fn apply_rule(&mut self, language: &Language, index: u16, limit: usize) -> bool {
@@ -614,14 +594,7 @@ impl<'a> Cursor<'a> {
         Some(last)
     }
 
-    fn open_region(
-        &mut self,
-        language: &Language,
-        index: u16,
-        region: u16,
-        end: usize,
-        close: Option<Arc<str>>,
-    ) {
+    fn open_region(&mut self, language: &Language, index: u16, region: u16, end: usize, close: Option<Arc<str>>) {
         let definition = &language.regions[usize::from(region)];
         self.expected = None;
         let style = if definition.heredoc {
@@ -670,11 +643,7 @@ impl<'a> Cursor<'a> {
             Nest::Embed { host, index } => {
                 let host = self.lexer.languages[usize::from(host)].definition();
                 let embed = &host.embedded[usize::from(index)];
-                (
-                    embed.open.as_str().into(),
-                    embed.close.as_str().into(),
-                    embed.style,
-                )
+                (embed.open.as_str().into(), embed.close.as_str().into(), embed.style)
             }
         };
         let opener = match close.bytes().next() {
@@ -734,8 +703,7 @@ impl<'a> Cursor<'a> {
         let separator = |byte: u8| definition.separators.as_bytes().contains(&byte);
         let body = |mut at: usize| {
             while let Some(byte) = rest.get(at) {
-                let joined =
-                    separator(*byte) && rest.get(at + 1).is_some_and(u8::is_ascii_alphanumeric);
+                let joined = separator(*byte) && rest.get(at + 1).is_some_and(u8::is_ascii_alphanumeric);
                 if !byte.is_ascii_alphanumeric() && *byte != b'_' && !joined {
                     break;
                 }
@@ -755,18 +723,16 @@ impl<'a> Cursor<'a> {
             return false;
         } else {
             let digits = |mut at: usize| {
-                while follows(at)
-                    || (rest.get(at).is_some_and(|b| separator(*b)) && follows(at + 1))
-                {
+                while follows(at) || (rest.get(at).is_some_and(|b| separator(*b)) && follows(at + 1)) {
                     at += 1;
                 }
                 at
             };
             let mut at = digits(0);
             if rest.get(at) == Some(&b'.')
-                && !rest.get(at + 1).is_some_and(|byte| {
-                    *byte == b'.' || *byte == b'_' || byte.is_ascii_alphabetic()
-                })
+                && !rest
+                    .get(at + 1)
+                    .is_some_and(|byte| *byte == b'.' || *byte == b'_' || byte.is_ascii_alphabetic())
             {
                 at = digits(at + 1);
             }
@@ -801,11 +767,7 @@ impl<'a> Cursor<'a> {
                         continue;
                     }
                     let documented = token.kind == TokenKind::DocComment;
-                    let style = if documented {
-                        Style::DocComment
-                    } else {
-                        Style::Comment
-                    };
+                    let style = if documented { Style::DocComment } else { Style::Comment };
                     self.advance(limit, style);
                     return true;
                 }
@@ -841,11 +803,7 @@ impl<'a> Cursor<'a> {
                 end += 1;
                 continue;
             }
-            let Some(c) = self.text[end..]
-                .chars()
-                .next()
-                .filter(|c| c.is_alphanumeric())
-            else {
+            let Some(c) = self.text[end..].chars().next().filter(|c| c.is_alphanumeric()) else {
                 break;
             };
             end += c.len_utf8();
@@ -877,10 +835,7 @@ impl<'a> Cursor<'a> {
         let bytes = self.text.as_bytes();
         let definition = language.definition();
         let is_member = start > 0
-            && definition
-                .member_access
-                .as_bytes()
-                .contains(&bytes[start - 1])
+            && definition.member_access.as_bytes().contains(&bytes[start - 1])
             && !(start > 1 && bytes[start - 2] == bytes[start - 1]);
         let text = &self.text[start..end];
         let known = if is_member { None } else { language.word(text) }.unwrap_or_default();
@@ -899,11 +854,7 @@ impl<'a> Cursor<'a> {
             Style::Function
         } else if definition.case_styles && text.as_bytes()[0].is_ascii_uppercase() {
             let shouted = text.len() > 1 && !text.bytes().any(|byte| byte.is_ascii_lowercase());
-            if shouted {
-                Style::Constant
-            } else {
-                Style::Type
-            }
+            if shouted { Style::Constant } else { Style::Type }
         } else {
             Style::Default
         };
@@ -935,9 +886,7 @@ impl<'a> Cursor<'a> {
         let mut depth = depth;
         let mut from = self.pos;
         while self.pos < limit {
-            if region.inner.is_some()
-                && self.inner(&language, index, region_index, &mut from, limit)
-            {
+            if region.inner.is_some() && self.inner(&language, index, region_index, &mut from, limit) {
                 continue;
             }
             let byte = self.byte();
@@ -953,10 +902,7 @@ impl<'a> Cursor<'a> {
                 .filter(|_| self.has_room());
             if let Some(found) = interpolation {
                 self.emit(from, self.pos, region.style);
-                self.advance(
-                    self.pos + region.interpolation[found].0.len(),
-                    Style::Escape,
-                );
+                self.advance(self.pos + region.interpolation[found].0.len(), Style::Escape);
                 self.store_depth(depth);
                 self.stack.push(Frame::Braces {
                     language: index,
@@ -1017,14 +963,7 @@ impl<'a> Cursor<'a> {
         }
     }
 
-    fn inner(
-        &mut self,
-        language: &Language,
-        index: u16,
-        region_index: u16,
-        from: &mut usize,
-        limit: usize,
-    ) -> bool {
+    fn inner(&mut self, language: &Language, index: u16, region_index: u16, from: &mut usize, limit: usize) -> bool {
         let region = &language.regions[usize::from(region_index)];
         let (Some(rules), Some(definition)) = (&region.inner, region.definition) else {
             return false;
@@ -1081,19 +1020,12 @@ fn escape_length(rest: &str, escape: usize) -> usize {
     let Some(escaped) = chars.next() else {
         return escape;
     };
-    let digits = |limit: usize, valid: fn(&char) -> bool| {
-        rest[escape + 1..]
-            .chars()
-            .take(limit)
-            .take_while(valid)
-            .count()
-    };
+    let digits =
+        |limit: usize, valid: fn(&char) -> bool| rest[escape + 1..].chars().take(limit).take_while(valid).count();
     let hexadecimal: fn(&char) -> bool = char::is_ascii_hexdigit;
     let tail = match escaped {
         'x' => digits(2, hexadecimal),
-        'u' if chars.as_str().starts_with('{') => {
-            rest[escape + 1..].find('}').map_or(0, |at| at + 1)
-        }
+        'u' if chars.as_str().starts_with('{') => rest[escape + 1..].find('}').map_or(0, |at| at + 1),
         'u' => digits(4, hexadecimal),
         'U' => digits(8, hexadecimal),
         '0'..='7' => digits(2, |c| ('0'..='7').contains(c)),

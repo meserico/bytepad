@@ -1,6 +1,5 @@
 use eframe::egui::{
-    self, Color32, CornerRadius, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind,
-    Ui, pos2, vec2,
+    self, Color32, CornerRadius, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2,
 };
 
 macro_rules! icons {
@@ -80,9 +79,8 @@ impl Icon {
         let stroke = Stroke::new((1.7 * scale).max(1.2), color);
         let mut points: Vec<Pos2> = Vec::new();
         let mut words = self.path().split(' ');
-        let take = |words: &mut std::str::Split<'_, char>| -> f32 {
-            words.next().and_then(|w| w.parse().ok()).unwrap_or(0.0)
-        };
+        let take =
+            |words: &mut std::str::Split<'_, char>| -> f32 { words.next().and_then(|w| w.parse().ok()).unwrap_or(0.0) };
         let flush = |points: &mut Vec<Pos2>| {
             if points.len() > 1 {
                 painter.add(Shape::line(std::mem::take(points), stroke));
@@ -112,12 +110,7 @@ impl Icon {
                     }
                 }
                 "R" => {
-                    let (x, y, w, h) = (
-                        take(&mut words),
-                        take(&mut words),
-                        take(&mut words),
-                        take(&mut words),
-                    );
+                    let (x, y, w, h) = (take(&mut words), take(&mut words), take(&mut words), take(&mut words));
                     let shape = Rect::from_min_size(at(x, y), vec2(w, h) * scale);
                     let radius = CornerRadius::same((2.0 * scale).round() as u8);
                     painter.rect_stroke(shape, radius, stroke, StrokeKind::Middle);
@@ -173,15 +166,9 @@ impl<'a> IconButton<'a> {
     }
 
     pub fn show(self, ui: &mut Ui) -> Response {
-        let sense = if self.enabled {
-            Sense::click()
-        } else {
-            Sense::hover()
-        };
+        let sense = if self.enabled { Sense::click() } else { Sense::hover() };
         let (rect, response) = ui.allocate_exact_size(egui::Vec2::splat(self.size), sense);
-        response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::Role::Button, self.enabled, self.tooltip)
-        });
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, self.enabled, self.tooltip));
         let visuals = &ui.style().visuals;
         let text = visuals.widgets.inactive.fg_stroke.color;
         let radius = CornerRadius::same(super::theme::RADIUS_SMALL);
@@ -198,13 +185,8 @@ impl<'a> IconButton<'a> {
             } else {
                 0.1
             };
-            let base = if self.selected {
-                visuals.hyperlink_color
-            } else {
-                text
-            };
-            ui.painter()
-                .rect_filled(rect, radius, base.gamma_multiply(strength));
+            let base = if self.selected { visuals.hyperlink_color } else { text };
+            ui.painter().rect_filled(rect, radius, base.gamma_multiply(strength));
         }
         let glyph = super::theme::ICON.min(self.size - 6.0);
         self.icon.paint(
@@ -227,10 +209,7 @@ pub fn draw(ui: &mut Ui, icon: Icon, size: f32, color: Color32) -> Response {
 }
 
 pub fn centered(rect: Rect, size: f32) -> Rect {
-    Rect::from_center_size(
-        pos2(rect.center().x, rect.center().y),
-        egui::Vec2::splat(size),
-    )
+    Rect::from_center_size(pos2(rect.center().x, rect.center().y), egui::Vec2::splat(size))
 }
 
 #[cfg(test)]
@@ -254,9 +233,7 @@ mod tests {
                         };
                     }
                     number => {
-                        number
-                            .parse::<f32>()
-                            .unwrap_or_else(|_| panic!("{icon:?}: {number}"));
+                        number.parse::<f32>().unwrap_or_else(|_| panic!("{icon:?}: {number}"));
                         expected -= 1;
                     }
                 }

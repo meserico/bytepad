@@ -136,12 +136,7 @@ fn every_command_runs_on_every_kind_of_document() {
             assert!(state.current().is_some(), "{action:?}");
         }
         for style in 0..5 {
-            for action in [
-                MarkAction::All,
-                MarkAction::Next,
-                MarkAction::Copy,
-                MarkAction::Clear,
-            ] {
+            for action in [MarkAction::All, MarkAction::Next, MarkAction::Copy, MarkAction::Clear] {
                 run(&mut h, Command::Mark(action, style));
             }
         }
@@ -188,12 +183,7 @@ fn every_dialog_and_panel_draws_in_every_theme() {
         assert_eq!(app(&mut h).dialogs.current, Some(dialog));
         app(&mut h).dialogs.current = None;
     }
-    for tab in [
-        FindTab::Find,
-        FindTab::Replace,
-        FindTab::Files,
-        FindTab::Mark,
-    ] {
+    for tab in [FindTab::Find, FindTab::Replace, FindTab::Files, FindTab::Mark] {
         app(&mut h).open_find(tab);
         h.run_steps(2);
     }
@@ -247,10 +237,7 @@ fn macros_replay_as_one_undo_step() {
     app(&mut h).play_to_end(&ctx, &steps);
     assert!(content(&mut h).starts_with("one;\ntwo;\nthree;\n"));
     run(&mut h, Action::Undo);
-    assert!(
-        content(&mut h).starts_with("one;\ntwo;\nthree\n")
-            || content(&mut h).starts_with("one;\ntwo;\nthree;\n")
-    );
+    assert!(content(&mut h).starts_with("one;\ntwo;\nthree\n") || content(&mut h).starts_with("one;\ntwo;\nthree;\n"));
 }
 
 #[test]
@@ -302,10 +289,7 @@ fn unsaved_work_survives_a_restart() {
     texts.sort();
     assert_eq!(
         texts,
-        [
-            ("draft saved\r\n".to_owned(), true),
-            ("untitled text".to_owned(), true)
-        ]
+        [("draft saved\r\n".to_owned(), true), ("untitled text".to_owned(), true)]
     );
     let first = state.docs.values().find(|d| d.doc.path.is_some()).unwrap();
     assert_eq!(first.doc.eol, text::Eol::Crlf);
@@ -344,4 +328,24 @@ fn external_changes_are_noticed() {
     app(&mut h).last_watch = std::time::Instant::now() - std::time::Duration::from_secs(10);
     h.run_steps(2);
     assert_eq!(app(&mut h).dialogs.changed_files.len(), 1);
+}
+
+#[test]
+fn a_shortcut_does_not_type_its_key() {
+    let scratch = Scratch::new();
+    let path = scratch.file("a.rs", SAMPLE);
+    let mut h = open(&scratch, &[path], false);
+    let key = |pressed| Event::Key {
+        key: Key::Num0,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: Modifiers::ALT,
+    };
+    h.event(key(true));
+    h.event(Event::Text("0".into()));
+    h.event(key(false));
+    h.run_steps(2);
+    assert_eq!(content(&mut h), SAMPLE);
+    assert!(!app(&mut h).current().unwrap().map(Pane::Main).is_visible(1));
 }

@@ -41,10 +41,7 @@ fn every_catalog_is_complete_and_consistent() {
 fn catalogs_are_really_translated() {
     let english: BTreeMap<_, _> = LOCALES[0].entries().collect();
     for locale in &LOCALES[1..] {
-        let same = locale
-            .entries()
-            .filter(|(k, v)| english.get(k) == Some(v))
-            .count();
+        let same = locale.entries().filter(|(k, v)| english.get(k) == Some(v)).count();
         assert!(
             same * 4 < english.len(),
             "{}: {same} untranslated messages",

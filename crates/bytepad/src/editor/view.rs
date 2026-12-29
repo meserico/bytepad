@@ -14,8 +14,7 @@ use bytepad_core::{
     text,
 };
 use eframe::egui::{
-    self, Color32, EventFilter, FontFamily, FontId, Rect, Response, Sense, Stroke, StrokeKind, Ui,
-    Vec2, pos2, vec2,
+    self, Color32, EventFilter, FontFamily, FontId, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2,
 };
 use std::{
     ops::Range,
@@ -31,8 +30,10 @@ pub(super) const TEXT_PADDING: f32 = 8.0;
 pub(super) const BLINK: f64 = 0.53;
 
 pub(super) static LINKS: LazyLock<regex::Regex> = LazyLock::new(|| {
-    regex::Regex::new(r#"(?i)\b(?:https?|ftp|file)://[^\s<>"'`{}|\\^]*[^\s<>"'`{}|\\^.,;:!?)\]]|\bmailto:[\w.+-]+@[\w-]+\.[\w.-]*\w"#)
-        .unwrap_or_else(|error| unreachable!("{error}"))
+    regex::Regex::new(
+        r#"(?i)\b(?:https?|ftp|file)://[^\s<>"'`{}|\\^]*[^\s<>"'`{}|\\^.,;:!?)\]]|\bmailto:[\w.+-]+@[\w-]+\.[\w.-]*\w"#,
+    )
+    .unwrap_or_else(|error| unreachable!("{error}"))
 });
 
 pub struct EditorView {
@@ -99,10 +100,7 @@ struct Extent {
 }
 
 pub(super) fn number_font(settings: &Settings) -> FontId {
-    FontId::new(
-        (settings.editor_font_size() * 0.88).max(6.0),
-        FontFamily::Monospace,
-    )
+    FontId::new((settings.editor_font_size() * 0.88).max(6.0), FontFamily::Monospace)
 }
 
 impl EditorView {
@@ -138,15 +136,9 @@ impl EditorView {
         self.reveal = false;
     }
 
-    fn measure(
-        ctx: &egui::Context,
-        settings: &Settings,
-        open: &OpenDocument,
-        width: f32,
-    ) -> Metrics {
+    fn measure(ctx: &egui::Context, settings: &Settings, open: &OpenDocument, width: f32) -> Metrics {
         let font = FontId::new(settings.editor_font_size(), FontFamily::Monospace);
-        let (char_width, natural) =
-            ctx.fonts_mut(|f| (f.glyph_width(&font, '0'), f.row_height(&font)));
+        let (char_width, natural) = ctx.fonts_mut(|f| (f.glyph_width(&font, '0'), f.row_height(&font)));
         let row_height = (font.size * settings.line_height).max(natural).round();
         let char_width = char_width.max(1.0);
         let columns = ((width - TEXT_PADDING) / char_width).floor().max(10.0) as usize;
@@ -168,11 +160,7 @@ impl EditorView {
         line: usize,
         extent: Extent,
     ) -> (String, Vec<Piece>) {
-        let Extent {
-            rows,
-            scroll_x,
-            width,
-        } = extent;
+        let Extent { rows, scroll_x, width } = extent;
         let rope = open.doc.rope();
         let slice = rope.line(line);
         let length = text::content_len(slice);
@@ -180,14 +168,7 @@ impl EditorView {
             let content = slice.slice(..length).to_string();
             let mut spans = Vec::new();
             open.syntax.spans(line, &content, &mut spans);
-            let piece = Piece::build(
-                ctx,
-                metrics,
-                theme,
-                &content,
-                &spans,
-                metrics.wrap.is_some(),
-            );
+            let piece = Piece::build(ctx, metrics, theme, &content, &spans, metrics.wrap.is_some());
             return (content, vec![piece]);
         }
         let mut pieces = Vec::new();
@@ -211,32 +192,20 @@ impl EditorView {
                     .saturating_sub(16)
                     .min(length);
                 let count = (width / metrics.char_width) as usize + 48;
-                push(
-                    first,
-                    (first + count).min(length),
-                    0,
-                    first as f32 * metrics.char_width,
-                );
+                push(first, (first + count).min(length), 0, first as f32 * metrics.char_width);
             }
         }
         (String::new(), pieces)
     }
 
-    pub fn show(
-        &mut self,
-        ui: &mut Ui,
-        open: &mut OpenDocument,
-        context: &EditorContext<'_>,
-    ) -> EditorOutput {
+    pub fn show(&mut self, ui: &mut Ui, open: &mut OpenDocument, context: &EditorContext<'_>) -> EditorOutput {
         let (settings, theme, pane) = (context.settings, context.theme, self.pane);
         let ctx = ui.ctx().clone();
         let rect = ui.available_rect_before_wrap();
         let id = Self::id(pane);
         ui.advance_cursor_after_rect(rect);
         let response = ui.interact(rect, id, Sense::click_and_drag());
-        response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::Role::TextInput, true, open.doc.title.as_str())
-        });
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, open.doc.title.as_str()));
         let painter = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
         painter.rect_filled(rect, 0.0, theme.editor);
 
@@ -311,17 +280,14 @@ impl EditorView {
         let (first_line, first_offset) = open.map(pane).line_at(first_row);
         let deadline = Some(Instant::now() + LEX_BUDGET);
         let approximate_last = first_line + self.rows_visible + 2;
-        let ready = open
-            .syntax
-            .advance(open.doc.rope(), approximate_last + 1, deadline);
+        let ready = open.syntax.advance(open.doc.rope(), approximate_last + 1, deadline);
         let done = ready && open.syntax.advance(open.doc.rope(), usize::MAX, deadline);
         if !done || !open.syntax.is_complete() {
             ctx.request_repaint();
         }
 
         let mut lines: Vec<Line> = Vec::with_capacity(self.rows_visible + 2);
-        let mut top =
-            rect.top() + ((first_row - first_offset) as f64 - scroll_y) as f32 * row_height;
+        let mut top = rect.top() + ((first_row - first_offset) as f64 - scroll_y) as f32 * row_height;
         let mut index = first_line;
         let mut remeasured = false;
         while top < rect.bottom() && index < open.doc.rope().len_lines() {
@@ -353,10 +319,7 @@ impl EditorView {
             let width = if length > GIANT_LINE {
                 length as f32 * metrics.char_width
             } else {
-                pieces
-                    .iter()
-                    .map(|p| p.x + p.galley.rect.width())
-                    .fold(0.0, f32::max)
+                pieces.iter().map(|p| p.x + p.galley.rect.width()).fold(0.0, f32::max)
             };
             self.content_width = self.content_width.max(width);
             lines.push(Line {
@@ -419,22 +382,17 @@ impl EditorView {
         }
 
         let occurrences = self.occurrence_matcher(doc, settings);
-        let brackets =
-            text::matching_bracket(doc.rope(), selections.primary().head).filter(|_| focused);
+        let brackets = text::matching_bracket(doc.rope(), selections.primary().head).filter(|_| focused);
         for line in &lines {
             let end = line.start + text::content_len(doc.rope().line(line.index));
             let fill = |range: Range<usize>, color: Color32, outline: bool| {
                 if range.end < line.start || range.start > end {
                     return;
                 }
-                let local =
-                    range.start.max(line.start) - line.start..range.end.min(end) - line.start;
+                let local = range.start.max(line.start) - line.start..range.end.min(end) - line.start;
                 for piece in &line.pieces {
                     for area in piece.rects(local.clone(), row_height) {
-                        let area = area.translate(vec2(
-                            origin,
-                            line.top + piece.first_row as f32 * row_height,
-                        ));
+                        let area = area.translate(vec2(origin, line.top + piece.first_row as f32 * row_height));
                         if outline {
                             text_painter.rect_stroke(
                                 area.shrink(0.5),
@@ -484,8 +442,7 @@ impl EditorView {
                     && selection.end() > end
                     && let Some(piece) = line.pieces.last()
                 {
-                    let at =
-                        piece.end() + vec2(origin, line.top + piece.first_row as f32 * row_height);
+                    let at = piece.end() + vec2(origin, line.top + piece.first_row as f32 * row_height);
                     let area = Rect::from_min_size(at, vec2(metrics.char_width * 0.6, row_height));
                     text_painter.rect_filled(area, 2.0, color);
                 }
@@ -497,8 +454,7 @@ impl EditorView {
                 }
             }
             for piece in &line.pieces {
-                let at = pos2(origin, line.top + piece.first_row as f32 * row_height)
-                    + vec2(piece.x, 0.0);
+                let at = pos2(origin, line.top + piece.first_row as f32 * row_height) + vec2(piece.x, 0.0);
                 text_painter.galley(at, piece.galley.clone(), theme.text);
             }
             if settings.clickable_links && line.content.contains(':') {
@@ -508,11 +464,7 @@ impl EditorView {
                     for piece in &line.pieces {
                         for area in piece.rects(start..start + len, row_height) {
                             let area = area.translate(vec2(origin, line.top));
-                            text_painter.hline(
-                                area.x_range(),
-                                area.bottom() - 3.0,
-                                Stroke::new(1.0, theme.accent),
-                            );
+                            text_painter.hline(area.x_range(), area.bottom() - 3.0, Stroke::new(1.0, theme.accent));
                         }
                     }
                 }
@@ -626,10 +578,7 @@ impl EditorView {
     ) -> (usize, f32) {
         if text::content_len(open.doc.rope().line(line)) > GIANT_LINE {
             return match metrics.wrap {
-                Some(columns) => (
-                    column / columns,
-                    (column % columns) as f32 * metrics.char_width,
-                ),
+                Some(columns) => (column / columns, (column % columns) as f32 * metrics.char_width),
                 None => (0, column as f32 * metrics.char_width),
             };
         }
@@ -646,10 +595,7 @@ impl EditorView {
             },
         );
         let caret = pieces[0].caret(column);
-        (
-            (caret.center().y / metrics.row_height) as usize,
-            caret.left(),
-        )
+        ((caret.center().y / metrics.row_height) as usize, caret.left())
     }
 
     pub fn move_rows(
@@ -688,10 +634,7 @@ impl EditorView {
                 let (line, offset) = map.line_at(target);
                 self.position_in_row(ctx, open, theme, &metrics, (line, offset), goal as f32)
             };
-            moved.push(Selection::new(
-                if extend { selection.anchor } else { head },
-                head,
-            ));
+            moved.push(Selection::new(if extend { selection.anchor } else { head }, head));
         }
         let primary = selections.primary_index();
         open.doc
@@ -729,13 +672,7 @@ impl EditorView {
         start + piece.column_at(pos2(x, y))
     }
 
-    pub fn move_block(
-        &mut self,
-        doc: &mut Document,
-        lines: isize,
-        columns: isize,
-        tab_width: usize,
-    ) {
+    pub fn move_block(&mut self, doc: &mut Document, lines: isize, columns: isize, tab_width: usize) {
         let here = || {
             let head = doc.selections(self.pane).primary().head;
             let line = doc.rope().char_to_line(head);

@@ -13,20 +13,16 @@ const MAX_QUERY_TEXT: usize = 2047;
 const UTF8_CODE_PAGE: i64 = 65001;
 
 const LIGHT_PALETTE: [u32; 12] = [
-    0xf5f5f5, 0xffffff, 0xe6d8cc, 0xfafafa, 0x3030c0, 0x202020, 0x505050, 0x909090, 0xb05010,
-    0xb0b0b0, 0x606060, 0xd0d0d0,
+    0xf5f5f5, 0xffffff, 0xe6d8cc, 0xfafafa, 0x3030c0, 0x202020, 0x505050, 0x909090, 0xb05010, 0xb0b0b0, 0x606060,
+    0xd0d0d0,
 ];
 const DARK_PALETTE: [u32; 12] = [
-    0x262220, 0x343030, 0x4c4644, 0x1e1a18, 0x2020a0, 0xe0e0e0, 0xb8b8b8, 0x7c7c7c, 0xffb060,
-    0x605a58, 0x989290, 0x444040,
+    0x262220, 0x343030, 0x4c4644, 0x1e1a18, 0x2020a0, 0xe0e0e0, 0xb8b8b8, 0x7c7c7c, 0xffb060, 0x605a58, 0x989290,
+    0x444040,
 ];
 
 impl Adapter {
-    pub(super) fn host_message(
-        &mut self,
-        port: &mut dyn EditorPort,
-        request: &Request,
-    ) -> Option<Reply> {
+    pub(super) fn host_message(&mut self, port: &mut dyn EditorPort, request: &Request) -> Option<Reply> {
         self.query(port, request)
             .or_else(|| self.buffer_message(port, request))
             .or_else(|| self.environment(port, request))
@@ -61,17 +57,13 @@ impl Adapter {
             msg::GET_NAME_PART => paths::stem(&path()).to_owned(),
             msg::GET_EXTENSION => paths::extension(&path()).to_owned(),
             msg::GET_APP_FULL_PATH => self.config.paths.to_plugin(&self.config.app_path),
-            msg::GET_APP_DIRECTORY => {
-                paths::directory(&self.config.paths.to_plugin(&self.config.app_path)).to_owned()
-            }
+            msg::GET_APP_DIRECTORY => paths::directory(&self.config.paths.to_plugin(&self.config.app_path)).to_owned(),
             msg::GET_CURRENT_WORD => {
                 let (anchor, caret) = caret();
                 if anchor == caret {
                     let line = line_of(caret);
                     let offset = caret - port.position_from_line(view, line);
-                    token_at(&line_text(line), offset, |c| {
-                        c.is_alphanumeric() || c == '_'
-                    })
+                    token_at(&line_text(line), offset, |c| c.is_alphanumeric() || c == '_')
                 } else {
                     let start = anchor.min(caret);
                     let limit = port.floor_boundary(view, start + MAX_QUERY_TEXT);
@@ -92,13 +84,10 @@ impl Adapter {
                 let caret = caret().1;
                 let start = port.position_from_line(view, line_of(caret));
                 let tab = port.tab_width(view).max(1);
-                let column = port
-                    .text(view, start..caret)
-                    .chars()
-                    .fold(0, |column, c| match c {
-                        '\t' => (column / tab + 1) * tab,
-                        _ => column + 1,
-                    });
+                let column = port.text(view, start..caret).chars().fold(0, |column, c| match c {
+                    '\t' => (column / tab + 1) * tab,
+                    _ => column + 1,
+                });
                 return value(column);
             }
             _ => return None,
@@ -129,9 +118,7 @@ impl Adapter {
                     _ => 0,
                 })
             }
-            msg::GET_OPEN_FILE_NAMES
-            | msg::GET_OPEN_FILE_NAMES_MAIN
-            | msg::GET_OPEN_FILE_NAMES_SECOND => {
+            msg::GET_OPEN_FILE_NAMES | msg::GET_OPEN_FILE_NAMES_MAIN | msg::GET_OPEN_FILE_NAMES_SECOND => {
                 let limit = usize::try_from(l).unwrap_or(0);
                 let items: Vec<Vec<u8>> = ViewId::ALL
                     .into_iter()
@@ -192,19 +179,14 @@ impl Adapter {
                 flag(true)
             }
             msg::SET_BUFFER_LANGUAGE => flag(
-                info(port).is_some()
-                    && Language::from_code(l)
-                        .is_some_and(|language| port.set_language(id, language)),
+                info(port).is_some() && Language::from_code(l).is_some_and(|language| port.set_language(id, language)),
             ),
             msg::SET_BUFFER_ENCODING => flag(
-                info(port).is_some()
-                    && Encoding::from_code(l)
-                        .is_some_and(|encoding| port.set_encoding(id, encoding)),
+                info(port).is_some() && Encoding::from_code(l).is_some_and(|encoding| port.set_encoding(id, encoding)),
             ),
-            msg::SET_BUFFER_EOL => flag(
-                info(port).is_some()
-                    && Eol::from_code(l).is_some_and(|eol| port.set_buffer_eol(id, eol)),
-            ),
+            msg::SET_BUFFER_EOL => {
+                flag(info(port).is_some() && Eol::from_code(l).is_some_and(|eol| port.set_buffer_eol(id, eol)))
+            }
             msg::GET_TAB_COLOR => {
                 let view = ViewId::from_index(w).unwrap_or_else(|| port.active_view());
                 let index = usize::try_from(l).ok().or_else(|| port.active_index(view));
@@ -231,12 +213,10 @@ impl Adapter {
             msg::GET_UI_LANGUAGE_FILE => Some(Reply::data(config.locale.as_str())),
             msg::GET_UI_LANGUAGE_CODE_PAGE => value(UTF8_CODE_PAGE),
             msg::GET_VERSION => value(COMPATIBILITY_VERSION.0 << 16 | COMPATIBILITY_VERSION.1),
-            msg::GET_LANGUAGE_NAME => Some(Reply::data(
-                Language::from_code(w).map_or("", Language::name),
-            )),
-            msg::GET_LANGUAGE_DESCRIPTION => Some(Reply::data(
-                Language::from_code(w).map_or("", Language::description),
-            )),
+            msg::GET_LANGUAGE_NAME => Some(Reply::data(Language::from_code(w).map_or("", Language::name))),
+            msg::GET_LANGUAGE_DESCRIPTION => {
+                Some(Reply::data(Language::from_code(w).map_or("", Language::description)))
+            }
             msg::GET_USER_LANGUAGE_COUNT => Some(Reply {
                 value: port.user_language_count() as i64,
                 range: (Language::USER_DEFINED.code(), 0),
@@ -253,15 +233,8 @@ impl Adapter {
             }
             msg::IS_DARK_MODE_ENABLED => flag(config.dark),
             msg::GET_DARK_MODE_COLORS => {
-                let palette = if config.dark {
-                    DARK_PALETTE
-                } else {
-                    LIGHT_PALETTE
-                };
-                let bytes: Vec<u8> = palette
-                    .iter()
-                    .flat_map(|color| color.to_le_bytes())
-                    .collect();
+                let palette = if config.dark { DARK_PALETTE } else { LIGHT_PALETTE };
+                let bytes: Vec<u8> = palette.iter().flat_map(|color| color.to_le_bytes()).collect();
                 if w != bytes.len() as i64 {
                     return flag(false);
                 }
@@ -397,11 +370,7 @@ impl Adapter {
                 let files = request
                     .extra
                     .iter()
-                    .map(|file| {
-                        self.config
-                            .paths
-                            .from_plugin(&String::from_utf8_lossy(file))
-                    })
+                    .map(|file| self.config.paths.from_plugin(&String::from_utf8_lossy(file)))
                     .collect();
                 flag(port.save_session(&path, Some(files)))
             }
@@ -429,9 +398,7 @@ impl Adapter {
     }
 
     fn find_by_path(&self, port: &dyn EditorPort, path: &str) -> Option<(ViewId, usize, BufferId)> {
-        let same = |other: &str| {
-            other == path || (cfg!(windows) && other.to_lowercase() == path.to_lowercase())
-        };
+        let same = |other: &str| other == path || (cfg!(windows) && other.to_lowercase() == path.to_lowercase());
         ViewId::ALL.into_iter().find_map(|view| {
             port.buffers(view)
                 .into_iter()

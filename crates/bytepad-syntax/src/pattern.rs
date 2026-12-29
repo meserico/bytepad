@@ -89,10 +89,7 @@ impl PatternSet {
     pub fn find(&self, text: &str, at: usize) -> Option<Found> {
         let captures = self.regex.captures_at(text, at)?;
         let range = |captures: &Captures, group| captures.get(group).map(|m| (m.start(), m.end()));
-        let which = self
-            .heads
-            .iter()
-            .position(|head| captures.get(*head).is_some())?;
+        let which = self.heads.iter().position(|head| captures.get(*head).is_some())?;
         let head = self.heads[which];
         let next = self.heads.get(which + 1).copied().unwrap_or(captures.len());
         let (start, end) = range(&captures, head)?;
@@ -100,9 +97,7 @@ impl PatternSet {
             which,
             start,
             end,
-            groups: (head + 1..next)
-                .map(|group| range(&captures, group))
-                .collect(),
+            groups: (head + 1..next).map(|group| range(&captures, group)).collect(),
         })
     }
 }

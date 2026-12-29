@@ -1,9 +1,7 @@
 use super::{footer, labelled, primary, secondary, tabs, text_field, window};
 use crate::app::{App, Tone};
 use bytepad_i18n::t;
-use bytepad_syntax::{
-    BlockComment, FoldPair, KeywordGroup, LanguageDef, StringDef, Style, import_udl_xml,
-};
+use bytepad_syntax::{BlockComment, FoldPair, KeywordGroup, LanguageDef, StringDef, Style, import_udl_xml};
 use eframe::egui::{self, ComboBox, Id, RichText, ScrollArea, TextEdit, Ui};
 use std::path::{Path, PathBuf};
 
@@ -98,11 +96,7 @@ impl App {
         }
     }
 
-    fn store_language(
-        &mut self,
-        mut def: LanguageDef,
-        original: Option<&str>,
-    ) -> Result<String, String> {
+    fn store_language(&mut self, mut def: LanguageDef, original: Option<&str>) -> Result<String, String> {
         if def.id.is_empty() {
             def.id = slug(&def.name);
         }
@@ -146,78 +140,71 @@ pub fn show(app: &mut App, ctx: &egui::Context) -> bool {
 }
 
 fn list(app: &mut App, ctx: &egui::Context) -> bool {
-    window(
-        app,
-        ctx,
-        "languages",
-        t!("language.title"),
-        520.0,
-        |app, ui| {
-            let all = app.registry.ids();
-            let users: Vec<_> = all.iter().filter(|l| l.user).collect();
-            if users.is_empty() {
-                super::super::muted(ui, t!("language.none"));
-            }
-            let mut edit = None;
-            ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-                for info in &users {
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(&info.name).strong());
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.button(t!("language.delete")).clicked() {
-                                app.delete_language(&info.id);
-                            }
-                            if ui.button(t!("language.edit")).clicked() {
-                                edit = app.registry.get(&info.id).map(|l| {
-                                    Draft::new(l.definition().clone(), Some(info.id.clone()))
-                                });
-                            }
-                        });
-                    });
-                }
-            });
-            ui.add_space(8.0);
-            labelled(ui, t!("language.based_on"), |ui| {
-                let chosen = &mut app.dialogs.languages.template;
-                let current = all
-                    .iter()
-                    .find(|l| l.id == *chosen)
-                    .map_or(t!("language.empty"), |l| l.name.as_str());
-                ComboBox::from_id_salt("template")
-                    .selected_text(current)
-                    .height(320.0)
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(chosen, String::new(), t!("language.empty"));
-                        for info in &all {
-                            ui.selectable_value(chosen, info.id.clone(), &info.name);
+    window(app, ctx, "languages", t!("language.title"), 520.0, |app, ui| {
+        let all = app.registry.ids();
+        let users: Vec<_> = all.iter().filter(|l| l.user).collect();
+        if users.is_empty() {
+            super::super::muted(ui, t!("language.none"));
+        }
+        let mut edit = None;
+        ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+            for info in &users {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(&info.name).strong());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(t!("language.delete")).clicked() {
+                            app.delete_language(&info.id);
+                        }
+                        if ui.button(t!("language.edit")).clicked() {
+                            edit = app
+                                .registry
+                                .get(&info.id)
+                                .map(|l| Draft::new(l.definition().clone(), Some(info.id.clone())));
                         }
                     });
-            });
-            footer(ui, |ui| {
-                if primary(ui, app, t!("language.create"), true) {
-                    let template = app.registry.get(&app.dialogs.languages.template);
-                    let def = template.map_or_else(blank, |language| {
-                        let mut def = language.definition().clone();
-                        def.name = t!("language.copy_of", name = def.name);
-                        def.id = String::new();
-                        def.extensions.clear();
-                        def.filenames.clear();
-                        def.first_line.clear();
-                        def
-                    });
-                    edit = Some(Draft::new(def, None));
-                }
-                if secondary(ui, crate::command::Action::ImportLanguage.label()) {
-                    app.jobs
-                        .pick(crate::app::jobs::Purpose::ImportLanguage, None, None);
-                }
-            });
-            if edit.is_some() {
-                app.dialogs.languages.draft = edit;
+                });
             }
-            true
-        },
-    )
+        });
+        ui.add_space(8.0);
+        labelled(ui, t!("language.based_on"), |ui| {
+            let chosen = &mut app.dialogs.languages.template;
+            let current = all
+                .iter()
+                .find(|l| l.id == *chosen)
+                .map_or(t!("language.empty"), |l| l.name.as_str());
+            ComboBox::from_id_salt("template")
+                .selected_text(current)
+                .height(320.0)
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(chosen, String::new(), t!("language.empty"));
+                    for info in &all {
+                        ui.selectable_value(chosen, info.id.clone(), &info.name);
+                    }
+                });
+        });
+        footer(ui, |ui| {
+            if primary(ui, app, t!("language.create"), true) {
+                let template = app.registry.get(&app.dialogs.languages.template);
+                let def = template.map_or_else(blank, |language| {
+                    let mut def = language.definition().clone();
+                    def.name = t!("language.copy_of", name = def.name);
+                    def.id = String::new();
+                    def.extensions.clear();
+                    def.filenames.clear();
+                    def.first_line.clear();
+                    def
+                });
+                edit = Some(Draft::new(def, None));
+            }
+            if secondary(ui, crate::command::Action::ImportLanguage.label()) {
+                app.jobs.pick(crate::app::jobs::Purpose::ImportLanguage, None, None);
+            }
+        });
+        if edit.is_some() {
+            app.dialogs.languages.draft = edit;
+        }
+        true
+    })
 }
 
 fn editor(app: &mut App, ctx: &egui::Context) -> bool {
@@ -225,69 +212,62 @@ fn editor(app: &mut App, ctx: &egui::Context) -> bool {
         return true;
     };
     let mut finished = false;
-    let keep = window(
-        app,
-        ctx,
-        "language",
-        t!("language.editor"),
-        640.0,
-        |app, ui| {
-            let before = draft.section;
-            tabs(
-                ui,
-                app,
-                &mut draft.section,
-                &[
-                    (Section::General, t!("language.general")),
-                    (Section::Keywords, t!("language.keywords")),
-                    (Section::Delimiters, t!("language.delimiters")),
-                    (Section::Folding, t!("language.folding")),
-                    (Section::Source, t!("language.source")),
-                ],
-            );
-            if draft.section != before {
-                leave(&mut draft, before);
-            }
-            ScrollArea::vertical()
-                .max_height(400.0)
-                .auto_shrink([false, true])
-                .show(ui, |ui| match draft.section {
-                    Section::General => general(ui, &mut draft.def),
-                    Section::Keywords => keywords(ui, &mut draft.def),
-                    Section::Delimiters => delimiters(ui, &mut draft.def),
-                    Section::Folding => folding(ui, &mut draft.def),
-                    Section::Source => {
-                        ui.add(
-                            TextEdit::multiline(&mut draft.source)
-                                .code_editor()
-                                .desired_rows(20)
-                                .desired_width(f32::INFINITY),
-                        );
-                    }
-                });
-            if let Some((_, message)) = &draft.message {
-                ui.colored_label(app.theme.danger, message);
-            }
-            footer(ui, |ui| {
-                if primary(ui, app, t!("prompt.save"), true) {
-                    let section = draft.section;
-                    if leave(&mut draft, section) {
-                        match app.store_language(draft.def.clone(), draft.original.as_deref()) {
-                            Ok(id) => {
-                                finished = true;
-                                app.toast(Tone::Success, t!("language.saved", name = id));
-                            }
-                            Err(error) => draft.message = Some((Tone::Error, error)),
-                        }
-                    }
-                }
-                if secondary(ui, t!("prompt.cancel")) {
-                    finished = true;
+    let keep = window(app, ctx, "language", t!("language.editor"), 640.0, |app, ui| {
+        let before = draft.section;
+        tabs(
+            ui,
+            app,
+            &mut draft.section,
+            &[
+                (Section::General, t!("language.general")),
+                (Section::Keywords, t!("language.keywords")),
+                (Section::Delimiters, t!("language.delimiters")),
+                (Section::Folding, t!("language.folding")),
+                (Section::Source, t!("language.source")),
+            ],
+        );
+        if draft.section != before {
+            leave(&mut draft, before);
+        }
+        ScrollArea::vertical()
+            .max_height(400.0)
+            .auto_shrink([false, true])
+            .show(ui, |ui| match draft.section {
+                Section::General => general(ui, &mut draft.def),
+                Section::Keywords => keywords(ui, &mut draft.def),
+                Section::Delimiters => delimiters(ui, &mut draft.def),
+                Section::Folding => folding(ui, &mut draft.def),
+                Section::Source => {
+                    ui.add(
+                        TextEdit::multiline(&mut draft.source)
+                            .code_editor()
+                            .desired_rows(20)
+                            .desired_width(f32::INFINITY),
+                    );
                 }
             });
-            true
-        },
-    );
+        if let Some((_, message)) = &draft.message {
+            ui.colored_label(app.theme.danger, message);
+        }
+        footer(ui, |ui| {
+            if primary(ui, app, t!("prompt.save"), true) {
+                let section = draft.section;
+                if leave(&mut draft, section) {
+                    match app.store_language(draft.def.clone(), draft.original.as_deref()) {
+                        Ok(id) => {
+                            finished = true;
+                            app.toast(Tone::Success, t!("language.saved", name = id));
+                        }
+                        Err(error) => draft.message = Some((Tone::Error, error)),
+                    }
+                }
+            }
+            if secondary(ui, t!("prompt.cancel")) {
+                finished = true;
+            }
+        });
+        true
+    });
     if keep && !finished {
         app.dialogs.languages.draft = Some(draft);
     }
@@ -312,12 +292,7 @@ fn leave(draft: &mut Draft, from: Section) -> bool {
     true
 }
 
-fn words(
-    ui: &mut Ui,
-    list: &mut Vec<String>,
-    salt: impl std::hash::Hash + std::fmt::Debug,
-    rows: usize,
-) {
+fn words(ui: &mut Ui, list: &mut Vec<String>, salt: impl std::hash::Hash + std::fmt::Debug, rows: usize) {
     let id = ui.make_persistent_id(("words", salt));
     let joined = list.join(" ");
     let mut text = ui
@@ -330,11 +305,7 @@ fn words(
         TextEdit::singleline(&mut text)
     };
     if ui
-        .add(
-            widget
-                .desired_width(ui.available_width())
-                .margin(egui::vec2(8.0, 6.0)),
-        )
+        .add(widget.desired_width(ui.available_width()).margin(egui::vec2(8.0, 6.0)))
         .changed()
     {
         *list = text.split_whitespace().map(str::to_owned).collect();
@@ -481,11 +452,9 @@ fn folding(ui: &mut Ui, def: &mut LanguageDef) {
                     (&mut fold.middle, t!("language.middle")),
                     (&mut fold.close, t!("language.close")),
                 ] {
-                    ui.allocate_ui(egui::vec2(140.0, 30.0), |ui| {
-                        words(ui, list, ("fold", index, hint), 1)
-                    })
-                    .response
-                    .on_hover_text(hint);
+                    ui.allocate_ui(egui::vec2(140.0, 30.0), |ui| words(ui, list, ("fold", index, hint), 1))
+                        .response
+                        .on_hover_text(hint);
                 }
                 if ui.button(t!("language.delete")).clicked() {
                     remove = Some(index);

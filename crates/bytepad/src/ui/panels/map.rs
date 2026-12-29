@@ -58,11 +58,7 @@ pub fn show(app: &mut App, ui: &mut Ui, pane: Pane, id: DocumentId) {
                         }
                         let size = vec2(trimmed.len() as f32 * COLUMN, ROW - 0.9);
                         let color = theme.token(style).color.gamma_multiply(0.6);
-                        shapes.push(Shape::rect_filled(
-                            Rect::from_min_size(pos2(x, y), size),
-                            0.0,
-                            color,
-                        ));
+                        shapes.push(Shape::rect_filled(Rect::from_min_size(pos2(x, y), size), 0.0, color));
                     };
                     let mut at = 0;
                     for span in &spans {
@@ -93,8 +89,7 @@ pub fn show(app: &mut App, ui: &mut Ui, pane: Pane, id: DocumentId) {
         {
             let shown = total.min(capacity).max(1.0);
             let fraction = f64::from((pointer.y - rect.top()) / ROW) / shown;
-            open.doc.view_mut(pane).scroll.1 =
-                (fraction * total - rows_visible / 2.0).clamp(0.0, limit);
+            open.doc.view_mut(pane).scroll.1 = (fraction * total - rows_visible / 2.0).clamp(0.0, limit);
             ui.ctx().request_repaint();
         }
     });

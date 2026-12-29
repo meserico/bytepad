@@ -28,8 +28,7 @@ pub unsafe fn handle(view: ViewId, message: u32, wparam: usize, lparam: isize) -
         match SciShape::of(message) {
             SciShape::Plain => call(request).value as isize,
             SciShape::TextIn => {
-                let needs_text =
-                    matches!(message, sci::REPLACE_SEL | sci::SET_TEXT | sci::INSERT_TEXT);
+                let needs_text = matches!(message, sci::REPLACE_SEL | sci::SET_TEXT | sci::INSERT_TEXT);
                 if input.is_null() && needs_text {
                     return 0;
                 }
@@ -71,20 +70,10 @@ pub unsafe fn handle(view: ViewId, message: u32, wparam: usize, lparam: isize) -
                 }
                 if full {
                     let range = (input as *const TextRange<isize>).read_unaligned();
-                    copy_range(
-                        request,
-                        (range.start as i64, range.end as i64),
-                        range.text,
-                        terminators,
-                    )
+                    copy_range(request, (range.start as i64, range.end as i64), range.text, terminators)
                 } else {
                     let range = (input as *const TextRange<i32>).read_unaligned();
-                    copy_range(
-                        request,
-                        (range.start.into(), range.end.into()),
-                        range.text,
-                        terminators,
-                    )
+                    copy_range(request, (range.start.into(), range.end.into()), range.text, terminators)
                 }
             }
             SciShape::Find { .. } if input.is_null() => -1,
@@ -119,12 +108,7 @@ pub unsafe fn handle(view: ViewId, message: u32, wparam: usize, lparam: isize) -
             SciShape::PairIn => {
                 let text = c_bytes(wparam as *const u8);
                 let extra = vec![c_bytes(input)];
-                call(Request {
-                    text,
-                    extra,
-                    ..request
-                })
-                .value as isize
+                call(Request { text, extra, ..request }).value as isize
             }
             SciShape::KeyOut => {
                 let reply = call(Request {
@@ -147,12 +131,7 @@ pub unsafe fn handle(view: ViewId, message: u32, wparam: usize, lparam: isize) -
     }
 }
 
-unsafe fn copy_range(
-    request: Request,
-    range: (i64, i64),
-    output: *mut u8,
-    terminators: usize,
-) -> isize {
+unsafe fn copy_range(request: Request, range: (i64, i64), output: *mut u8, terminators: usize) -> isize {
     let reply = call(Request { range, ..request });
     // SAFETY: the sender provides room for the range and its terminators.
     unsafe { write_bytes(output, &reply.data, terminators) };
@@ -162,11 +141,7 @@ unsafe fn copy_range(
 unsafe fn find(request: Request, range: (i64, i64), text: *const u8) -> Reply {
     // SAFETY: the sender provides a zero-terminated search text.
     let text = unsafe { c_bytes(text) };
-    call(Request {
-        range,
-        text,
-        ..request
-    })
+    call(Request { range, text, ..request })
 }
 
 fn document_pointer(view: ViewId, request: Request) -> (*const u8, usize) {

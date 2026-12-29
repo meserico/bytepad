@@ -7,10 +7,10 @@ use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::GetCurrentThreadId;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreateMenu, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DispatchMessageW,
-    GetMessageW, GetSystemMetrics, GetWindowThreadProcessId, IsDialogMessageW, IsWindow, MF_POPUP,
-    PostQuitMessage, RegisterClassW, SM_CXSCREEN, SM_CYSCREEN, SendMessageW, TranslateMessage,
-    WM_APP, WM_CLOSE, WM_COMMAND, WNDCLASSW, WNDPROC, WS_CHILD, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+    AppendMenuW, CreateMenu, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW,
+    GetSystemMetrics, GetWindowThreadProcessId, IsDialogMessageW, IsWindow, MF_POPUP, PostQuitMessage, RegisterClassW,
+    SM_CXSCREEN, SM_CYSCREEN, SendMessageW, TranslateMessage, WM_APP, WM_CLOSE, WM_COMMAND, WNDCLASSW, WNDPROC,
+    WS_CHILD, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
 };
 
 use super::memory::wide;
@@ -51,12 +51,7 @@ pub fn create() -> bool {
         let instance = GetModuleHandleW(null());
         let main_menu = CreateMenu();
         let plugin_menu = CreatePopupMenu();
-        AppendMenuW(
-            main_menu,
-            MF_POPUP,
-            plugin_menu as usize,
-            menu_title.as_ptr(),
-        );
+        AppendMenuW(main_menu, MF_POPUP, plugin_menu as usize, menu_title.as_ptr());
         let (width, height) = (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
         let main = CreateWindowExW(
             0,
@@ -144,12 +139,7 @@ fn view_of(window: HWND) -> Option<ViewId> {
         .find(|view| with(|state| state.editors[view.index()].get()) == window)
 }
 
-unsafe extern "system" fn main_procedure(
-    window: HWND,
-    message: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-) -> LRESULT {
+unsafe extern "system" fn main_procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match message {
         WM_INBOX => {
             bridge::drain();
@@ -167,28 +157,16 @@ unsafe extern "system" fn main_procedure(
     }
 }
 
-unsafe extern "system" fn editor_procedure(
-    window: HWND,
-    message: u32,
-    wparam: WPARAM,
-    lparam: LPARAM,
-) -> LRESULT {
+unsafe extern "system" fn editor_procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match view_of(window) {
         // SAFETY: the sender guarantees the pointers its message documents.
-        Some(view) if is_sci_message(message) => unsafe {
-            editor::handle(view, message, wparam, lparam)
-        },
+        Some(view) if is_sci_message(message) => unsafe { editor::handle(view, message, wparam, lparam) },
         // SAFETY: the arguments are forwarded unchanged.
         _ => unsafe { DefWindowProcW(window, message, wparam, lparam) },
     }
 }
 
-pub unsafe extern "C" fn direct_function(
-    pointer: isize,
-    message: u32,
-    wparam: usize,
-    lparam: isize,
-) -> isize {
+pub unsafe extern "C" fn direct_function(pointer: isize, message: u32, wparam: usize, lparam: isize) -> isize {
     let window = pointer as HWND;
     // SAFETY: the pointer is the window handle handed out by this process. Calls from other
     // threads are marshalled to the owning thread by the system.

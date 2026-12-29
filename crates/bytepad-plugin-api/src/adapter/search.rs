@@ -139,11 +139,7 @@ pub fn handle(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         }
         sci::SEARCH_NEXT | sci::SEARCH_PREV => {
             let anchor = cx.position(cx.state.search_anchor as i64);
-            let end = if request.message == sci::SEARCH_NEXT {
-                length
-            } else {
-                0
-            };
+            let end = if request.message == sci::SEARCH_NEXT { length } else { 0 };
             match find(cx, &lossy(&request.text), w, anchor, end) {
                 Some(found) => {
                     cx.select(found.start, found.end);
@@ -179,13 +175,7 @@ fn replace_target(cx: &mut Context<'_>, text: &str) -> usize {
     text.len()
 }
 
-fn find(
-    cx: &mut Context<'_>,
-    pattern: &str,
-    flags: i64,
-    start: usize,
-    end: usize,
-) -> Option<Range<usize>> {
+fn find(cx: &mut Context<'_>, pattern: &str, flags: i64, start: usize, end: usize) -> Option<Range<usize>> {
     if pattern.is_empty() || pattern.len() > PATTERN_LIMIT {
         return None;
     }
@@ -200,13 +190,7 @@ fn find(
     }
 }
 
-fn find_regex(
-    cx: &mut Context<'_>,
-    regex: &Regex,
-    flags: i64,
-    start: usize,
-    end: usize,
-) -> Option<Range<usize>> {
+fn find_regex(cx: &mut Context<'_>, regex: &Regex, flags: i64, start: usize, end: usize) -> Option<Range<usize>> {
     let length = cx.length();
     let revision = cx.state.revision;
     let text = match cx.state.search.snapshot.take() {
@@ -226,11 +210,7 @@ fn find_regex(
         position = if whole.end() > position && !whole.is_empty() {
             whole.end()
         } else {
-            whole.end()
-                + haystack[whole.end()..]
-                    .chars()
-                    .next()
-                    .map_or(1, char::len_utf8)
+            whole.end() + haystack[whole.end()..].chars().next().map_or(1, char::len_utf8)
         };
         if (whole.is_empty() && !allow_empty) || !boundaries_match(cx, whole.range(), flags) {
             continue;
@@ -266,10 +246,7 @@ fn find_literal(
         let (from, to) = if forward {
             (edge, cx.position((edge + CHUNK).min(high) as i64))
         } else {
-            (
-                cx.position(edge.saturating_sub(CHUNK).max(low) as i64),
-                edge,
-            )
+            (cx.position(edge.saturating_sub(CHUNK).max(low) as i64), edge)
         };
         let limit = cx.position(to.saturating_add(overlap).min(high) as i64);
         let text = cx.text(from..limit);

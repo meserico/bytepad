@@ -53,11 +53,7 @@ impl Outbox {
 impl Jobs {
     pub fn new(ctx: egui::Context) -> Self {
         let (sender, receiver) = channel();
-        Self {
-            sender,
-            receiver,
-            ctx,
-        }
+        Self { sender, receiver, ctx }
     }
 
     pub fn ctx(&self) -> &egui::Context {
@@ -85,18 +81,13 @@ impl Jobs {
                 outbox.send(Message::Picked(purpose, paths));
             }
         };
-        let single = |handle: Option<rfd::FileHandle>| {
-            handle.map(|h| h.path().to_owned()).into_iter().collect()
-        };
+        let single = |handle: Option<rfd::FileHandle>| handle.map(|h| h.path().to_owned()).into_iter().collect();
         match purpose {
             Purpose::Open | Purpose::ProjectFiles => {
                 let future = dialog.pick_files();
                 std::thread::spawn(move || {
                     let picked = pollster::block_on(future).unwrap_or_default();
-                    finish(
-                        purpose,
-                        picked.iter().map(|h| h.path().to_owned()).collect(),
-                    );
+                    finish(purpose, picked.iter().map(|h| h.path().to_owned()).collect());
                 });
             }
             Purpose::LoadSession | Purpose::ImportLanguage | Purpose::PluginLauncher => {

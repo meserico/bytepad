@@ -2,8 +2,8 @@ use super::{icons::Icon, logo, menu, window};
 use crate::app::App;
 use bytepad_i18n::t;
 use eframe::egui::{
-    self, Align, Color32, CornerRadius, FontId, Layout, Panel, Rect, Response, Role, Sense, Ui,
-    Vec2, ViewportCommand, WidgetInfo, vec2,
+    self, Align, Color32, CornerRadius, FontId, Layout, Panel, Rect, Response, Role, Sense, Ui, Vec2, ViewportCommand,
+    WidgetInfo, vec2,
 };
 
 const HEIGHT: f32 = 40.0;
@@ -17,9 +17,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         sw: 0,
         se: 0,
     };
-    let frame = egui::Frame::new()
-        .fill(app.theme.surface)
-        .corner_radius(corners);
+    let frame = egui::Frame::new().fill(app.theme.surface).corner_radius(corners);
     Panel::top("titlebar")
         .exact_size(HEIGHT)
         .resizable(false)
@@ -91,14 +89,9 @@ fn contents(app: &mut App, ui: &mut Ui) {
     };
     let galley = ui.painter().layout_no_wrap(title, font, app.theme.muted);
     let wanted = rect.center().x - galley.size().x / 2.0;
-    let x = wanted.clamp(
-        space.left(),
-        (space.right() - galley.size().x).max(space.left()),
-    );
+    let x = wanted.clamp(space.left(), (space.right() - galley.size().x).max(space.left()));
     let at = egui::pos2(x, rect.center().y - galley.size().y / 2.0);
-    ui.painter()
-        .with_clip_rect(space)
-        .galley(at, galley, app.theme.muted);
+    ui.painter().with_clip_rect(space).galley(at, galley, app.theme.muted);
 }
 
 fn button(ui: &mut Ui, label: &str, size: Vec2) -> (Rect, Response) {
@@ -117,8 +110,7 @@ fn window_buttons(app: &App, ui: &mut Ui) {
             ne: radius,
             ..CornerRadius::ZERO
         };
-        ui.painter()
-            .rect_filled(rect, corner, Color32::from_rgb(214, 48, 58));
+        ui.painter().rect_filled(rect, corner, Color32::from_rgb(214, 48, 58));
         color = Color32::WHITE;
     }
     Icon::Close.paint(
@@ -157,33 +149,16 @@ fn plain(app: &App, ui: &mut Ui, icon: Icon, label: &str) -> Response {
 
 fn traffic_lights(app: &App, ui: &mut Ui) {
     ui.add_space(12.0);
-    let hovered =
-        ui.rect_contains_pointer(Rect::from_min_size(ui.cursor().min, vec2(66.0, HEIGHT)));
+    let hovered = ui.rect_contains_pointer(Rect::from_min_size(ui.cursor().min, vec2(66.0, HEIGHT)));
     let active = ui.input(|i| i.focused);
     let lights = [
-        (
-            Color32::from_rgb(255, 95, 87),
-            Icon::Close,
-            t!("window.close"),
-        ),
-        (
-            Color32::from_rgb(254, 188, 46),
-            Icon::Minimize,
-            t!("window.minimize"),
-        ),
-        (
-            Color32::from_rgb(40, 200, 64),
-            Icon::Plus,
-            t!("window.maximize"),
-        ),
+        (Color32::from_rgb(255, 95, 87), Icon::Close, t!("window.close")),
+        (Color32::from_rgb(254, 188, 46), Icon::Minimize, t!("window.minimize")),
+        (Color32::from_rgb(40, 200, 64), Icon::Plus, t!("window.maximize")),
     ];
     for (color, icon, label) in lights {
         let (rect, response) = button(ui, label, vec2(20.0, 20.0));
-        let fill = if active || hovered {
-            color
-        } else {
-            app.theme.border
-        };
+        let fill = if active || hovered { color } else { app.theme.border };
         ui.painter().circle_filled(rect.center(), 6.0, fill);
         if hovered {
             icon.paint(

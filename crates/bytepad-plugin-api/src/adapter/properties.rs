@@ -10,54 +10,26 @@ const GLOBAL_VALUES: &[(u32, u32, i64)] = &[
     (sci::SET_CARET_PERIOD, sci::GET_CARET_PERIOD, 500),
     (sci::SET_WHITESPACE_SIZE, sci::GET_WHITESPACE_SIZE, 1),
     (sci::AUTO_C_SET_SEPARATOR, sci::AUTO_C_GET_SEPARATOR, 32),
-    (
-        sci::AUTO_C_SET_CANCEL_AT_START,
-        sci::AUTO_C_GET_CANCEL_AT_START,
-        1,
-    ),
-    (
-        sci::AUTO_C_SET_CHOOSE_SINGLE,
-        sci::AUTO_C_GET_CHOOSE_SINGLE,
-        0,
-    ),
+    (sci::AUTO_C_SET_CANCEL_AT_START, sci::AUTO_C_GET_CANCEL_AT_START, 1),
+    (sci::AUTO_C_SET_CHOOSE_SINGLE, sci::AUTO_C_GET_CHOOSE_SINGLE, 0),
     (sci::AUTO_C_SET_IGNORE_CASE, sci::AUTO_C_GET_IGNORE_CASE, 0),
     (sci::AUTO_C_SET_AUTO_HIDE, sci::AUTO_C_GET_AUTO_HIDE, 1),
     (sci::AUTO_C_SET_OPTIONS, sci::AUTO_C_GET_OPTIONS, 0),
-    (
-        sci::AUTO_C_SET_DROP_REST_OF_WORD,
-        sci::AUTO_C_GET_DROP_REST_OF_WORD,
-        0,
-    ),
-    (
-        sci::AUTO_C_SET_TYPE_SEPARATOR,
-        sci::AUTO_C_GET_TYPE_SEPARATOR,
-        63,
-    ),
+    (sci::AUTO_C_SET_DROP_REST_OF_WORD, sci::AUTO_C_GET_DROP_REST_OF_WORD, 0),
+    (sci::AUTO_C_SET_TYPE_SEPARATOR, sci::AUTO_C_GET_TYPE_SEPARATOR, 63),
     (sci::AUTO_C_SET_MAX_WIDTH, sci::AUTO_C_GET_MAX_WIDTH, 0),
     (sci::AUTO_C_SET_MAX_HEIGHT, sci::AUTO_C_GET_MAX_HEIGHT, 9),
     (sci::SET_INDENT, sci::GET_INDENT, 0),
     (sci::SET_H_SCROLL_BAR, sci::GET_H_SCROLL_BAR, 1),
     (sci::SET_INDENTATION_GUIDES, sci::GET_INDENTATION_GUIDES, 0),
     (sci::SET_HIGHLIGHT_GUIDE, sci::GET_HIGHLIGHT_GUIDE, 0),
-    (
-        sci::SET_PRINT_MAGNIFICATION,
-        sci::GET_PRINT_MAGNIFICATION,
-        0,
-    ),
+    (sci::SET_PRINT_MAGNIFICATION, sci::GET_PRINT_MAGNIFICATION, 0),
     (sci::SET_PRINT_COLOUR_MODE, sci::GET_PRINT_COLOUR_MODE, 0),
     (sci::SET_CARET_WIDTH, sci::GET_CARET_WIDTH, 1),
     (sci::SET_AUTOMATIC_FOLD, sci::GET_AUTOMATIC_FOLD, 0),
     (sci::SET_TAB_INDENTS, sci::GET_TAB_INDENTS, 1),
-    (
-        sci::SET_BACK_SPACE_UN_INDENTS,
-        sci::GET_BACK_SPACE_UN_INDENTS,
-        0,
-    ),
-    (
-        sci::SET_MOUSE_DWELL_TIME,
-        sci::GET_MOUSE_DWELL_TIME,
-        10000000,
-    ),
+    (sci::SET_BACK_SPACE_UN_INDENTS, sci::GET_BACK_SPACE_UN_INDENTS, 0),
+    (sci::SET_MOUSE_DWELL_TIME, sci::GET_MOUSE_DWELL_TIME, 10000000),
     (sci::SET_WRAP_VISUAL_FLAGS, sci::GET_WRAP_VISUAL_FLAGS, 0),
     (
         sci::SET_WRAP_VISUAL_FLAGS_LOCATION,
@@ -68,11 +40,7 @@ const GLOBAL_VALUES: &[(u32, u32, i64)] = &[
     (sci::SET_WRAP_INDENT_MODE, sci::GET_WRAP_INDENT_MODE, 0),
     (sci::SET_LAYOUT_CACHE, sci::GET_LAYOUT_CACHE, 1),
     (sci::SET_SCROLL_WIDTH, sci::GET_SCROLL_WIDTH, 2000),
-    (
-        sci::SET_SCROLL_WIDTH_TRACKING,
-        sci::GET_SCROLL_WIDTH_TRACKING,
-        0,
-    ),
+    (sci::SET_SCROLL_WIDTH_TRACKING, sci::GET_SCROLL_WIDTH_TRACKING, 0),
     (sci::SET_END_AT_LAST_LINE, sci::GET_END_AT_LAST_LINE, 1),
     (sci::SET_V_SCROLL_BAR, sci::GET_V_SCROLL_BAR, 1),
     (sci::SET_FONT_QUALITY, sci::GET_FONT_QUALITY, 0),
@@ -82,87 +50,43 @@ const GLOBAL_VALUES: &[(u32, u32, i64)] = &[
     (sci::SET_EDGE_COLUMN, sci::GET_EDGE_COLUMN, 0),
     (sci::SET_EDGE_MODE, sci::GET_EDGE_MODE, 0),
     (sci::SET_EDGE_COLOUR, sci::GET_EDGE_COLOUR, 12632256),
-    (
-        sci::SET_MOUSE_DOWN_CAPTURES,
-        sci::GET_MOUSE_DOWN_CAPTURES,
-        1,
-    ),
-    (
-        sci::SET_MOUSE_WHEEL_CAPTURES,
-        sci::GET_MOUSE_WHEEL_CAPTURES,
-        1,
-    ),
+    (sci::SET_MOUSE_DOWN_CAPTURES, sci::GET_MOUSE_DOWN_CAPTURES, 1),
+    (sci::SET_MOUSE_WHEEL_CAPTURES, sci::GET_MOUSE_WHEEL_CAPTURES, 1),
     (sci::SET_CURSOR, sci::GET_CURSOR, -1),
-    (
-        sci::SET_CONTROL_CHAR_SYMBOL,
-        sci::GET_CONTROL_CHAR_SYMBOL,
-        0,
-    ),
+    (sci::SET_CONTROL_CHAR_SYMBOL, sci::GET_CONTROL_CHAR_SYMBOL, 0),
     (sci::SET_X_OFFSET, sci::GET_X_OFFSET, 0),
     (sci::SET_SELECTION_MODE, sci::GET_SELECTION_MODE, 0),
     (sci::SET_CARET_STICKY, sci::GET_CARET_STICKY, 0),
-    (
-        sci::SET_PASTE_CONVERT_ENDINGS,
-        sci::GET_PASTE_CONVERT_ENDINGS,
-        1,
-    ),
-    (
-        sci::SET_CARET_LINE_BACK_ALPHA,
-        sci::GET_CARET_LINE_BACK_ALPHA,
-        256,
-    ),
+    (sci::SET_PASTE_CONVERT_ENDINGS, sci::GET_PASTE_CONVERT_ENDINGS, 1),
+    (sci::SET_CARET_LINE_BACK_ALPHA, sci::GET_CARET_LINE_BACK_ALPHA, 256),
     (sci::SET_CARET_STYLE, sci::GET_CARET_STYLE, 1),
     (sci::SET_POSITION_CACHE, sci::GET_POSITION_CACHE, 1024),
     (sci::SET_EXTRA_ASCENT, sci::GET_EXTRA_ASCENT, 0),
     (sci::SET_EXTRA_DESCENT, sci::GET_EXTRA_DESCENT, 0),
-    (
-        sci::MARGIN_SET_STYLE_OFFSET,
-        sci::MARGIN_GET_STYLE_OFFSET,
-        0,
-    ),
+    (sci::MARGIN_SET_STYLE_OFFSET, sci::MARGIN_GET_STYLE_OFFSET, 0),
     (sci::SET_MARGIN_OPTIONS, sci::GET_MARGIN_OPTIONS, 0),
     (sci::ANNOTATION_SET_VISIBLE, sci::ANNOTATION_GET_VISIBLE, 0),
-    (
-        sci::ANNOTATION_SET_STYLE_OFFSET,
-        sci::ANNOTATION_GET_STYLE_OFFSET,
-        0,
-    ),
+    (sci::ANNOTATION_SET_STYLE_OFFSET, sci::ANNOTATION_GET_STYLE_OFFSET, 0),
     (sci::SET_MULTIPLE_SELECTION, sci::GET_MULTIPLE_SELECTION, 0),
     (
         sci::SET_ADDITIONAL_SELECTION_TYPING,
         sci::GET_ADDITIONAL_SELECTION_TYPING,
         0,
     ),
-    (
-        sci::SET_ADDITIONAL_CARETS_BLINK,
-        sci::GET_ADDITIONAL_CARETS_BLINK,
-        1,
-    ),
+    (sci::SET_ADDITIONAL_CARETS_BLINK, sci::GET_ADDITIONAL_CARETS_BLINK, 1),
     (
         sci::SET_ADDITIONAL_CARETS_VISIBLE,
         sci::GET_ADDITIONAL_CARETS_VISIBLE,
         1,
     ),
-    (
-        sci::SET_VIRTUAL_SPACE_OPTIONS,
-        sci::GET_VIRTUAL_SPACE_OPTIONS,
-        0,
-    ),
+    (sci::SET_VIRTUAL_SPACE_OPTIONS, sci::GET_VIRTUAL_SPACE_OPTIONS, 0),
     (
         sci::SET_RECTANGULAR_SELECTION_MODIFIER,
         sci::GET_RECTANGULAR_SELECTION_MODIFIER,
         2,
     ),
-    (
-        sci::SET_ADDITIONAL_SEL_ALPHA,
-        sci::GET_ADDITIONAL_SEL_ALPHA,
-        256,
-    ),
-    (
-        sci::SET_ADDITIONAL_CARET_FORE,
-        sci::GET_ADDITIONAL_CARET_FORE,
-        0,
-    ),
+    (sci::SET_ADDITIONAL_SEL_ALPHA, sci::GET_ADDITIONAL_SEL_ALPHA, 256),
+    (sci::SET_ADDITIONAL_CARET_FORE, sci::GET_ADDITIONAL_CARET_FORE, 0),
     (sci::SET_IDENTIFIER, sci::GET_IDENTIFIER, 0),
     (sci::SET_TECHNOLOGY, sci::GET_TECHNOLOGY, 0),
     (
@@ -170,11 +94,7 @@ const GLOBAL_VALUES: &[(u32, u32, i64)] = &[
         sci::GET_CARET_LINE_VISIBLE_ALWAYS,
         0,
     ),
-    (
-        sci::SET_LINE_END_TYPES_ALLOWED,
-        sci::GET_LINE_END_TYPES_ALLOWED,
-        0,
-    ),
+    (sci::SET_LINE_END_TYPES_ALLOWED, sci::GET_LINE_END_TYPES_ALLOWED, 0),
     (sci::SET_IDLE_STYLING, sci::GET_IDLE_STYLING, 0),
     (sci::SET_SEL_EOL_FILLED, sci::GET_SEL_EOL_FILLED, 0),
     (sci::SET_SEL_ALPHA, sci::GET_SEL_ALPHA, 256),
@@ -194,22 +114,14 @@ const GLOBAL_VALUES: &[(u32, u32, i64)] = &[
         sci::GET_MOUSE_SELECTION_RECTANGULAR_SWITCH,
         0,
     ),
-    (
-        sci::SET_MOVE_EXTENDS_SELECTION,
-        sci::GET_MOVE_EXTENDS_SELECTION,
-        0,
-    ),
+    (sci::SET_MOVE_EXTENDS_SELECTION, sci::GET_MOVE_EXTENDS_SELECTION, 0),
     (sci::SET_COMMAND_EVENTS, sci::GET_COMMAND_EVENTS, 1),
     (sci::SET_MARGINS, sci::GET_MARGINS, 5),
     (sci::SET_STYLE_BITS, sci::GET_STYLE_BITS, 8),
     (sci::SET_KEYS_UNICODE, sci::GET_KEYS_UNICODE, 1),
     (sci::SET_TWO_PHASE_DRAW, sci::GET_TWO_PHASE_DRAW, 1),
     (sci::SET_LAYOUT_THREADS, sci::GET_LAYOUT_THREADS, 1),
-    (
-        sci::EOL_ANNOTATION_SET_VISIBLE,
-        sci::EOL_ANNOTATION_GET_VISIBLE,
-        0,
-    ),
+    (sci::EOL_ANNOTATION_SET_VISIBLE, sci::EOL_ANNOTATION_GET_VISIBLE, 0),
     (
         sci::EOL_ANNOTATION_SET_STYLE_OFFSET,
         sci::EOL_ANNOTATION_GET_STYLE_OFFSET,
@@ -221,11 +133,7 @@ const GLOBAL_VALUES: &[(u32, u32, i64)] = &[
     (sci::HIDE_SELECTION, sci::GET_SELECTION_HIDDEN, 0),
     (sci::SET_BUFFERED_DRAW, sci::GET_BUFFERED_DRAW, 1),
     (sci::SET_PRINT_WRAP_MODE, sci::GET_PRINT_WRAP_MODE, 1),
-    (
-        sci::FOLD_DISPLAY_TEXT_SET_STYLE,
-        sci::FOLD_DISPLAY_TEXT_GET_STYLE,
-        0,
-    ),
+    (sci::FOLD_DISPLAY_TEXT_SET_STYLE, sci::FOLD_DISPLAY_TEXT_GET_STYLE, 0),
     (sci::SET_CHANGE_HISTORY, sci::GET_CHANGE_HISTORY, 0),
     (sci::SET_SELECTION_LAYER, sci::GET_SELECTION_LAYER, 0),
     (sci::SET_CARET_LINE_LAYER, sci::GET_CARET_LINE_LAYER, 0),
@@ -244,49 +152,25 @@ const KEYED_VALUES: &[(u32, u32, i64)] = &[
     (sci::STYLE_SET_EOL_FILLED, sci::STYLE_GET_EOL_FILLED, 0),
     (sci::STYLE_SET_UNDERLINE, sci::STYLE_GET_UNDERLINE, 0),
     (sci::STYLE_SET_CASE, sci::STYLE_GET_CASE, 0),
-    (
-        sci::STYLE_SET_SIZE_FRACTIONAL,
-        sci::STYLE_GET_SIZE_FRACTIONAL,
-        1000,
-    ),
+    (sci::STYLE_SET_SIZE_FRACTIONAL, sci::STYLE_GET_SIZE_FRACTIONAL, 1000),
     (sci::STYLE_SET_WEIGHT, sci::STYLE_GET_WEIGHT, 400),
-    (
-        sci::STYLE_SET_CHARACTER_SET,
-        sci::STYLE_GET_CHARACTER_SET,
-        1,
-    ),
+    (sci::STYLE_SET_CHARACTER_SET, sci::STYLE_GET_CHARACTER_SET, 1),
     (sci::STYLE_SET_VISIBLE, sci::STYLE_GET_VISIBLE, 1),
     (sci::STYLE_SET_CHANGEABLE, sci::STYLE_GET_CHANGEABLE, 1),
     (sci::STYLE_SET_HOT_SPOT, sci::STYLE_GET_HOT_SPOT, 0),
-    (
-        sci::STYLE_SET_CHECK_MONOSPACED,
-        sci::STYLE_GET_CHECK_MONOSPACED,
-        0,
-    ),
+    (sci::STYLE_SET_CHECK_MONOSPACED, sci::STYLE_GET_CHECK_MONOSPACED, 0),
     (sci::STYLE_SET_STRETCH, sci::STYLE_GET_STRETCH, 5),
     (sci::MARKER_SET_LAYER, sci::MARKER_GET_LAYER, 0),
     (sci::INDIC_SET_UNDER, sci::INDIC_GET_UNDER, 0),
     (sci::INDIC_SET_HOVER_STYLE, sci::INDIC_GET_HOVER_STYLE, 0),
     (sci::INDIC_SET_HOVER_FORE, sci::INDIC_GET_HOVER_FORE, 0),
     (sci::INDIC_SET_FLAGS, sci::INDIC_GET_FLAGS, 0),
-    (
-        sci::INDIC_SET_STROKE_WIDTH,
-        sci::INDIC_GET_STROKE_WIDTH,
-        100,
-    ),
-    (
-        sci::INDIC_SET_OUTLINE_ALPHA,
-        sci::INDIC_GET_OUTLINE_ALPHA,
-        50,
-    ),
+    (sci::INDIC_SET_STROKE_WIDTH, sci::INDIC_GET_STROKE_WIDTH, 100),
+    (sci::INDIC_SET_OUTLINE_ALPHA, sci::INDIC_GET_OUTLINE_ALPHA, 50),
     (sci::SET_LINE_STATE, sci::GET_LINE_STATE, 0),
     (sci::MARGIN_SET_STYLE, sci::MARGIN_GET_STYLE, 0),
     (sci::ANNOTATION_SET_STYLE, sci::ANNOTATION_GET_STYLE, 0),
-    (
-        sci::EOL_ANNOTATION_SET_STYLE,
-        sci::EOL_ANNOTATION_GET_STYLE,
-        0,
-    ),
+    (sci::EOL_ANNOTATION_SET_STYLE, sci::EOL_ANNOTATION_GET_STYLE, 0),
     (sci::SET_ELEMENT_COLOUR, sci::GET_ELEMENT_COLOUR, 0),
 ];
 
@@ -295,10 +179,7 @@ const GLOBAL_TEXTS: &[(u32, u32)] = &[
     (sci::SET_WHITESPACE_CHARS, sci::GET_WHITESPACE_CHARS),
     (sci::SET_PUNCTUATION_CHARS, sci::GET_PUNCTUATION_CHARS),
     (sci::SET_COPY_SEPARATOR, sci::GET_COPY_SEPARATOR),
-    (
-        sci::SET_DEFAULT_FOLD_DISPLAY_TEXT,
-        sci::GET_DEFAULT_FOLD_DISPLAY_TEXT,
-    ),
+    (sci::SET_DEFAULT_FOLD_DISPLAY_TEXT, sci::GET_DEFAULT_FOLD_DISPLAY_TEXT),
 ];
 
 const KEYED_TEXTS: &[(u32, u32)] = &[
@@ -330,12 +211,8 @@ fn explicit(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
             cx.state.status = w;
             done()
         }
-        sci::STYLE_GET_FORE => {
-            value(number(cx, sci::STYLE_GET_FORE, w).unwrap_or(foreground.into()))
-        }
-        sci::STYLE_GET_BACK => {
-            value(number(cx, sci::STYLE_GET_BACK, w).unwrap_or(background.into()))
-        }
+        sci::STYLE_GET_FORE => value(number(cx, sci::STYLE_GET_FORE, w).unwrap_or(foreground.into())),
+        sci::STYLE_GET_BACK => value(number(cx, sci::STYLE_GET_BACK, w).unwrap_or(background.into())),
         sci::STYLE_SET_FORE => store(cx, sci::STYLE_GET_FORE, w, l),
         sci::STYLE_SET_BACK => store(cx, sci::STYLE_GET_BACK, w, l),
         sci::STYLE_CLEAR_ALL | sci::STYLE_RESET_DEFAULT => {
@@ -358,9 +235,7 @@ fn explicit(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         sci::INDIC_SET_STYLE => indicator(cx, w, sci::INDIC_GET_STYLE, l),
         sci::INDIC_SET_FORE => indicator(cx, w, sci::INDIC_GET_FORE, l),
         sci::INDIC_SET_ALPHA => indicator(cx, w, sci::INDIC_GET_ALPHA, l),
-        sci::INDIC_GET_STYLE | sci::INDIC_GET_FORE => {
-            value(number(cx, request.message, w).unwrap_or(0))
-        }
+        sci::INDIC_GET_STYLE | sci::INDIC_GET_FORE => value(number(cx, request.message, w).unwrap_or(0)),
         sci::INDIC_GET_ALPHA => value(number(cx, request.message, w).unwrap_or(30)),
         sci::MARKER_DEFINE => marker(cx, w, sci::MARKER_SYMBOL_DEFINED, l),
         sci::MARKER_SET_FORE => marker(cx, w, sci::MARKER_SET_FORE, l),
@@ -368,9 +243,7 @@ fn explicit(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
         sci::MARKER_SYMBOL_DEFINED => value(number(cx, request.message, w).unwrap_or(0)),
         sci::SET_MARGIN_LEFT => store(cx, sci::GET_MARGIN_LEFT, 0, l),
         sci::SET_MARGIN_RIGHT => store(cx, sci::GET_MARGIN_RIGHT, 0, l),
-        sci::GET_MARGIN_LEFT | sci::GET_MARGIN_RIGHT => {
-            value(number(cx, request.message, 0).unwrap_or(1))
-        }
+        sci::GET_MARGIN_LEFT | sci::GET_MARGIN_RIGHT => value(number(cx, request.message, 0).unwrap_or(1)),
         sci::GET_MAX_LINE_STATE => value(cx.line_count()),
         sci::ANNOTATION_SET_TEXT => {
             if let Some(line) = cx.valid_line(w) {
@@ -402,9 +275,7 @@ fn explicit(cx: &mut Context<'_>, request: &Request) -> Option<Reply> {
                 .map_or(0, |text| text.lines().count()),
         ),
         sci::MARGIN_TEXT_CLEAR_ALL => {
-            cx.state
-                .texts
-                .retain(|&(getter, _), _| getter != sci::MARGIN_GET_TEXT);
+            cx.state.texts.retain(|&(getter, _), _| getter != sci::MARGIN_GET_TEXT);
             done()
         }
         sci::EOL_ANNOTATION_CLEAR_ALL => {

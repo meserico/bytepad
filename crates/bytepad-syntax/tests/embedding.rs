@@ -83,10 +83,7 @@ fn templates_and_components() {
     let svelte = lex("svelte", "<b on:click={() => { go(1) }}>{x}</b>");
     assert_eq!(svelte[0].style_of("1"), Number);
     assert_eq!(svelte[0].style_of("</b"), Tag);
-    let jinja = lex(
-        "jinja",
-        "{# c #}{% if user %}<b>{{ name|upper }}</b>{% endif %}",
-    );
+    let jinja = lex("jinja", "{# c #}{% if user %}<b>{{ name|upper }}</b>{% endif %}");
     assert_eq!(jinja[0].style_of("c #"), Comment);
     assert_eq!(jinja[0].style_of("if"), Keyword);
     assert_eq!(jinja[0].style_of("upper"), Builtin);

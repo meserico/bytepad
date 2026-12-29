@@ -5,10 +5,7 @@ use common::{depth, folds, lex};
 
 #[test]
 fn brackets_ignore_strings_and_comments() {
-    let lines = lex(
-        "c",
-        "int f() {\n  s = \"{\"; // {\n  c = '{'; /* { */\n} else {\n}",
-    );
+    let lines = lex("c", "int f() {\n  s = \"{\"; // {\n  c = '{'; /* { */\n} else {\n}");
     assert_eq!(folds(&lines), [(1, 0), (0, 0), (0, 0), (0, -1), (-1, -1)]);
 }
 
@@ -20,10 +17,7 @@ fn block_comments_and_directives_fold() {
 
 #[test]
 fn keyword_pairs_fold() {
-    let bash = lex(
-        "bash",
-        "if a; then\nfor x in y; do\ndone\nelse\nfi\ncase x in\nesac",
-    );
+    let bash = lex("bash", "if a; then\nfor x in y; do\ndone\nelse\nfi\ncase x in\nesac");
     assert_eq!(
         folds(&bash),
         [(1, 0), (1, 0), (-1, -1), (0, 0), (-1, -1), (1, 0), (-1, -1)]
@@ -59,19 +53,13 @@ fn balanced_sources_end_at_depth_zero() {
             "ada",
             "procedure P is\nbegin\n  if X then\n    null;\n  else\n    null;\n  end if;\nend P;",
         ),
-        (
-            "matlab",
-            "function f(x)\n  if x\n    y = a(end);\n  end\nend",
-        ),
+        ("matlab", "function f(x)\n  if x\n    y = a(end);\n  end\nend"),
         (
             "elixir",
             "defmodule A do\n  def f(x) do\n    if x, do: 1\n    fn a -> a end\n  end\nend",
         ),
         ("erlang", "-module(a).\nf(X) ->\n  X.\ng() -> ok."),
-        (
-            "html",
-            "<div>\n<img src=\"a\">\n<br/>\n<ul><li>a<li>b</ul>\n</div>",
-        ),
+        ("html", "<div>\n<img src=\"a\">\n<br/>\n<ul><li>a<li>b</ul>\n</div>"),
         ("xml", "<?xml version=\"1.0\"?>\n<a>\n<b c=\"d\"\n/>\n</a>"),
         ("latex", "\\begin{a}\n\\end{a}"),
         ("cmake", "if(A)\nelseif(B)\nelse()\nendif()"),
@@ -85,10 +73,7 @@ fn balanced_sources_end_at_depth_zero() {
             "module m;\nalways @(x) begin\n case (y)\n endcase\nend\nendmodule",
         ),
         ("nsis", "Section \"a\"\n!ifdef X\n!endif\nSectionEnd"),
-        (
-            "autoit",
-            "Func a()\n If x Then\n Else\n EndIf\n If y Then z()\nEndFunc",
-        ),
+        ("autoit", "Func a()\n If x Then\n Else\n EndIf\n If y Then z()\nEndFunc"),
         (
             "structured-text",
             "FUNCTION_BLOCK A\nVAR_INPUT\nEND_VAR\nIF x THEN\nEND_IF\nEND_FUNCTION_BLOCK",
@@ -115,16 +100,7 @@ fn sections_fold_until_the_next_one() {
     let markdown = lex("markdown", "# A\n## B\n### C\n## D\n# E\n```c\n# no\n```");
     assert_eq!(
         folds(&markdown),
-        [
-            (1, 0),
-            (1, 0),
-            (1, 0),
-            (-1, -2),
-            (-1, -2),
-            (1, 0),
-            (0, 0),
-            (-1, -1)
-        ]
+        [(1, 0), (1, 0), (1, 0), (-1, -2), (-1, -2), (1, 0), (0, 0), (-1, -1)]
     );
 }
 
@@ -139,10 +115,6 @@ fn indentation_languages_are_flagged() {
         ("scss", false),
         ("sass", true),
     ] {
-        assert_eq!(
-            registry.get(id).unwrap().folds_by_indentation(),
-            expected,
-            "{id}"
-        );
+        assert_eq!(registry.get(id).unwrap().folds_by_indentation(), expected, "{id}");
     }
 }

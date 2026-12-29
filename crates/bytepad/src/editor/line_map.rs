@@ -111,19 +111,7 @@ mod tests {
         assert_eq!(map.total(), 7);
         assert_eq!(map.row_of(3), 4);
         let lines: Vec<_> = (0..8).map(|row| map.line_at(row)).collect();
-        assert_eq!(
-            lines,
-            [
-                (0, 0),
-                (1, 0),
-                (1, 1),
-                (1, 2),
-                (3, 0),
-                (3, 1),
-                (4, 0),
-                (4, 0)
-            ]
-        );
+        assert_eq!(lines, [(0, 0), (1, 0), (1, 1), (1, 2), (3, 0), (3, 1), (4, 0), (4, 0)]);
         map.set(2, 5);
         map.set(1, 1);
         assert_eq!((map.total(), map.line_at(3)), (10, (2, 1)));
@@ -132,9 +120,6 @@ mod tests {
     #[test]
     fn identity_is_free() {
         let map = LineMap::identity(10);
-        assert_eq!(
-            (map.total(), map.row_of(4), map.line_at(20)),
-            (10, 4, (9, 0))
-        );
+        assert_eq!((map.total(), map.row_of(4), map.line_at(20)), (10, 4, (9, 0)));
     }
 }

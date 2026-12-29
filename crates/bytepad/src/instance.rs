@@ -1,7 +1,6 @@
 use crate::app::jobs::{Message, Outbox};
 use interprocess::local_socket::{
-    GenericFilePath, GenericNamespaced, ListenerOptions, Name, NameType, Stream, ToFsName,
-    ToNsName, prelude::*,
+    GenericFilePath, GenericNamespaced, ListenerOptions, Name, NameType, Stream, ToFsName, ToNsName, prelude::*,
 };
 use std::{
     io::{self, Read, Write},
@@ -29,6 +28,10 @@ pub fn forward(data: &Path, arguments: &[String]) -> bool {
         stream.flush()
     };
     attempt().is_ok()
+}
+
+pub fn is_running(data: &Path) -> bool {
+    name(data).and_then(Stream::connect).is_ok()
 }
 
 pub fn listen(data: &Path, outbox: Outbox) -> io::Result<()> {

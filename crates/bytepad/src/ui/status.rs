@@ -2,39 +2,22 @@ use super::{icons, icons::Icon, menu, theme, window};
 use crate::{app::App, command::Action};
 use bytepad_core::text;
 use bytepad_i18n::t;
-use eframe::egui::{
-    self, Align, CornerRadius, FontId, Layout, Panel, Response, ScrollArea, Sense, Ui, vec2,
-};
+use eframe::egui::{self, Align, CornerRadius, FontId, Layout, Panel, Response, ScrollArea, Sense, Ui, vec2};
 
 fn cell(app: &App, ui: &mut Ui, label: &str, interactive: bool) -> Response {
-    let galley = ui.painter().layout_no_wrap(
-        label.to_owned(),
-        FontId::proportional(12.0),
-        app.theme.muted,
-    );
+    let galley = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), FontId::proportional(12.0), app.theme.muted);
     let size = vec2(galley.size().x + 16.0, theme::BAR_HEIGHT - 6.0);
-    let (rect, response) = ui.allocate_exact_size(
-        size,
-        if interactive {
-            Sense::click()
-        } else {
-            Sense::hover()
-        },
-    );
+    let (rect, response) = ui.allocate_exact_size(size, if interactive { Sense::click() } else { Sense::hover() });
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, interactive, label));
     let active = interactive && response.hovered();
     if active {
-        ui.painter()
-            .rect_filled(rect, theme::RADIUS_SMALL, app.theme.hover());
+        ui.painter().rect_filled(rect, theme::RADIUS_SMALL, app.theme.hover());
     }
-    let color = if active {
-        app.theme.text
-    } else {
-        app.theme.muted
-    };
+    let color = if active { app.theme.text } else { app.theme.muted };
     let at = egui::pos2(rect.left() + 8.0, rect.center().y - galley.size().y / 2.0);
-    ui.painter()
-        .galley_with_override_text_color(at, galley, color);
+    ui.painter().galley_with_override_text_color(at, galley, color);
     response
 }
 
@@ -65,26 +48,18 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let head = selection.primary().head.min(doc.len());
     let line = doc.rope().char_to_line(head);
     let column = text::visual_column(doc.rope(), head, app.indent().width);
-    let language = open
-        .language()
-        .map_or(t!("plain_text"), |l| l.name())
-        .to_owned();
+    let language = open.language().map_or(t!("plain_text"), |l| l.name()).to_owned();
     let encoding = doc.encoding.label;
     let eol = doc.eol;
     let position = t!("status.position", line = line + 1, column = column + 1);
-    let size = t!(
-        "status.size",
-        chars = doc.len(),
-        lines = doc.rope().len_lines()
-    );
+    let size = t!("status.size", chars = doc.len(), lines = doc.rope().len_lines());
     let selected = (!selection.is_empty() || selection.is_multiple()).then(|| {
         let chars: usize = selection.iter().map(|s| s.len()).sum();
         if selection.is_multiple() {
             t!("status.carets", count = selection.len(), chars = chars)
         } else {
             let range = selection.primary();
-            let lines =
-                doc.rope().char_to_line(range.end()) - doc.rope().char_to_line(range.start()) + 1;
+            let lines = doc.rope().char_to_line(range.end()) - doc.rope().char_to_line(range.start()) + 1;
             t!("status.selected", chars = chars, lines = lines)
         }
     });

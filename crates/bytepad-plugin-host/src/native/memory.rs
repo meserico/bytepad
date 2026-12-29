@@ -34,9 +34,7 @@ pub unsafe fn wide_text(pointer: *const u16) -> String {
         while pointer.add(length).read_unaligned() != 0 {
             length += 1;
         }
-        let units: Vec<u16> = (0..length)
-            .map(|index| pointer.add(index).read_unaligned())
-            .collect();
+        let units: Vec<u16> = (0..length).map(|index| pointer.add(index).read_unaligned()).collect();
         String::from_utf16_lossy(&units)
     }
 }

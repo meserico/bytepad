@@ -1,8 +1,6 @@
 use super::theme;
 use crate::app::{App, Tone};
-use eframe::egui::{
-    self, Align2, CornerRadius, Frame, Margin, Order, RichText, Sense, Stroke, vec2,
-};
+use eframe::egui::{self, Align2, CornerRadius, Frame, Margin, Order, RichText, Sense, Stroke, vec2};
 
 pub fn show(app: &mut App, ctx: &egui::Context) {
     if app.toasts.is_empty() {
@@ -31,10 +29,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         ui.horizontal(|ui| {
                             let (dot, _) = ui.allocate_exact_size(vec2(10.0, 16.0), Sense::hover());
                             ui.painter().circle_filled(dot.center(), 4.0, color);
-                            ui.add(
-                                egui::Label::new(RichText::new(&toast.text).color(theme.text))
-                                    .wrap(),
-                            );
+                            ui.add(egui::Label::new(RichText::new(&toast.text).color(theme.text)).wrap());
                         });
                     })
                     .response

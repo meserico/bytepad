@@ -48,19 +48,10 @@ impl Default for History {
 }
 
 impl History {
-    pub fn record(
-        &mut self,
-        tx: Transaction,
-        before: Selections,
-        after: Selections,
-        kind: EditKind,
-    ) {
+    pub fn record(&mut self, tx: Transaction, before: Selections, after: Selections, kind: EditKind) {
         self.redo.clear();
         self.weight += tx.weight();
-        let breaks_run = tx
-            .changes()
-            .iter()
-            .any(|c| c.inserted().contains(['\n', '\r']));
+        let breaks_run = tx.changes().iter().any(|c| c.inserted().contains(['\n', '\r']));
         let grouped = self.group_depth > 0 && self.group_open;
         let saved = self.saved_id == Some(self.current_id());
         let continues = !self.sealed && !saved && kind != EditKind::Other;
@@ -84,11 +75,7 @@ impl History {
         self.sealed = kind == EditKind::Other || breaks_run;
         while self.weight > self.budget && self.undo.len() > 1 {
             if let Some(step) = self.undo.pop_front() {
-                self.weight -= step
-                    .transactions
-                    .iter()
-                    .map(Transaction::weight)
-                    .sum::<usize>();
+                self.weight -= step.transactions.iter().map(Transaction::weight).sum::<usize>();
             }
         }
     }

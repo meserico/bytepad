@@ -24,10 +24,8 @@ pub enum CloseScope {
 }
 
 pub fn file_name(path: &Path) -> String {
-    path.file_name().map_or_else(
-        || path.display().to_string(),
-        |n| n.to_string_lossy().into_owned(),
-    )
+    path.file_name()
+        .map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
 }
 
 fn is_writable(path: &Path) -> bool {
@@ -70,11 +68,7 @@ impl App {
             pane
         };
         let state = &mut self.panes[pane as usize];
-        let index = if state.tabs.is_empty() {
-            0
-        } else {
-            state.active + 1
-        };
+        let index = if state.tabs.is_empty() { 0 } else { state.active + 1 };
         state.tabs.insert(index, id);
         state.active = usize::MAX;
         self.activate(pane, index);
@@ -108,10 +102,7 @@ impl App {
         let doc = match self.read_document(&path) {
             Ok(doc) => doc,
             Err(error) => {
-                self.toast(
-                    Tone::Error,
-                    t!("error.open", file = path.display(), error = error),
-                );
+                self.toast(Tone::Error, t!("error.open", file = path.display(), error = error));
                 return None;
             }
         };
@@ -149,12 +140,7 @@ impl App {
         Ok(doc)
     }
 
-    pub fn open_targets(
-        &mut self,
-        targets: Vec<FileTarget>,
-        read_only: bool,
-        language: Option<&str>,
-    ) {
+    pub fn open_targets(&mut self, targets: Vec<FileTarget>, read_only: bool, language: Option<&str>) {
         for target in targets {
             if target.path.is_dir() {
                 self.add_folder(target.path);
@@ -175,11 +161,7 @@ impl App {
             };
             let Some(id) = id else { continue };
             if let Some(line) = target.line {
-                self.go_to(
-                    id,
-                    line.saturating_sub(1),
-                    target.column.unwrap_or(1).saturating_sub(1),
-                );
+                self.go_to(id, line.saturating_sub(1), target.column.unwrap_or(1).saturating_sub(1));
             }
             if let Some(language) = language {
                 self.set_language(id, language);
@@ -225,11 +207,7 @@ impl App {
     pub fn directory(&self) -> Option<PathBuf> {
         self.current()
             .and_then(|d| d.doc.path.as_deref()?.parent().map(Path::to_owned))
-            .or_else(|| {
-                self.recent
-                    .first()
-                    .and_then(|p| p.parent().map(Path::to_owned))
-            })
+            .or_else(|| self.recent.first().and_then(|p| p.parent().map(Path::to_owned)))
     }
 
     pub fn save(&mut self, id: DocumentId) -> bool {
@@ -259,8 +237,7 @@ impl App {
                 format!("{}.{extension}", open.doc.title)
             }
         };
-        self.jobs
-            .pick(Purpose::SaveAs(id), self.directory(), Some(name));
+        self.jobs.pick(Purpose::SaveAs(id), self.directory(), Some(name));
     }
 
     pub fn save_to(&mut self, id: DocumentId, path: PathBuf) -> bool {
@@ -283,24 +260,15 @@ impl App {
             let mut backup = path.clone().into_os_string();
             backup.push(".bak");
             if let Err(error) = fs::copy(&path, &backup) {
-                self.toast(
-                    Tone::Error,
-                    t!("error.save", file = path.display(), error = error),
-                );
+                self.toast(Tone::Error, t!("error.save", file = path.display(), error = error));
                 return false;
             }
         }
         if let Err(error) = file::write_atomic(&path, bytes) {
-            self.toast(
-                Tone::Error,
-                t!("error.save", file = path.display(), error = error),
-            );
+            self.toast(Tone::Error, t!("error.save", file = path.display(), error = error));
             return false;
         }
-        let renamed = self
-            .docs
-            .get(&id)
-            .is_some_and(|d| d.doc.path.as_deref() != Some(&path));
+        let renamed = self.docs.get(&id).is_some_and(|d| d.doc.path.as_deref() != Some(&path));
         let first = self
             .docs
             .get(&id)
@@ -347,10 +315,7 @@ impl App {
         for id in ids {
             self.save(id);
         }
-        let untitled = self
-            .docs
-            .values()
-            .find(|d| d.doc.is_modified() && d.doc.path.is_none());
+        let untitled = self.docs.values().find(|d| d.doc.is_modified() && d.doc.path.is_none());
         if let Some(id) = untitled.map(|d| d.doc.id()) {
             self.save_as(id);
         }
@@ -368,10 +333,7 @@ impl App {
                 open.doc.reload(&bytes, encoding);
                 open.doc.stamp = DiskStamp::read(&path).ok();
             }
-            Err(error) => self.toast(
-                Tone::Error,
-                t!("error.open", file = path.display(), error = error),
-            ),
+            Err(error) => self.toast(Tone::Error, t!("error.open", file = path.display(), error = error)),
         }
     }
 
@@ -583,19 +545,13 @@ impl App {
         let pane = self.focused;
         let Some(id) = self.current_id() else { return };
         let other = pane.other();
-        if !clone
-            && self.panes[pane as usize].tabs.len() == 1
-            && self.panes[other as usize].tabs.is_empty()
-        {
+        if !clone && self.panes[pane as usize].tabs.len() == 1 && self.panes[other as usize].tabs.is_empty() {
             return;
         }
         if let Some(open) = self.docs.get_mut(&id) {
             open.doc.copy_view(pane);
         }
-        let existing = self.panes[other as usize]
-            .tabs
-            .iter()
-            .position(|t| *t == id);
+        let existing = self.panes[other as usize].tabs.iter().position(|t| *t == id);
         let index = existing.unwrap_or_else(|| {
             self.panes[other as usize].tabs.push(id);
             self.panes[other as usize].tabs.len() - 1
@@ -646,9 +602,7 @@ impl App {
             }
             match DiskStamp::read(path) {
                 Ok(stamp) if stamp != known => changed.push((doc.id(), Some(stamp))),
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                    changed.push((doc.id(), None))
-                }
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => changed.push((doc.id(), None)),
                 _ => {}
             }
         }
@@ -686,9 +640,7 @@ impl App {
             .docs
             .get(&id)
             .is_some_and(|d| d.doc.encoding.id.starts_with("utf-8"));
-        let grown = (plain && to > from)
-            .then(|| self.read_tail(id, from))
-            .flatten();
+        let grown = (plain && to > from).then(|| self.read_tail(id, from)).flatten();
         match grown {
             Some(added) => {
                 if let Some(open) = self.docs.get_mut(&id) {

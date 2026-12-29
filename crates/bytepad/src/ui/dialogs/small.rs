@@ -82,10 +82,7 @@ pub fn go_to(app: &mut App, ctx: &egui::Context) -> bool {
             ui,
             app,
             &mut mode,
-            &[
-                (GoToMode::Line, t!("goto.line")),
-                (GoToMode::Offset, t!("goto.offset")),
-            ],
+            &[(GoToMode::Line, t!("goto.line")), (GoToMode::Offset, t!("goto.offset"))],
         );
         app.dialogs.small.go_to = mode;
         let Some(open) = app.current() else {
@@ -94,10 +91,7 @@ pub fn go_to(app: &mut App, ctx: &egui::Context) -> bool {
         let id = open.doc.id();
         let head = open.doc.selections(app.focused).primary().head;
         let (current, last) = match mode {
-            GoToMode::Line => (
-                open.doc.caret_line(app.focused) + 1,
-                open.doc.rope().len_lines(),
-            ),
+            GoToMode::Line => (open.doc.caret_line(app.focused) + 1, open.doc.rope().len_lines()),
             GoToMode::Offset => (head, open.doc.len()),
         };
         super::super::muted(ui, t!("goto.range", current = current, last = last));
@@ -106,11 +100,7 @@ pub fn go_to(app: &mut App, ctx: &egui::Context) -> bool {
         let mut keep = true;
         footer(ui, |ui| {
             if primary(ui, app, t!("goto.go"), true) || submit {
-                let mut parts = app
-                    .dialogs
-                    .text
-                    .split([':', ','])
-                    .map(|p| p.trim().parse::<usize>());
+                let mut parts = app.dialogs.text.split([':', ',']).map(|p| p.trim().parse::<usize>());
                 if let Some(Ok(target)) = parts.next() {
                     match mode {
                         GoToMode::Line => {
@@ -211,9 +201,7 @@ fn apply_column(app: &mut App, mode: ColumnMode) {
         } else {
             doc.rope().len_lines() - doc.caret_line(pane)
         };
-        let value = |index: usize| {
-            start.saturating_add(step.saturating_mul((index / repeat.max(1) as usize) as i64))
-        };
+        let value = |index: usize| start.saturating_add(step.saturating_mul((index / repeat.max(1) as usize) as i64));
         let last = value(count.saturating_sub(1));
         let width = if leading_zeros {
             [start, last]
@@ -224,53 +212,44 @@ fn apply_column(app: &mut App, mode: ColumnMode) {
         } else {
             0
         };
-        doc.column_insert(pane, tab_width, |index| {
-            render_number(value(index), radix, width)
-        })
+        doc.column_insert(pane, tab_width, |index| render_number(value(index), radix, width))
     });
 }
 
 pub fn find_characters(app: &mut App, ctx: &egui::Context) -> bool {
-    window(
-        app,
-        ctx,
-        "characters",
-        t!("characters.title"),
-        420.0,
-        |app, ui| {
-            let state = &mut app.dialogs.small;
-            for (label, from, to) in [
-                (t!("characters.ascii"), 0, 127),
-                (t!("characters.non_ascii"), 128, 0x10_FFFF),
-            ] {
-                let active = (state.from, state.to) == (from, to);
-                if ui.radio(active, label).clicked() {
-                    (state.from, state.to) = (from, to);
-                }
+    window(app, ctx, "characters", t!("characters.title"), 420.0, |app, ui| {
+        let state = &mut app.dialogs.small;
+        for (label, from, to) in [
+            (t!("characters.ascii"), 0, 127),
+            (t!("characters.non_ascii"), 128, 0x10_FFFF),
+        ] {
+            let active = (state.from, state.to) == (from, to);
+            if ui.radio(active, label).clicked() {
+                (state.from, state.to) = (from, to);
             }
-            labelled(ui, t!("characters.range"), |ui| {
-                ui.add(DragValue::new(&mut state.from).range(0..=0x10_FFFFu32));
-                ui.label("–");
-                ui.add(DragValue::new(&mut state.to).range(0..=0x10_FFFFu32));
-            });
-            let (from, to) = (state.from, state.to);
-            let mut keep = true;
-            let mut direction = None;
-            footer(ui, |ui| {
-                if primary(ui, app, t!("find.next"), true) {
-                    direction = Some(true);
-                }
-                if secondary(ui, t!("find.previous")) {
-                    direction = Some(false);
-                }
-                keep = !secondary(ui, t!("window.close"));
-            });
-            if let Some(forward) = direction {
-                seek_character(app, from, to, forward);
+        }
+        labelled(ui, t!("characters.range"), |ui| {
+            ui.add(DragValue::new(&mut state.from).range(0..=0x10_FFFFu32));
+            ui.label("–");
+            ui.add(DragValue::new(&mut state.to).range(0..=0x10_FFFFu32));
+        });
+        let (from, to) = (state.from, state.to);
+        let mut keep = true;
+        let mut direction = None;
+        footer(ui, |ui| {
+            if primary(ui, app, t!("find.next"), true) {
+                direction = Some(true);
             }
-            keep
-        },
-    )
+            if secondary(ui, t!("find.previous")) {
+                direction = Some(false);
+            }
+            keep = !secondary(ui, t!("window.close"));
+        });
+        if let Some(forward) = direction {
+            seek_character(app, from, to, forward);
+        }
+        keep
+    })
 }
 
 fn seek_character(app: &mut App, from: u32, to: u32, forward: bool) {
@@ -280,9 +259,7 @@ fn seek_character(app: &mut App, from: u32, to: u32, forward: bool) {
         let rope = doc.rope();
         let found = if forward {
             let start = selection.end();
-            rope.chars_at(start)
-                .position(matches)
-                .map(|offset| start + offset)
+            rope.chars_at(start).position(matches).map(|offset| start + offset)
         } else {
             let mut at = selection.start();
             let mut chars = rope.chars_at(at);
@@ -326,89 +303,66 @@ pub fn rename(app: &mut App, ctx: &egui::Context) -> bool {
 
 pub fn save_macro(app: &mut App, ctx: &egui::Context) -> bool {
     let focus = app.dialogs.focus;
-    window(
-        app,
-        ctx,
-        "save_macro",
-        t!("macro.save_title"),
-        400.0,
-        |app, ui| {
-            let response = text_field(ui, &mut app.dialogs.text, focus);
-            let submit = entered(ui, &response);
-            let name = app.dialogs.text.trim().to_owned();
-            let mut keep = true;
-            footer(ui, |ui| {
-                if (primary(ui, app, t!("prompt.save"), !name.is_empty()) || submit)
-                    && !name.is_empty()
-                {
-                    app.save_macro(name.clone());
-                    keep = false;
-                }
-                keep &= !secondary(ui, t!("prompt.cancel"));
-            });
-            keep
-        },
-    )
+    window(app, ctx, "save_macro", t!("macro.save_title"), 400.0, |app, ui| {
+        let response = text_field(ui, &mut app.dialogs.text, focus);
+        let submit = entered(ui, &response);
+        let name = app.dialogs.text.trim().to_owned();
+        let mut keep = true;
+        footer(ui, |ui| {
+            if (primary(ui, app, t!("prompt.save"), !name.is_empty()) || submit) && !name.is_empty() {
+                app.save_macro(name.clone());
+                keep = false;
+            }
+            keep &= !secondary(ui, t!("prompt.cancel"));
+        });
+        keep
+    })
 }
 
 pub fn repeat_macro(app: &mut App, ctx: &egui::Context) -> bool {
-    window(
-        app,
-        ctx,
-        "repeat_macro",
-        t!("macro.repeat_title"),
-        420.0,
-        |app, ui| {
-            let names: Vec<String> = app.automation.macros.keys().cloned().collect();
-            let current = t!("macro.current");
-            let chosen = app.dialogs.small.chosen.clone();
-            labelled(ui, t!("macro.which"), |ui| {
-                egui::ComboBox::from_id_salt("macro")
-                    .selected_text(chosen.as_deref().unwrap_or(current))
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut app.dialogs.small.chosen, None, current);
-                        for name in &names {
-                            ui.selectable_value(
-                                &mut app.dialogs.small.chosen,
-                                Some(name.clone()),
-                                name,
-                            );
-                        }
-                    });
-            });
-            let state = &mut app.dialogs.small;
-            labelled(ui, t!("macro.times"), |ui| {
-                ui.add_enabled(
-                    !state.until_end,
-                    DragValue::new(&mut state.times).range(1..=100_000),
-                );
-            });
-            ui.checkbox(&mut state.until_end, t!("macro.until_end"));
-            let (times, until_end) = (state.times, state.until_end);
-            let steps: Vec<Step> = match &app.dialogs.small.chosen {
-                Some(name) => app
-                    .automation
-                    .macros
-                    .get(name)
-                    .map(|m| m.steps.clone())
-                    .unwrap_or_default(),
-                None => app.recorder.steps.clone(),
-            };
-            let mut keep = true;
-            footer(ui, |ui| {
-                if primary(ui, app, t!("macro.run"), !steps.is_empty()) {
-                    if until_end {
-                        app.play_to_end(ctx, &steps);
-                    } else {
-                        app.play(ctx, &steps, times);
+    window(app, ctx, "repeat_macro", t!("macro.repeat_title"), 420.0, |app, ui| {
+        let names: Vec<String> = app.automation.macros.keys().cloned().collect();
+        let current = t!("macro.current");
+        let chosen = app.dialogs.small.chosen.clone();
+        labelled(ui, t!("macro.which"), |ui| {
+            egui::ComboBox::from_id_salt("macro")
+                .selected_text(chosen.as_deref().unwrap_or(current))
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut app.dialogs.small.chosen, None, current);
+                    for name in &names {
+                        ui.selectable_value(&mut app.dialogs.small.chosen, Some(name.clone()), name);
                     }
-                    keep = false;
+                });
+        });
+        let state = &mut app.dialogs.small;
+        labelled(ui, t!("macro.times"), |ui| {
+            ui.add_enabled(!state.until_end, DragValue::new(&mut state.times).range(1..=100_000));
+        });
+        ui.checkbox(&mut state.until_end, t!("macro.until_end"));
+        let (times, until_end) = (state.times, state.until_end);
+        let steps: Vec<Step> = match &app.dialogs.small.chosen {
+            Some(name) => app
+                .automation
+                .macros
+                .get(name)
+                .map(|m| m.steps.clone())
+                .unwrap_or_default(),
+            None => app.recorder.steps.clone(),
+        };
+        let mut keep = true;
+        footer(ui, |ui| {
+            if primary(ui, app, t!("macro.run"), !steps.is_empty()) {
+                if until_end {
+                    app.play_to_end(ctx, &steps);
+                } else {
+                    app.play(ctx, &steps, times);
                 }
-                keep &= !secondary(ui, t!("prompt.cancel"));
-            });
-            keep
-        },
-    )
+                keep = false;
+            }
+            keep &= !secondary(ui, t!("prompt.cancel"));
+        });
+        keep
+    })
 }
 
 pub fn run(app: &mut App, ctx: &egui::Context) -> bool {
@@ -419,9 +373,7 @@ pub fn run(app: &mut App, ctx: &egui::Context) -> bool {
         super::super::muted(ui, t!("run.variables"));
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
-            for name in [
-                "file", "dir", "name", "stem", "ext", "word", "line", "column",
-            ] {
+            for name in ["file", "dir", "name", "stem", "ext", "word", "line", "column"] {
                 let variable = format!("${{{name}}}");
                 if ui
                     .small_button(&variable)
@@ -440,9 +392,7 @@ pub fn run(app: &mut App, ctx: &egui::Context) -> bool {
         let name = app.dialogs.small.name.trim().to_owned();
         let mut keep = true;
         footer(ui, |ui| {
-            if (primary(ui, app, t!("run.run"), !command.is_empty()) || submit)
-                && !command.is_empty()
-            {
+            if (primary(ui, app, t!("run.run"), !command.is_empty()) || submit) && !command.is_empty() {
                 app.launch(&command);
                 keep = false;
             }
@@ -471,101 +421,92 @@ pub fn run(app: &mut App, ctx: &egui::Context) -> bool {
 
 pub fn palette(app: &mut App, ctx: &egui::Context) -> bool {
     let focus = app.dialogs.focus;
-    window(
-        app,
-        ctx,
-        "palette",
-        t!("palette.title"),
-        560.0,
-        |app, ui| {
-            let (up, down, enter) = ui.input_mut(|i| {
-                let none = egui::Modifiers::NONE;
+    window(app, ctx, "palette", t!("palette.title"), 560.0, |app, ui| {
+        let (up, down, enter) = ui.input_mut(|i| {
+            let none = egui::Modifiers::NONE;
+            (
+                i.consume_key(none, Key::ArrowUp),
+                i.consume_key(none, Key::ArrowDown),
+                i.key_pressed(Key::Enter),
+            )
+        });
+        let response = text_field(ui, &mut app.dialogs.text, focus);
+        if response.changed() {
+            app.dialogs.small.selected = 0;
+        }
+        let wanted: Vec<String> = app
+            .dialogs
+            .text
+            .to_lowercase()
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect();
+        let mut entries: Vec<(String, String, Command)> = Action::ALL
+            .iter()
+            .filter(|a| app.is_enabled(**a) && **a != Action::CommandPalette)
+            .map(|a| {
+                let hint = app.shortcut(*a).map(|s| s.label()).unwrap_or_default();
                 (
-                    i.consume_key(none, Key::ArrowUp),
-                    i.consume_key(none, Key::ArrowDown),
-                    i.key_pressed(Key::Enter),
+                    format!("{}: {}", a.group().label(), a.label().trim_end_matches('…')),
+                    hint,
+                    Command::Action(*a),
                 )
-            });
-            let response = text_field(ui, &mut app.dialogs.text, focus);
-            if response.changed() {
-                app.dialogs.small.selected = 0;
-            }
-            let wanted: Vec<String> = app
-                .dialogs
-                .text
-                .to_lowercase()
-                .split_whitespace()
-                .map(str::to_owned)
-                .collect();
-            let mut entries: Vec<(String, String, Command)> = Action::ALL
-                .iter()
-                .filter(|a| app.is_enabled(**a) && **a != Action::CommandPalette)
-                .map(|a| {
-                    let hint = app.shortcut(*a).map(|s| s.label()).unwrap_or_default();
-                    (
-                        format!("{}: {}", a.group().label(), a.label().trim_end_matches('…')),
-                        hint,
-                        Command::Action(*a),
-                    )
-                })
-                .collect();
-            if !wanted.is_empty() {
-                let language = crate::command::Group::Language.label();
-                entries.extend(app.registry.ids().into_iter().map(|l| {
-                    (
-                        format!("{language}: {}", l.name),
-                        String::new(),
-                        Command::SetLanguage(l.id),
-                    )
-                }));
-            }
-            entries.retain(|(label, _, _)| {
-                let label = label.to_lowercase();
-                wanted.iter().all(|w| label.contains(w.as_str()))
-            });
-            let count = entries.len().max(1);
-            let selected = &mut app.dialogs.small.selected;
-            if down {
-                *selected = (*selected + 1) % count;
-            }
-            if up {
-                *selected = (*selected + count - 1) % count;
-            }
-            let selected = *selected;
-            let mut chosen = (enter && !entries.is_empty()).then_some(selected);
-            ui.add_space(6.0);
-            ui.spacing_mut().item_spacing.y = 0.0;
-            let mut area = ScrollArea::vertical()
-                .max_height(360.0)
-                .auto_shrink([false, true]);
-            if up || down || response.changed() {
-                area = area.vertical_scroll_offset((selected as f32 - 6.0).max(0.0) * 25.0);
-            }
-            area.show_rows(ui, 25.0, entries.len(), |ui, range| {
-                for index in range {
-                    let (label, hint, _) = &entries[index];
-                    let row = Row {
-                        depth: 0,
-                        icon: None,
-                        arrow: None,
-                        text: label,
-                        detail: hint,
-                        selected: index == selected,
-                    };
-                    if row.show(app, ui).clicked() {
-                        chosen = Some(index);
-                    }
+            })
+            .collect();
+        if !wanted.is_empty() {
+            let language = crate::command::Group::Language.label();
+            entries.extend(app.registry.ids().into_iter().map(|l| {
+                (
+                    format!("{language}: {}", l.name),
+                    String::new(),
+                    Command::SetLanguage(l.id),
+                )
+            }));
+        }
+        entries.retain(|(label, _, _)| {
+            let label = label.to_lowercase();
+            wanted.iter().all(|w| label.contains(w.as_str()))
+        });
+        let count = entries.len().max(1);
+        let selected = &mut app.dialogs.small.selected;
+        if down {
+            *selected = (*selected + 1) % count;
+        }
+        if up {
+            *selected = (*selected + count - 1) % count;
+        }
+        let selected = *selected;
+        let mut chosen = (enter && !entries.is_empty()).then_some(selected);
+        ui.add_space(6.0);
+        ui.spacing_mut().item_spacing.y = 0.0;
+        let mut area = ScrollArea::vertical().max_height(360.0).auto_shrink([false, true]);
+        if up || down || response.changed() {
+            area = area.vertical_scroll_offset((selected as f32 - 6.0).max(0.0) * 25.0);
+        }
+        area.show_rows(ui, 25.0, entries.len(), |ui, range| {
+            for index in range {
+                let (label, hint, _) = &entries[index];
+                let row = Row {
+                    depth: 0,
+                    icon: None,
+                    arrow: None,
+                    text: label,
+                    detail: hint,
+                    selected: index == selected,
+                };
+                if row.show(app, ui).clicked() {
+                    chosen = Some(index);
                 }
-            });
-            let Some((_, _, command)) = chosen.and_then(|i| entries.into_iter().nth(i)) else {
-                return true;
-            };
-            app.dialogs.current = None;
-            app.focus_editor = true;
-            app.run(ctx, command);
-            false
-        },
-    )
+            }
+        });
+        let Some((_, _, command)) = chosen.and_then(|i| entries.into_iter().nth(i)) else {
+            return true;
+        };
+        app.dialogs.current = None;
+        app.focus_editor = true;
+        app.run(ctx, command);
+        false
+    })
 }
 
 pub fn word_count(content: &str) -> usize {

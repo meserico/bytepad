@@ -14,9 +14,7 @@ use super::{
 use crate::app::App;
 use bytepad_core::document::DocumentId;
 use bytepad_i18n::t;
-use eframe::egui::{
-    self, Align, Align2, Button, CornerRadius, Frame, Layout, Margin, RichText, Stroke, Ui, vec2,
-};
+use eframe::egui::{self, Align, Align2, Button, CornerRadius, Frame, Layout, Margin, RichText, Stroke, Ui, vec2};
 use std::path::PathBuf;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -118,9 +116,7 @@ pub fn window(
         .resizable(false)
         .collapsible(false)
         .frame(frame)
-        .default_pos(
-            screen.center_top() + vec2(-width / 2.0 - 20.0, (screen.height() * 0.12).max(48.0)),
-        )
+        .default_pos(screen.center_top() + vec2(-width / 2.0 - 20.0, (screen.height() * 0.12).max(48.0)))
         .constrain(true)
         .show(ctx, |ui| {
             ui.set_width(width.min(screen.width() - 60.0));
@@ -162,8 +158,7 @@ pub fn primary(ui: &mut Ui, app: &App, label: &str, enabled: bool) -> bool {
 }
 
 pub fn secondary(ui: &mut Ui, label: &str) -> bool {
-    ui.add(Button::new(label).min_size(vec2(80.0, 30.0)))
-        .clicked()
+    ui.add(Button::new(label).min_size(vec2(80.0, 30.0))).clicked()
 }
 
 pub fn footer(ui: &mut Ui, contents: impl FnOnce(&mut Ui)) {
@@ -178,14 +173,10 @@ pub fn footer(ui: &mut Ui, contents: impl FnOnce(&mut Ui)) {
 pub fn labelled(ui: &mut Ui, label: &str, contents: impl FnOnce(&mut Ui)) {
     ui.horizontal(|ui| {
         let width = (ui.available_width() * 0.36).min(210.0);
-        ui.allocate_ui_with_layout(
-            vec2(width, 28.0),
-            Layout::left_to_right(Align::Center),
-            |ui| {
-                ui.set_min_width(width);
-                ui.add(egui::Label::new(label).wrap());
-            },
-        );
+        ui.allocate_ui_with_layout(vec2(width, 28.0), Layout::left_to_right(Align::Center), |ui| {
+            ui.set_min_width(width);
+            ui.add(egui::Label::new(label).wrap());
+        });
         contents(ui);
     });
 }
@@ -207,11 +198,7 @@ pub fn tabs<T: Copy + PartialEq>(ui: &mut Ui, app: &App, current: &mut T, option
         ui.spacing_mut().item_spacing.x = 4.0;
         for (value, label) in options {
             let active = *current == *value;
-            let text = RichText::new(*label).color(if active {
-                app.theme.accent
-            } else {
-                app.theme.muted
-            });
+            let text = RichText::new(*label).color(if active { app.theme.accent } else { app.theme.muted });
             let fill = if active {
                 app.theme.accent.gamma_multiply(0.16)
             } else {

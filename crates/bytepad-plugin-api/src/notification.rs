@@ -222,9 +222,7 @@ pub fn line_breaks(text: &str) -> usize {
     bytes
         .iter()
         .enumerate()
-        .filter(|&(index, &byte)| {
-            byte == b'\n' || (byte == b'\r' && bytes.get(index + 1) != Some(&b'\n'))
-        })
+        .filter(|&(index, &byte)| byte == b'\n' || (byte == b'\r' && bytes.get(index + 1) != Some(&b'\n')))
         .count()
 }
 
@@ -284,44 +282,22 @@ impl EditorNotification {
             }
             Self::Ready => NativeNotification::host(msg::notify::READY, 0),
             Self::FileBeforeLoad => NativeNotification::host(msg::notify::FILE_BEFORE_LOAD, 0),
-            Self::FileLoadFailed(id) => {
-                NativeNotification::host(msg::notify::FILE_LOAD_FAILED, id.0)
-            }
-            Self::FileBeforeOpen(id) => {
-                NativeNotification::host(msg::notify::FILE_BEFORE_OPEN, id.0)
-            }
+            Self::FileLoadFailed(id) => NativeNotification::host(msg::notify::FILE_LOAD_FAILED, id.0),
+            Self::FileBeforeOpen(id) => NativeNotification::host(msg::notify::FILE_BEFORE_OPEN, id.0),
             Self::FileOpened(id) => NativeNotification::host(msg::notify::FILE_OPENED, id.0),
-            Self::FileBeforeClose(id) => {
-                NativeNotification::host(msg::notify::FILE_BEFORE_CLOSE, id.0)
-            }
+            Self::FileBeforeClose(id) => NativeNotification::host(msg::notify::FILE_BEFORE_CLOSE, id.0),
             Self::FileClosed(id) => NativeNotification::host(msg::notify::FILE_CLOSED, id.0),
-            Self::FileBeforeSave(id) => {
-                NativeNotification::host(msg::notify::FILE_BEFORE_SAVE, id.0)
-            }
+            Self::FileBeforeSave(id) => NativeNotification::host(msg::notify::FILE_BEFORE_SAVE, id.0),
             Self::FileSaved(id) => NativeNotification::host(msg::notify::FILE_SAVED, id.0),
-            Self::FileBeforeRename(id) => {
-                NativeNotification::host(msg::notify::FILE_BEFORE_RENAME, id.0)
-            }
-            Self::FileRenameCancelled(id) => {
-                NativeNotification::host(msg::notify::FILE_RENAME_CANCELLED, id.0)
-            }
+            Self::FileBeforeRename(id) => NativeNotification::host(msg::notify::FILE_BEFORE_RENAME, id.0),
+            Self::FileRenameCancelled(id) => NativeNotification::host(msg::notify::FILE_RENAME_CANCELLED, id.0),
             Self::FileRenamed(id) => NativeNotification::host(msg::notify::FILE_RENAMED, id.0),
-            Self::FileBeforeDelete(id) => {
-                NativeNotification::host(msg::notify::FILE_BEFORE_DELETE, id.0)
-            }
-            Self::FileDeleteFailed(id) => {
-                NativeNotification::host(msg::notify::FILE_DELETE_FAILED, id.0)
-            }
+            Self::FileBeforeDelete(id) => NativeNotification::host(msg::notify::FILE_BEFORE_DELETE, id.0),
+            Self::FileDeleteFailed(id) => NativeNotification::host(msg::notify::FILE_DELETE_FAILED, id.0),
             Self::FileDeleted(id) => NativeNotification::host(msg::notify::FILE_DELETED, id.0),
-            Self::SnapshotLoaded(id) => {
-                NativeNotification::host(msg::notify::SNAPSHOT_LOADED, id.0)
-            }
-            Self::BufferActivated(id) => {
-                NativeNotification::host(msg::notify::BUFFER_ACTIVATED, id.0)
-            }
-            Self::LanguageChanged(id) => {
-                NativeNotification::host(msg::notify::LANGUAGE_CHANGED, id.0)
-            }
+            Self::SnapshotLoaded(id) => NativeNotification::host(msg::notify::SNAPSHOT_LOADED, id.0),
+            Self::BufferActivated(id) => NativeNotification::host(msg::notify::BUFFER_ACTIVATED, id.0),
+            Self::LanguageChanged(id) => NativeNotification::host(msg::notify::LANGUAGE_CHANGED, id.0),
             Self::StylesUpdated(id) => NativeNotification::host(msg::notify::STYLES_UPDATED, id.0),
             Self::ReadOnlyChanged {
                 buffer,
@@ -332,18 +308,12 @@ impl EditorNotification {
                 buffer,
                 u64::from(read_only) | u64::from(dirty) << 1,
             ),
-            Self::DocumentOrderChanged { buffer, index } => NativeNotification::from_buffer(
-                msg::notify::DOCUMENT_ORDER_CHANGED,
-                BufferId(index as u64),
-                buffer.0,
-            ),
-            Self::GloballyModified(id) => {
-                NativeNotification::from_buffer(msg::notify::GLOBALLY_MODIFIED, id, 0)
+            Self::DocumentOrderChanged { buffer, index } => {
+                NativeNotification::from_buffer(msg::notify::DOCUMENT_ORDER_CHANGED, BufferId(index as u64), buffer.0)
             }
+            Self::GloballyModified(id) => NativeNotification::from_buffer(msg::notify::GLOBALLY_MODIFIED, id, 0),
             Self::DarkModeChanged(_) => NativeNotification::host(msg::notify::DARK_MODE_CHANGED, 0),
-            Self::UiLanguageChanged => {
-                NativeNotification::host(msg::notify::UI_LANGUAGE_CHANGED, 0)
-            }
+            Self::UiLanguageChanged => NativeNotification::host(msg::notify::UI_LANGUAGE_CHANGED, 0),
             Self::CommandLine(text) => NativeNotification {
                 text: Some(text.into_bytes()),
                 ..NativeNotification::host(msg::notify::COMMAND_LINE, 0)
@@ -367,15 +337,9 @@ impl EditorNotification {
                 ch: character as i32,
                 ..NativeNotification::view(view, sci::notify::CHAR_ADDED)
             },
-            Self::SavePointReached(view) => {
-                NativeNotification::view(view, sci::notify::SAVE_POINT_REACHED)
-            }
-            Self::SavePointLeft(view) => {
-                NativeNotification::view(view, sci::notify::SAVE_POINT_LEFT)
-            }
-            Self::ReadOnlyEditAttempt(view) => {
-                NativeNotification::view(view, sci::notify::MODIFY_ATTEMPT_READ_ONLY)
-            }
+            Self::SavePointReached(view) => NativeNotification::view(view, sci::notify::SAVE_POINT_REACHED),
+            Self::SavePointLeft(view) => NativeNotification::view(view, sci::notify::SAVE_POINT_LEFT),
+            Self::ReadOnlyEditAttempt(view) => NativeNotification::view(view, sci::notify::MODIFY_ATTEMPT_READ_ONLY),
             Self::DoubleClick {
                 view,
                 position,
@@ -411,18 +375,12 @@ impl EditorNotification {
                 position: position as i64,
                 ..NativeNotification::view(view, sci::notify::CALL_TIP_CLICK)
             },
-            Self::CompletionSelected {
-                view,
-                position,
-                text,
-            } => NativeNotification {
+            Self::CompletionSelected { view, position, text } => NativeNotification {
                 position: position as i64,
                 text: Some(text.into_bytes()),
                 ..NativeNotification::view(view, sci::notify::COMPLETION_SELECTION)
             },
-            Self::CompletionCancelled(view) => {
-                NativeNotification::view(view, sci::notify::COMPLETION_CANCELLED)
-            }
+            Self::CompletionCancelled(view) => NativeNotification::view(view, sci::notify::COMPLETION_CANCELLED),
             Self::UserListSelected {
                 view,
                 list,

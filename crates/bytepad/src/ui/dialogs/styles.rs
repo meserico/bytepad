@@ -51,12 +51,7 @@ pub fn label(style: Style) -> &'static str {
     })
 }
 
-fn color_row(
-    ui: &mut egui::Ui,
-    title: &str,
-    current: Color32,
-    custom: &mut Option<[u8; 3]>,
-) -> bool {
+fn color_row(ui: &mut egui::Ui, title: &str, current: Color32, custom: &mut Option<[u8; 3]>) -> bool {
     let mut changed = false;
     labelled(ui, title, |ui| {
         let mut rgb = custom.unwrap_or([current.r(), current.g(), current.b()]);
@@ -75,17 +70,12 @@ fn color_row(
 pub fn show(app: &mut App, ctx: &egui::Context) -> bool {
     window(app, ctx, "styles", t!("style.title"), 620.0, |app, ui| {
         labelled(ui, t!("menu.theme"), |ui| {
-            let current = theme::list()
-                .find(|t| t.0 == app.settings.theme)
-                .map_or("", |t| t.1);
+            let current = theme::list().find(|t| t.0 == app.settings.theme).map_or("", |t| t.1);
             egui::ComboBox::from_id_salt("theme")
                 .selected_text(current)
                 .show_ui(ui, |ui| {
                     for (id, name, _) in theme::list() {
-                        if ui
-                            .selectable_label(app.settings.theme == id, name)
-                            .clicked()
-                        {
+                        if ui.selectable_label(app.settings.theme == id, name).clicked() {
                             app.run(ctx, Command::SetTheme(id.into()));
                         }
                     }
@@ -121,15 +111,9 @@ pub fn show(app: &mut App, ctx: &egui::Context) -> bool {
                 let token = app.theme.token(style);
                 super::super::heading(ui, label(style));
                 ui.add_space(6.0);
-                let mut entry: StyleOverride =
-                    overrides.get(style.key()).cloned().unwrap_or_default();
+                let mut entry: StyleOverride = overrides.get(style.key()).cloned().unwrap_or_default();
                 changed |= color_row(ui, t!("style.foreground"), token.color, &mut entry.color);
-                changed |= color_row(
-                    ui,
-                    t!("style.background"),
-                    app.theme.editor,
-                    &mut entry.background,
-                );
+                changed |= color_row(ui, t!("style.background"), app.theme.editor, &mut entry.background);
                 for (title, value, field) in [
                     (t!("style.bold"), token.bold, &mut entry.bold),
                     (t!("style.italic"), token.italic, &mut entry.italic),

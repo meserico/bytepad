@@ -22,9 +22,7 @@ pub fn translate(event: &Event, page: usize, wrap: bool) -> Option<EditorEvent> 
             (!text.is_empty()).then_some(EditorEvent::Step(Step::Type(text)))
         }
         Event::Ime(ImeEvent::Preedit { text, .. }) => Some(EditorEvent::Preedit(text.clone())),
-        Event::Paste(text) | Event::MiddleClickPaste { text, .. } => {
-            Some(EditorEvent::Step(Step::Paste(text.clone())))
-        }
+        Event::Paste(text) | Event::MiddleClickPaste { text, .. } => Some(EditorEvent::Step(Step::Paste(text.clone()))),
         Event::Cut => Some(EditorEvent::Cut),
         Event::Copy => Some(EditorEvent::Copy),
         Event::Key {
@@ -40,11 +38,7 @@ pub fn translate(event: &Event, page: usize, wrap: bool) -> Option<EditorEvent> 
 fn translate_key(key: Key, modifiers: Modifiers, page: usize, wrap: bool) -> Option<EditorEvent> {
     let mac = cfg!(target_os = "macos");
     let extend = modifiers.shift;
-    let word = if mac {
-        modifiers.alt
-    } else {
-        modifiers.command
-    };
+    let word = if mac { modifiers.alt } else { modifiers.command };
     let line = mac && modifiers.command;
     let step = |motion| Some(EditorEvent::Step(Step::Move { motion, extend }));
     let delete = |step| Some(EditorEvent::Step(Step::Delete(step)));
@@ -74,11 +68,7 @@ fn translate_key(key: Key, modifiers: Modifiers, page: usize, wrap: bool) -> Opt
         Key::ArrowUp if line => step(Motion::DocumentStart),
         Key::ArrowDown if line => step(Motion::DocumentEnd),
         Key::ArrowLeft => step(if word { Motion::WordLeft } else { Motion::Left }),
-        Key::ArrowRight => step(if word {
-            Motion::WordRight
-        } else {
-            Motion::Right
-        }),
+        Key::ArrowRight => step(if word { Motion::WordRight } else { Motion::Right }),
         Key::ArrowUp if modifiers.command => Some(EditorEvent::Scroll(-1)),
         Key::ArrowDown if modifiers.command => Some(EditorEvent::Scroll(1)),
         Key::ArrowUp if wrap => Some(EditorEvent::VisualMove { rows: -1, extend }),
@@ -103,12 +93,8 @@ fn translate_key(key: Key, modifiers: Modifiers, page: usize, wrap: bool) -> Opt
         Key::End => step(Motion::LineEnd),
         Key::OpenBracket if modifiers.command => step(Motion::ParagraphUp),
         Key::CloseBracket if modifiers.command => step(Motion::ParagraphDown),
-        Key::Backspace if modifiers.command && modifiers.shift || line => {
-            delete(DeleteStep::ToLineStart)
-        }
-        Key::Delete if modifiers.command && modifiers.shift || line => {
-            delete(DeleteStep::ToLineEnd)
-        }
+        Key::Backspace if modifiers.command && modifiers.shift || line => delete(DeleteStep::ToLineStart),
+        Key::Delete if modifiers.command && modifiers.shift || line => delete(DeleteStep::ToLineEnd),
         Key::Backspace => delete(if word {
             DeleteStep::WordBackward
         } else {
@@ -119,12 +105,8 @@ fn translate_key(key: Key, modifiers: Modifiers, page: usize, wrap: bool) -> Opt
         } else {
             DeleteStep::Forward
         }),
-        Key::Enter if !modifiers.command && !modifiers.alt => {
-            Some(EditorEvent::Step(Step::NewLine))
-        }
-        Key::Tab if !modifiers.command && !modifiers.alt => {
-            Some(EditorEvent::Step(Step::Tab { back: extend }))
-        }
+        Key::Enter if !modifiers.command && !modifiers.alt => Some(EditorEvent::Step(Step::NewLine)),
+        Key::Tab if !modifiers.command && !modifiers.alt => Some(EditorEvent::Step(Step::Tab { back: extend })),
         Key::Escape => Some(EditorEvent::Escape),
         _ => None,
     }

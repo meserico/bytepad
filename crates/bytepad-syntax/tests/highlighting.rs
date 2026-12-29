@@ -480,11 +480,7 @@ fn other_languages() {
     check(
         "cobol",
         "000100* note\n       MOVE \"A\" TO X.",
-        &[
-            (0, "note", Comment),
-            (1, "MOVE", Keyword),
-            (1, "\"A\"", String),
-        ],
+        &[(0, "note", Comment), (1, "MOVE", Keyword), (1, "\"A\"", String)],
     );
     check(
         "vhdl",
@@ -607,11 +603,7 @@ fn other_languages() {
     check(
         "zig",
         "const a = @import(\"std\"); // c\n\\\\raw \" text",
-        &[
-            (0, "const", Keyword),
-            (0, "@import", Builtin),
-            (1, "text", String),
-        ],
+        &[(0, "const", Keyword), (0, "@import", Builtin), (1, "text", String)],
     );
     check(
         "ansi",

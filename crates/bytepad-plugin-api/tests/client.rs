@@ -8,12 +8,11 @@ use std::time::{Duration, Instant};
 
 use bytepad_plugin_api::pe::Machine;
 use bytepad_plugin_api::protocol::{
-    ClientMessage, HostMessage, PROTOCOL_VERSION, PluginCommand, PluginInfo, Reply, Request,
-    Target, read_message, write_message,
+    ClientMessage, HostMessage, PROTOCOL_VERSION, PluginCommand, PluginInfo, Reply, Request, Target, read_message,
+    write_message,
 };
 use bytepad_plugin_api::{
-    BufferId, CommandId, EditorNotification, HostConfig, PluginClient, PluginEvent,
-    host_messages as msg, sci,
+    BufferId, CommandId, EditorNotification, HostConfig, PluginClient, PluginEvent, host_messages as msg, sci,
 };
 use support::FakeEditor;
 
@@ -85,9 +84,7 @@ impl MockHost {
     }
 }
 
-fn start(
-    script: impl FnOnce(MockHost) + Send + 'static,
-) -> (PluginClient, JoinHandle<()>, Arc<AtomicUsize>) {
+fn start(script: impl FnOnce(MockHost) + Send + 'static) -> (PluginClient, JoinHandle<()>, Arc<AtomicUsize>) {
     let (input, client_output) = pipe().unwrap();
     let (client_input, output) = pipe().unwrap();
     let host = thread::spawn(move || {
@@ -194,9 +191,7 @@ fn nested_requests_and_notifications_keep_their_order() {
     while editor.documents.len() < 2 {
         client.poll(&mut editor, Duration::from_millis(5));
     }
-    let ticket = client
-        .notify(EditorNotification::FileBeforeSave(BufferId(2)))
-        .unwrap();
+    let ticket = client.notify(EditorNotification::FileBeforeSave(BufferId(2))).unwrap();
     let handled = PluginEvent::NotificationHandled(ticket);
     wait_for(&mut client, &mut editor, |e| *e == handled);
     assert_eq!(editor.doc().text, "trimmed");
@@ -215,9 +210,7 @@ fn a_dying_host_is_reported_with_the_culprit() {
     wait_for(&mut client, &mut editor, |e| *e == PluginEvent::Ready);
     client.run_command(COMMAND);
     host.join().unwrap();
-    let events = wait_for(&mut client, &mut editor, |e| {
-        matches!(e, PluginEvent::Crashed { .. })
-    });
+    let events = wait_for(&mut client, &mut editor, |e| matches!(e, PluginEvent::Crashed { .. }));
     assert!(events.contains(&PluginEvent::Crashed {
         plugin: Some("mock.dll".into())
     }));

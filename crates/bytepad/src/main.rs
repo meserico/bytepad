@@ -42,7 +42,7 @@ fn main() -> eframe::Result {
     if settings.single_window && !secondary && instance::forward(&paths.data, &absolute) {
         return Ok(());
     }
-    let persist = !secondary;
+    let persist = !secondary && !instance::is_running(&paths.data);
     let options = eframe::NativeOptions {
         viewport: ui::window::viewport(
             ViewportBuilder::default()
