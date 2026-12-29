@@ -639,7 +639,7 @@ impl Port<'_> {
                 let now = jiff::Zoned::now();
                 Ok(Response::Time(api::Time {
                     seconds: now.timestamp().as_second(),
-                    millis: now.timestamp().subsec_millisecond().unsigned_abs().into(),
+                    millis: now.timestamp().subsec_millisecond().unsigned_abs(),
                     offset: now.offset().seconds(),
                 }))
             }

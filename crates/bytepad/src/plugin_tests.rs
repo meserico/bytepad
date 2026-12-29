@@ -31,11 +31,8 @@ pub static MODULES: LazyLock<PathBuf> = LazyLock::new(|| {
         "--target-dir",
     ]);
     build.arg(&output).current_dir(root());
-    let only = std::env::var("PLUGIN_ONLY").unwrap_or_default();
     for name in names() {
-        if only.is_empty() || only.split(',').any(|wanted| wanted == name) {
-            build.args(["-p", &name]);
-        }
+        build.args(["-p", &name]);
     }
     assert!(
         build.status().unwrap().success(),
