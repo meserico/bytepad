@@ -9,7 +9,7 @@ use crate::{
 };
 use bytepad_core::document::Pane;
 use bytepad_plugin::{Event, Value, Widget};
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::Harness;
 use std::{
     collections::HashMap,
     fs,
