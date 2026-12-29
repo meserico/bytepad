@@ -21,6 +21,12 @@ cargo run --release -p bytepad
 
 On Linux you need the development packages of `libxkbcommon` and `wayland`.
 
+## Known limits
+
+- Plugins need the bundled host process: native on Windows, through Wine on Linux and macOS. Their panels are floating windows, and plugins that draw in the editor or provide their own lexers are not supported.
+- Interface text in Arabic, Hebrew and Persian reads correctly, but the window layout is not mirrored and the editor area shows right-to-left words in logical order.
+- Printing opens the document in the web browser, ready to print.
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
