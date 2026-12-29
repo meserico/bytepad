@@ -5,51 +5,76 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONUTF8: "1"
 
 jobs:
-  build:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: |
+          version="$(python3 pad-cmd.py version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the Cargo.toml version $version"
+            exit 1
+          fi
+
+  package:
+    needs: version
     strategy:
-      fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, name: linux-x86_64 }
-          - { os: windows-latest, name: windows-x86_64 }
-          - { os: macos-latest, name: macos-arm64 }
+          - { os: ubuntu-22.04, arch: x86_64 }
+          - { os: windows-latest, arch: x86_64 }
+          - { os: macos-latest, arch: arm64 }
+          - { os: macos-latest, arch: x86_64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libgtk-3-dev
-      - run: rustup toolchain install stable --profile minimal -t wasm32-unknown-unknown
-      - run: cargo test --workspace
-      - run: cargo build --release -p bytepad
-      - name: Package
-        shell: bash
-        run: |
-          mkdir -p dist/BytePad
-          case "$RUNNER_OS" in
-            Windows)
-              cp target/release/bytepad.exe dist/BytePad/
-              (cd dist && 7z a ../bytepad-${{ matrix.name }}.zip BytePad) ;;
-            macOS)
-              app=dist/BytePad/BytePad.app/Contents
-              mkdir -p "$app/MacOS"
-              cp packaging/macos/Info.plist "$app/"
-              cp target/release/bytepad "$app/MacOS/"
-              tar -czf bytepad-${{ matrix.name }}.tar.gz -C dist BytePad ;;
-            *)
-              cp target/release/bytepad packaging/linux/bytepad.desktop packaging/linux/bytepad.svg dist/BytePad/
-              tar -czf bytepad-${{ matrix.name }}.tar.gz -C dist BytePad ;;
-          esac
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          name: bytepad-${{ matrix.name }}
-          path: bytepad-${{ matrix.name }}.*
-      - if: startsWith(github.ref, 'refs/tags/')
+          python-version: "3.13"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev
+      - run: rustup toolchain install stable --profile minimal -t wasm32-unknown-unknown
+      - if: "!(runner.os == 'macOS' && matrix.arch == 'x86_64')"
+        run: python pad-cmd.py test
+      - run: python pad-cmd.py package --arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ runner.os }}-${{ matrix.arch }}
+          path: artifacts/BytePad-*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [version, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: python3 pad-cmd.py checksums
+      - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --generate-notes || true
-          gh release upload "$GITHUB_REF_NAME" bytepad-${{ matrix.name }}.* --clobber
+          gh release create "$GITHUB_REF_NAME" artifacts/BytePad-"$VERSION"-* artifacts/SHA256SUMS \
+            --title "BytePad $VERSION" --generate-notes --verify-tag --draft

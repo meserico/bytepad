@@ -13,13 +13,35 @@ A fast, modern text and source code editor for Linux, Windows and macOS, written
 - Light and dark themes with a style configurator, configurable shortcuts and a command palette
 - [Plugins](docs/PLUGINS.md) in a single file for every platform, sandboxed and with explicit permissions
 
-## Build
+## Build and run
+
+You need Rust 1.95 or later and Python 3.11 or later. On Linux also install the development packages of `libxkbcommon` and `wayland`.
+
+Everything goes through `pad-cmd.py`. Run it without arguments for a menu, or with `--help`.
+
+| Command | What it does |
+| --- | --- |
+| `./pad-cmd.py run [files]` | Builds and starts the app |
+| `./pad-cmd.py build [--release]` | Debug or release build |
+| `./pad-cmd.py test [name]` | Runs the tests |
+| `./pad-cmd.py check` | Format, lints and tests, exactly like CI |
+| `./pad-cmd.py plugin [name]` | Builds a plugin of the `plugins` folder |
+| `./pad-cmd.py clean [--all]` | Frees disk space |
+
+On Windows use `python pad-cmd.py`.
+
+## Packages and releases
+
+`./pad-cmd.py package` builds the package for the current system: a `.tar.gz` with an install script on Linux, a `.dmg` on macOS, a portable `.zip` on Windows.
 
 ```sh
-cargo run --release -p bytepad
+./pad-cmd.py bump minor --push   # new version, commit, tag and push
+./pad-cmd.py release             # wait for the packages, then publish
 ```
 
-On Linux you need the development packages of `libxkbcommon` and `wayland`.
+The `vX.Y.Z` tag makes GitHub Actions (`.github/workflows/release.yml`) test and build every package, write their checksums and draft a release. Nothing is public until `release` confirms it.
+
+The packages are not signed by Apple or Microsoft: the first start asks for a confirmation.
 
 ## Known limits
 

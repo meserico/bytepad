@@ -5,9 +5,10 @@
   <key>CFBundleName</key><string>BytePad</string>
   <key>CFBundleIdentifier</key><string>io.github.meserico.bytepad</string>
   <key>CFBundleExecutable</key><string>bytepad</string>
+  <key>CFBundleIconFile</key><string>BytePad</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleVersion</key><string>@VERSION@</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>CFBundleDocumentTypes</key>

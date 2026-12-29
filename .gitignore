@@ -7,3 +7,5 @@
 
 /target/
 *.swp
+/artifacts/
+__pycache__/

@@ -31,9 +31,16 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 
 ## Commands
 
+Builds, tests, packages and releases always go through `pad-cmd.py`, locally and in the workflows. Extend it instead of calling cargo from a workflow or documenting raw cargo commands.
+
 ```sh
-cargo test --workspace
-cargo clippy --workspace --all-targets
-cargo build --profile plugin --target wasm32-unknown-unknown -p text-tools
-cargo run -p bytepad
+./pad-cmd.py run [files]
+./pad-cmd.py build [--release]
+./pad-cmd.py test [name] [-p crate]
+./pad-cmd.py check
+./pad-cmd.py plugin text-tools
+./pad-cmd.py package
+./pad-cmd.py clean [--all]
 ```
+
+Versions, tags and releases (`bump`, `release`) are made only when the user asks for them.
