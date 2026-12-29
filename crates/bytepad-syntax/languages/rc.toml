@@ -1,0 +1,13 @@
+id = "rc"
+name = "Resource script"
+extends = "_preprocessor"
+extensions = "rc rc2 dlg"
+case_sensitive = false
+strings = [{ open = '"', close = '"', doubled = true, escape = '\' }]
+fold.pairs = [{ open = "begin {", close = "end }" }]
+keywords = [
+  { style = "keyword", words = "accelerators autocheckbox autoradiobutton auto3state begin bitmap block caption characteristics checkbox class combobox control ctext cursor defpushbutton dialog dialogex dlginit edittext end exstyle font groupbox html icon iedit language listbox ltext manifest menu menuex menuitem messagetable popup pushbox pushbutton radiobutton rcdata rtext scrollbar separator state3 stringtable style textinclude toolbar value version versioninfo vxd fileversion productversion fileflags fileflagsmask fileos filetype filesubtype" },
+  { style = "attribute", words = "alt ascii checked discardable fixed grayed help impure inactive loadoncall menubarbreak menubreak moveable noinvert preload pure shift virtkey" },
+  { style = "constant", words = "BS_AUTOCHECKBOX DS_CENTER DS_MODALFRAME DS_SETFONT DS_SHELLFONT ES_AUTOHSCROLL ES_MULTILINE ES_READONLY IDC_STATIC IDCANCEL IDOK LANG_ENGLISH LANG_NEUTRAL SUBLANG_DEFAULT SUBLANG_ENGLISH_US WS_BORDER WS_CAPTION WS_CHILD WS_EX_TOPMOST WS_GROUP WS_POPUP WS_SYSMENU WS_TABSTOP WS_THICKFRAME WS_VISIBLE WS_VSCROLL VS_VERSION_INFO" },
+]
+symbols = [{ pattern = '^\s*(\w+)\s+(?:dialog|dialogex|menu|menuex|stringtable|accelerators|icon|bitmap|versioninfo|toolbar)\b', kind = "class" }]

@@ -1,0 +1,10 @@
+id = "v"
+name = "V"
+extends = "_clike"
+extensions = "v vv"
+hints = ['^\s*(?:module\s+\w+\s*$|import\s|fn\s)']
+case_styles = true
+strings = [{ open = "`", close = "`", escape = '\', style = "character" }, { open = "r'", close = "'" }, { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }] }, { open = "'", close = "'", escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }] }]
+rules = [{ pattern = '\$(?:if|else|for|env|embed_file|tmpl)\b', style = "preprocessor" }, { pattern = '^\s*@?\[[a-z_][^\]]*\]\s*$', style = "attribute" }]
+keywords = [{ style = "keyword", next = "function", words = "fn" }, { style = "keyword", next = "type", words = "struct enum interface union type" }, { style = "keyword", words = "as asm assert atomic break const continue defer else for go goto if import in is isreftype lock match module mut or pub return rlock select shared sizeof spawn static typeof unsafe volatile __global __offsetof" }, { style = "type", words = "bool byte char f32 f64 i128 i16 i32 i64 i8 int isize map rune string thread u128 u16 u32 u64 u8 usize voidptr any" }, { style = "constant", words = "true false none nil" }, { style = "builtin", words = "dump eprintln error eprint exit panic print println os" }]
+symbols = [{ pattern = '^\s*(?:pub\s+)?(?:struct|enum|interface|union|type)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:pub\s+)?fn\s+(?:\([^)]*\)\s*)?(\w+)' }]

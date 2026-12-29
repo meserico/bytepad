@@ -1,0 +1,5 @@
+id = "fortran77"
+name = "Fortran (fixed form)"
+extends = "fortran"
+extensions = "f for ftn f77 fpp"
+rules = [{ pattern = '^[cCdD*!].*', style = "comment" }, { pattern = '^\s{5}[^\s0]', style = "preprocessor" }, { pattern = '^\s{0,4}\d{1,5}\b', style = "label" }, { pattern = '^.{72}(.+)$', styles = ["comment"], style = "default" }]

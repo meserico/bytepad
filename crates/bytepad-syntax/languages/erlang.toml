@@ -1,0 +1,19 @@
+id = "erlang"
+name = "Erlang"
+extends = "_hash"
+extensions = "erl hrl escript yrl xrl app.src"
+filenames = "rebar.config"
+first_line = ['^#!.*\bescript\b']
+line_comments = "%"
+member_access = ""
+strings = [{ open = '"', close = '"', escape = '\', multiline = true }, { open = "'", close = "'", escape = '\', style = "constant" }]
+rules = [{ pattern = '^-\s*[a-z]\w*', style = "preprocessor" }, { pattern = '\$(?:\\.|\S)', style = "character" }, { pattern = '\?+\w+', style = "constant" }, { pattern = '\b\d+#[0-9a-zA-Z]+', style = "number" }, { pattern = '#\w+', style = "type" }, { pattern = '\b[A-Z_]\w*', style = "variable" }]
+fold.line_open = ['^[a-z]\w*\(.*->\s*$']
+fold.line_close = ['^\s+.*\.\s*(?:%.*)?$']
+fold.pairs = []
+keywords = [
+  { style = "keyword", words = "after and andalso band begin bnot bor bsl bsr bxor case catch cond div else end fun if let maybe not of or orelse receive rem try when xor" },
+  { style = "constant", words = "true false undefined ok error" },
+  { style = "builtin", words = "abs apply atom_to_binary atom_to_list binary_to_list binary_to_term element erlang exit float gen_server gen_statem hd integer_to_list io io_lib is_atom is_binary is_boolean is_float is_function is_integer is_list is_map is_number is_pid is_tuple length link list_to_atom list_to_binary list_to_integer list_to_tuple lists make_ref map_size maps monitor node now process_flag proplists put register round self send setelement size spawn spawn_link string supervisor term_to_binary throw timer tl trunc tuple_size tuple_to_list unlink whereis" },
+]
+symbols = [{ pattern = '''^([a-z]\w*|'[^']+')\(.*->''' }]

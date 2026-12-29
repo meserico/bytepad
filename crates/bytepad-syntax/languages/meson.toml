@@ -1,0 +1,9 @@
+id = "meson"
+name = "Meson"
+extends = "_hash"
+filenames = "meson.build meson_options.txt meson.options"
+strings = [{ open = "f'''", close = "'''", multiline = true }, { open = "'''", close = "'''", multiline = true }, { open = "'", close = "'", escape = '\', inner = [{ pattern = '@\w+@', style = "variable" }] }]
+fold.pairs = [{ open = "if foreach", middle = "elif else", close = "endif endforeach" }, { open = "( [ {", close = ") ] }" }]
+rules = [{ pattern = '\b(\w+)\s*:', styles = ["attribute"], lookahead = true }]
+keywords = [{ style = "keyword", words = "and break continue elif else endforeach endif foreach if in not or" }, { style = "constant", words = "true false" }, { style = "variable", words = "meson build_machine host_machine target_machine" }, { style = "builtin", words = "add_global_arguments add_languages add_project_arguments add_project_link_arguments assert benchmark both_libraries build_target configuration_data configure_file custom_target declare_dependency dependency disabler environment error executable files find_program generator get_option get_variable gettext import include_directories install_data install_headers install_man install_subdir is_disabler is_variable jar join_paths library message option project range run_command run_target set_variable shared_library shared_module static_library structured_sources subdir subproject summary test vcs_tag warning" }]
+symbols = [{ pattern = '''^\s*(?:\w+\s*=\s*)?(?:executable|library|shared_library|static_library|custom_target)\s*\(\s*'([^']+)''' , kind = "other" }]

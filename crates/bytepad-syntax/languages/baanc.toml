@@ -1,0 +1,20 @@
+id = "baanc"
+name = "BaanC"
+extensions = "bc cln"
+case_sensitive = false
+calls = true
+line_comments = "|"
+word_chars = "."
+operators = "+ - * / = < > & \\ : ; , ( ) [ ] { }"
+strings = [{ open = '"', close = '"', doubled = true }]
+rules = [{ pattern = '^\s*#\w+', style = "preprocessor" }, { pattern = '^\s*(?:declaration|functions|before\.program|after\.program|on\.error|field\.\S+|zoom\.from\.\S+|choice\.\S+|group\.\d+|main\.table\.io|form\.\S+)\s*:', style = "heading" }]
+fold.pairs = [{ open = "{", close = "}" }]
+fold.line_open = ['^\s*(?:if|for|while|repeat|selectdo|select|on\s+case|else)\b']
+fold.line_close = ['^\s*(?:endif|endfor|endwhile|until|endselect|endcase|else)\b']
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", words = "and as asc bind break by case continue default desc dllusage else empty endcase enddllusage endfor endif endselect endwhile eq extern for from functionusage group having if in inrange le like lt ge gt mod ne next not on or order prepared ref reference refers repeat return row select selectbind selectdo selectempty selecteos selecterror selectnotfound set stop then to unref until update use whererep wherebind wherebefore where while with" },
+  { style = "type", words = "bitset boolean common const domain double fixed long multibyte static string table void" },
+  { style = "constant", words = "true false" },
+]
+symbols = [{ pattern = '^\s*function\s+(?:extern\s+)?(?:\w+\s+)?([\w.]+)\s*\(' }]

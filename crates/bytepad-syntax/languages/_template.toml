@@ -1,0 +1,15 @@
+id = "_template"
+name = "Template expressions"
+extends = "_hash"
+line_comments = ""
+fold.pairs = []
+keywords = [
+  { style = "keyword", words = """
+    if elif elseif else endif for endfor in is not and or block endblock extends include import from macro endmacro call endcall set endset filter endfilter with endwith without context autoescape endautoescape raw endraw verbatim endverbatim do trans endtrans pluralize apply endapply embed endembed use only as
+    matches starts ends unless each log lookup this else endcomment comment load url static csrf_token now cycle empty ignore missing recursive scoped assign capture endcapture case when endcase render paginate endpaginate tablerow liquid""" },
+  { style = "constant", words = "true false none null True False None nil undefined" },
+  { style = "variable", words = "loop self super forloop varargs kwargs caller app block parent root index first last key" },
+  { style = "builtin", words = """
+    abs attr batch capitalize center default dictsort escape filesizeformat first float forceescape format groupby indent int items join last length list lower map max min pprint random reject rejectattr replace reverse round safe select selectattr slice sort string striptags sum title tojson trim truncate unique upper urlencode urlize
+    wordcount wordwrap xmlattr date number_format json_encode keys merge nl2br split e path asset dump range cycler joiner namespace defined divisibleby even odd iterable mapping sequence add date_format pluralize yesno linebreaks""" },
+]

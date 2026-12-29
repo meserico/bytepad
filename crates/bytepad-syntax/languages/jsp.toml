@@ -1,0 +1,11 @@
+id = "jsp"
+name = "JSP"
+extends = "html"
+extensions = "jsp jspx jspf tag tagx"
+first_line = ['^\s*<%@\s*(?:page|taglib)\b']
+embedded = [
+  { open = '<%--', close = '--%>', style = "comment", body_style = "comment", anywhere = true },
+  { open = '<%[@!=]?', close = '%>', language = "java", anywhere = true },
+  { open = '[$#]\{', close = '\}', language = "java", style = "operator", anywhere = true },
+]
+keywords = [{ style = "tag", words = "jsp:include jsp:forward jsp:param jsp:useBean jsp:setProperty jsp:getProperty jsp:plugin c:if c:forEach c:choose c:when c:otherwise c:out c:set c:url fmt:message" }]

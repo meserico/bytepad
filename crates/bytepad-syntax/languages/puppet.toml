@@ -1,0 +1,10 @@
+id = "puppet"
+name = "Puppet"
+extends = "_hash"
+extensions = "pp epp"
+hints = ['^\s*(?:#|class\s+[\w:]+|node\b|define\b|include\b)']
+fold.pairs = [{ open = "{", close = "}" }]
+strings = [{ open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$\w+', style = "variable" }] }, { open = "'", close = "'", escape = '\', multiline = true }]
+rules = [{ pattern = '\$(?:::)?\w+(?:::\w+)*', style = "variable" }, { pattern = '\b(\w+)\s*=>', styles = ["attribute"], lookahead = true }, { pattern = '\b(\w+(?:::\w+)*)\s*\{\s*(?:[^}]*:|$)', styles = ["type"], lookahead = true }]
+keywords = [{ style = "keyword", next = "type", words = "class define node inherits" }, { style = "keyword", words = "and application case consumes default else elsif function if import in or produces site type undef unless" }, { style = "type", words = "cron exec file group host mount notify package resources schedule service ssh_authorized_key tidy user yumrepo String Integer Boolean Array Hash Optional Enum" }, { style = "constant", words = "true false present absent running stopped latest installed" }, { style = "builtin", words = "alert contain create_resources crit debug defined each err epp fail filter hiera include info lookup map notice realize require split tag template versioncmp warning" }]
+symbols = [{ pattern = '^\s*(?:class|define|node)\s+([\w:.-]+)', kind = "class" }]

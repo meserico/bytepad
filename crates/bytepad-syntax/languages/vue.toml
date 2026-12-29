@@ -1,0 +1,8 @@
+id = "vue"
+name = "Vue"
+extends = "html"
+extensions = "vue"
+embedded = [
+  { open = '\{\{', close = '\}\}', language = "javascript", style = "operator" },
+]
+keywords = [{ style = "attribute", words = "v-if v-else v-else-if v-for v-show v-model v-bind v-on v-slot v-html v-text v-once v-memo v-pre v-cloak setup scoped" }, { style = "tag", words = "transition transition-group keep-alive teleport suspense component router-link router-view" }]

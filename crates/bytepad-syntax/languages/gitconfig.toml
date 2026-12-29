@@ -1,0 +1,6 @@
+id = "gitconfig"
+name = "Git config"
+extends = "ini"
+extensions = "gitconfig"
+filenames = ".gitconfig .gitmodules"
+

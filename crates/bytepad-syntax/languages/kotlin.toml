@@ -1,0 +1,26 @@
+id = "kotlin"
+name = "Kotlin"
+extends = "_clike"
+extensions = "kt kts"
+case_styles = true
+block_comments = [{ open = "/*", close = "*/", nested = true }, { open = "/**", close = "*/", style = "doc_comment" }]
+strings = [
+  { open = '"""', close = '"""', multiline = true, interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = '"', close = '"', escape = '\', interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = "'", close = "'", escape = '\', style = "character" },
+]
+rules = [{ pattern = '@(?:file:|get:|set:|field:|param:)?[A-Za-z_][\w.]*', style = "attribute" }]
+keywords = [
+  { style = "keyword", next = "function", words = "fun" },
+  { style = "keyword", next = "type", words = "class interface object typealias" },
+  { style = "keyword", words = """
+    abstract actual annotation as break by catch companion const constructor continue crossinline data delegate do dynamic else enum expect external final finally for get if import in infix init inline inner internal is it lateinit noinline open operator out
+    override package private protected public reified return sealed set super suspend tailrec this throw try typeof val value var vararg when where while""" },
+  { style = "type", words = "Any Array Boolean BooleanArray Byte ByteArray Char CharArray CharSequence Collection Comparable Double DoubleArray Exception Float Flow Int IntArray IntRange Iterable Job List Long Map MutableList MutableMap MutableSet MutableStateFlow Nothing Number Pair Regex Result Sequence Set Short StateFlow String StringBuilder Throwable Triple UByte UInt ULong UShort Unit" },
+  { style = "constant", words = "true false null" },
+  { style = "builtin", words = "also apply arrayOf arrayListOf async buildList buildString check checkNotNull coroutineScope delay emptyList emptyMap emptySet error filter flatMap fold forEach groupBy hashMapOf intArrayOf launch lazy let listOf listOfNotNull map mapOf maxOf minOf mutableListOf mutableMapOf mutableSetOf print println readLine readln repeat require requireNotNull run runBlocking runCatching sequence setOf sortedBy sumOf synchronized takeIf takeUnless to toList until use with withContext" },
+]
+symbols = [
+  { pattern = '^\s*(?:[a-z]+\s+)*(?:class|interface|object)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:[a-z]+\s+)*fun\s+(?:<[^>]*>\s*)?([\w.<>?]+)\s*\(' },
+]

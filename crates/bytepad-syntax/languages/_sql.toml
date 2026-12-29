@@ -1,0 +1,23 @@
+id = "_sql"
+name = "SQL base"
+case_sensitive = false
+calls = true
+line_comments = "--"
+operators = "+ - * / % = < > ! ~ | & ^ ; , . ( ) [ ] : @"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = "'", close = "'", doubled = true, multiline = true }, { open = '"', close = '"', doubled = true, style = "variable" }]
+fold.pairs = [{ open = "( begin case", close = ") end" }]
+keywords = [
+  { style = "keyword", words = """
+    add all alter analyze and any as asc authorization before begin between both by cascade case check close collate column commit constraint continue create cross cube current cursor database deallocate declare default deferrable deferred delete desc describe distinct do drop each else elseif end escape except exec execute exists explain external
+    fetch first following for foreign from full function generated global go goto grant group grouping handler having identity if ignore immediate in index initially inner insert instead intersect into is isolation join key last lateral leading left level like limit local lock loop materialized merge minus natural new next no not nowait null nulls of off offset old
+    on only open option or order out outer over partition percent plan preceding prepare primary prior privileges procedure public range read recursive references release rename repeat replace restrict return returning returns revoke right role rollback rollup row rows savepoint schema select sequence session set sets some start table tablespace temporary then
+    ties to top trailing transaction trigger truncate type unbounded union unique unlock until update usage use user using values view virtual when where while window with within without work""" },
+  { style = "type", words = "array bigint binary bit blob bool boolean char character clob date datetime dec decimal double float int integer interval json long money national nchar numeric nvarchar precision real rowid smallint text time timestamp timestamptz tinyint uuid varbinary varchar varying xml year zone" },
+  { style = "constant", words = "true false unknown current_date current_time current_timestamp current_user session_user" },
+  { style = "builtin", words = "abs avg cast ceil ceiling char_length coalesce concat convert corr count cume_dist dense_rank exp extract first_value floor greatest lag last_value lead least length ln log lower lpad ltrim max min mod now nth_value ntile nullif overlay percent_rank position power rank round row_number rpad rtrim sign sqrt stddev substr substring sum trim upper variance" },
+]
+symbols = [
+  { pattern = '(?i)^\s*create\s+(?:or\s+(?:replace|alter)\s+)?(?:(?:temp|temporary|global|unlogged|virtual|materialized)\s+)*(?:table|view|type)\s+(?:if\s+not\s+exists\s+)?([\w."\[\]`]+)', kind = "class" },
+  { pattern = '(?i)^\s*(?:create\s+(?:or\s+(?:replace|alter)\s+)?)(?:\w+\s*=\s*\S+\s+)?(?:function|procedure|trigger|package(?:\s+body)?)\s+([\w."\[\]`]+)' },
+]

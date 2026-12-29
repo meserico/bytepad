@@ -1,0 +1,12 @@
+id = "scss"
+name = "SCSS"
+extends = "css"
+extensions = "scss"
+line_comments = "//"
+rules = [
+  { pattern = '\$[\w-]+', style = "variable" },
+  { pattern = '%[A-Za-z][\w-]*', style = "type" },
+  { pattern = '#\{[^}]*\}', style = "escape" },
+  { pattern = '&(?:[\w-]+)?', style = "keyword2" },
+]
+keywords = [{ style = "builtin", words = "adjust-color change-color darken lighten desaturate saturate mix percentage map-get map-merge map-keys map-values nth length append join index if unquote quote type-of unit unitless math selector null true false through in as with using" }]

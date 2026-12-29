@@ -1,0 +1,19 @@
+id = "structured-text"
+name = "Structured Text"
+extends = "_basic"
+extensions = "scl iecst plc tcpou"
+calls = true
+line_comments = "//"
+block_comments = [{ open = "(*", close = "*)", nested = true }, { open = "{", close = "}", style = "preprocessor" }]
+strings = [{ open = "'", close = "'", escape = "$" }, { open = '"', close = '"', escape = "$" }]
+numbers.prefixes = "2# 8# 16#"
+rules = [{ pattern = '\b(?:T|TIME|D|DATE|TOD|DT|LTIME)#[\w.:-]+', style = "constant" }, { pattern = '%[IQM][XBWDL]?[\d.]+', style = "variable" }]
+fold.pairs = [{ open = "if case for while repeat struct var var_input var_output var_in_out var_global var_temp var_external var_config program function function_block type action method configuration resource step transition", close = "end_if end_case end_for end_while end_repeat end_struct end_var end_program end_function end_function_block end_type end_action end_method end_configuration end_resource end_step end_transition" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function function_block program method action" },
+  { style = "keyword", words = "abstract and array at by case configuration constant do else elsif end_action end_case end_configuration end_for end_function end_function_block end_if end_method end_program end_repeat end_resource end_step end_struct end_transition end_type end_var end_while exit extends final for if implements in interface interval mod non_retain not of on or override persistent pointer priority private property protected public read_only read_write reference repeat resource retain return step struct super task then this to transition type until using var var_access var_config var_external var_global var_in_out var_input var_output var_temp while with xor" },
+  { style = "type", words = "bool byte char date date_and_time dint dt dword int lint lreal lword real sint string time time_of_day tod udint uint ulint usint wchar word wstring any any_num any_int any_real" },
+  { style = "constant", words = "true false null" },
+  { style = "builtin", words = "abs acos asin atan concat cos ctd ctu ctud delete exp expt f_trig find insert left len limit ln log max mid min move mux r_trig replace right rol ror rs sel shl shr sin sqrt sr tan tof ton tp trunc adr sizeof" },
+]
+symbols = [{ pattern = '^\s*(?:function_block|function|program|method|action)\s+(?:(?:public|private|protected|abstract|final)\s+)*(\w+)' }, { pattern = '^\s*type\s+(\w+)', kind = "class" }]

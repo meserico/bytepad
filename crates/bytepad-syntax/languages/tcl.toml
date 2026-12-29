@@ -1,0 +1,17 @@
+id = "tcl"
+name = "Tcl"
+extends = "_hash"
+extensions = "tcl tk itcl exp tm adp"
+first_line = ['^#!.*\b(?:tclsh|wish|expect)\b']
+line_comment_position = "after_space"
+calls = false
+member_access = ""
+strings = [{ open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "[", close = "]" }], inner = [{ pattern = '\$(?:\{[^}]*\}|[\w:]+)', style = "variable" }] }]
+rules = [{ pattern = '\$(?:\{[^}]*\}|[\w:]+)', style = "variable" }, { pattern = '\\.', style = "escape" }, { pattern = '\B-[A-Za-z]\w*', style = "attribute" }]
+fold.pairs = [{ open = "{", close = "}" }]
+keywords = [
+  { style = "keyword", next = "function", words = "proc method" },
+  { style = "keyword", words = "break catch class constructor continue destructor else elseif error eval expr finally for foreach global if namespace on oo::class package private protected public return switch then throw trap try upvar uplevel variable while" },
+  { style = "builtin", words = "after append apply array bind binary button canvas cd chan checkbutton clock close concat configure destroy dict encoding entry eof exec exit fblocked fconfigure fcopy file fileevent flush font format frame gets glob grid image incr info interp join label lappend lassign lindex linsert list listbox llength lrange lrepeat lreplace lreverse lsearch lset lsort menu menubutton message open pack pid place puts pwd radiobutton read regexp regsub rename scale scan scrollbar seek set socket source spawn split string subst tell text time toplevel trace unknown unload unset update vwait wm winfo expect send" },
+]
+symbols = [{ pattern = '^\s*proc\s+(\S+)' }, { pattern = '^\s*namespace\s+eval\s+(\S+)', kind = "section" }]

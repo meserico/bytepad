@@ -1,0 +1,16 @@
+id = "ocaml"
+name = "OCaml"
+extends = "_ml"
+extensions = "ml mli mll mly caml"
+block_comments = [{ open = "(*", close = "*)", nested = true }]
+strings = [{ open = '\{(\w*)\|', close = "|$1}", pattern = true, multiline = true }, { open = '"', close = '"', escape = '\', multiline = true }]
+rules = [{ pattern = '''\B'(?:[^'\\]|\\(?:[xuU][0-9a-fA-F]+|\d+|.))\'''', style = "character" }, { pattern = "'[a-z_]\\w*", style = "type" }, { pattern = '~[a-z_]\w*:?', style = "label" }, { pattern = '\[@+[^\]]*\]', style = "attribute" }, { pattern = '^#\w+', style = "preprocessor" }]
+fold.pairs = [{ open = "begin struct sig object", close = "end" }]
+keywords = [
+  { style = "keyword", next = "function", words = "let val method external" },
+  { style = "keyword", words = "and as assert asr begin class constraint do done downto else end exception for fun function functor if in include inherit initializer land lazy lor lsl lsr lxor match mod module mutable new nonrec object of open or private raise rec sig struct then to try type virtual when while with" },
+  { style = "type", words = "array bool bytes char exn float int int32 int64 list nativeint option ref result string unit" },
+  { style = "constant", words = "true false None Some Ok Error" },
+  { style = "builtin", words = "failwith fst ignore invalid_arg max min not pred print_endline print_float print_int print_newline print_string prerr_endline read_line snd sqrt string_of_bool string_of_float string_of_int succ exit float_of_int int_of_float int_of_string compare" },
+]
+symbols = [{ pattern = '^\s*(?:module(?:\s+type)?|class(?:\s+type)?)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:let|and)\s+(?:rec\s+)?([a-z_]\w*)' }, { pattern = '^\s*type\s+(?:\([^)]*\)\s*|\S*\s+)??(\w+)\s*=', kind = "class" }]

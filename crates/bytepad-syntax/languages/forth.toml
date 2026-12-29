@@ -1,0 +1,17 @@
+id = "forth"
+name = "Forth"
+extensions = "4th fth forth frt f4"
+case_sensitive = false
+word_chars = "-+*/<>=@!?.,'#$%&:;[](){}|~^"
+word_starts = "-+*/<>=@!?.,'#$&:;[]{}|~^"
+numbers.prefixes = "$ %"
+strings = [{ open = 's"', close = '"' }, { open = '."', close = '"' }, { open = 'c"', close = '"' }, { open = 'abort"', close = '"' }]
+rules = [{ pattern = '(?:^|\s)\\(?:\s.*|$)', style = "comment" }, { pattern = '(?:^|\s)\(\s[^)]*\)?', style = "comment" }, { pattern = '(?:^|\s)(:)\s+(\S+)', styles = ["keyword", "function"] }, { pattern = '\B-?\d+(?:\s|$)', style = "number" }]
+fold.pairs = [{ open = "if do ?do begin case :", close = "then loop +loop until again repeat endcase ;" }]
+keywords = [
+  { style = "keyword", next = "function", words = "variable constant value create 2variable 2constant fvariable fconstant defer" },
+  { style = "keyword", words = ": ; :noname if else then do ?do loop +loop leave unloop begin while repeat until again case of endof endcase exit recurse does> immediate postpone literal compile, [ ] ['] ' char [char] is to include require bye marker" },
+  { style = "builtin", words = "dup drop swap over rot -rot nip tuck pick roll ?dup 2dup 2drop 2swap 2over >r r> r@ + - * / mod /mod */ */mod negate abs min max 1+ 1- 2+ 2- 2* 2/ = <> < > <= >= 0= 0< 0> 0<> u< and or xor invert lshift rshift @ ! +! c@ c! 2@ 2! , c, allot here cells cell+ chars char+ align aligned fill move erase . u. .r .s emit cr space spaces type count key accept words see depth i j k base hex decimal evaluate execute find throw catch f+ f- f* f/ f. f@ f!" },
+  { style = "constant", words = "true false bl pad" },
+]
+symbols = [{ pattern = '^\s*:\s+(\S+)' }]

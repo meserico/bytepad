@@ -1,0 +1,20 @@
+id = "nsis"
+name = "NSIS"
+extensions = "nsi nsh"
+case_sensitive = false
+line_comments = "; #"
+word_starts = "."
+operators = "+ - * / = < > | &"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = '"', close = '"', escape = "$\\", inner = [{ pattern = '\$(?:\{[^}]*\}|\([^)]*\)|\w+)', style = "variable" }] }, { open = "'", close = "'", inner = [{ pattern = '\$(?:\{[^}]*\}|\w+)', style = "variable" }] }, { open = "`", close = "`" }]
+rules = [{ pattern = '\$(?:\{[^}]*\}|\([^)]*\)|\w+)', style = "variable" }, { pattern = '^\s*!\w+', style = "preprocessor" }, { pattern = '/[A-Z]\w*', style = "attribute" }, { pattern = '^\s*\w+:', style = "label" }]
+fold.pairs = [{ open = "section sectiongroup function pageex", close = "sectionend sectiongroupend functionend pageexend" }]
+fold.line_open = ['^\s*!(?:if|ifdef|ifndef|macro)\b']
+fold.line_close = ['^\s*!(?:endif|macroend)\b']
+keywords = [
+  { style = "keyword", next = "function", words = "Function" },
+  { style = "keyword", words = "Section SectionEnd SectionGroup SectionGroupEnd SectionIn FunctionEnd Page PageEx PageExEnd UninstPage Var Call Goto Return Abort Quit" },
+  { style = "builtin", words = "AddSize AllowRootDirInstall AutoCloseWindow BrandingText BringToFront Caption ClearErrors CopyFiles CreateDirectory CreateFont CreateShortCut Delete DeleteINISec DeleteINIStr DeleteRegKey DeleteRegValue DetailPrint DirText EnableWindow EnumRegKey EnumRegValue Exch Exec ExecShell ExecWait ExpandEnvStrings File FileClose FileOpen FileRead FileSeek FileWrite FindClose FindFirst FindNext FindWindow FlushINI GetDlgItem GetDLLVersion GetErrorLevel GetFileTime GetFullPathName GetTempFileName HideWindow Icon IfErrors IfFileExists IfSilent InitPluginsDir InstallDir InstallDirRegKey InstType IntCmp IntFmt IntOp IsWindow LangString LicenseData LicenseText LoadLanguageFile LogSet MessageBox Name Nop OutFile Pop Push ReadEnvStr ReadINIStr ReadRegDWORD ReadRegStr Reboot RegDLL Rename RequestExecutionLevel RMDir SendMessage SetAutoClose SetCompress SetCompressor SetCtlColors SetDetailsPrint SetDetailsView SetErrorLevel SetErrors SetFileAttributes SetOutPath SetOverwrite SetRegView SetShellVarContext SetSilent ShowInstDetails ShowUninstDetails ShowWindow SilentInstall Sleep StrCmp StrCpy StrLen UninstallCaption UnRegDLL Unicode VIAddVersionKey VIProductVersion WindowIcon WriteINIStr WriteRegBin WriteRegDWORD WriteRegExpandStr WriteRegStr WriteUninstaller XPStyle" },
+  { style = "constant", words = "true false on off HKLM HKCU HKCR HKU HKEY_LOCAL_MACHINE HKEY_CURRENT_USER HKEY_CLASSES_ROOT MB_OK MB_OKCANCEL MB_YESNO MB_ICONEXCLAMATION MB_ICONINFORMATION MB_ICONQUESTION MB_ICONSTOP IDOK IDCANCEL IDYES IDNO SW_SHOWNORMAL SW_HIDE admin user none highest all current" },
+]
+symbols = [{ pattern = '^\s*Function\s+(\S+)' }, { pattern = '^\s*Section\s+(?:/o\s+)?"?([^"]+)"?', kind = "section" }]

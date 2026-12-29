@@ -1,0 +1,11 @@
+id = "scheme"
+name = "Scheme"
+extends = "_lisp"
+extensions = "scm ss sch sld sps"
+first_line = ['^#!.*\b(?:guile|gsi|csi)\b']
+rules = [{ pattern = '\((define(?:-\w+)*)\s+\(?([^\s()]+)', styles = ["keyword", "function"], style = "operator" }]
+keywords = [
+  { style = "keyword", words = "and assert begin call-with-current-continuation call/cc case case-lambda cond cond-expand define define-library define-module define-record-type define-syntax define-values delay delay-force do dynamic-wind else export guard if import include lambda let let* let*-values let-syntax let-values letrec letrec* letrec-syntax library or parameterize quasiquote quote rename set! syntax-case syntax-rules unless unquote unquote-splicing use-modules when" },
+  { style = "builtin", words = "* + - / < <= = > >= abs append apply assoc assq assv boolean? caar cadr car cdr cddr ceiling char->integer char? close-port cons current-input-port current-output-port display eof-object? eq? equal? eqv? error even? exact exact->inexact expt filter floor fold for-each gcd hash-table-ref hash-table-set! inexact integer? lcm length list list->string list->vector list-ref list-tail list? make-string make-vector map max member memq memv min modulo negative? newline not null? number->string number? odd? open-input-file pair? positive? procedure? quotient read read-char read-line real? remainder reverse round set-car! set-cdr! sqrt string string->list string->number string->symbol string-append string-length string-ref string=? string? substring symbol->string symbol? truncate values vector vector->list vector-length vector-ref vector-set! vector? with-exception-handler write write-char zero?" },
+]
+symbols = [{ pattern = '^\s*\(define(?:-syntax|-macro|\*|-public)?\s+\(*([^\s()]+)' }, { pattern = '^\s*\((?:define-record-type|define-library|define-module|library)\s+\(?([^()]+)', kind = "class" }]

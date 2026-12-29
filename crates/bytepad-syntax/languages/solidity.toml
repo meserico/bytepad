@@ -1,0 +1,8 @@
+id = "solidity"
+name = "Solidity"
+extends = "_clike"
+extensions = "sol"
+case_styles = true
+doc_comments = "///"
+keywords = [{ style = "keyword", next = "type", words = "contract interface library struct enum is new" }, { style = "keyword", next = "function", words = "function modifier event error" }, { style = "keyword", words = "abstract anonymous as assembly break calldata case catch constant constructor continue default delete do else emit external fallback final for if immutable import indexed internal leave let mapping memory override payable pragma private public pure receive return returns revert solidity storage switch throw transient try type unchecked using view virtual while" }, { style = "type", words = "address bool byte bytes bytes1 bytes4 bytes20 bytes32 fixed int int8 int128 int256 string ufixed uint uint8 uint16 uint32 uint64 uint96 uint112 uint128 uint160 uint256 var" }, { style = "constant", words = "true false wei gwei ether seconds minutes hours days weeks years" }, { style = "builtin", words = "abi addmod assert balance block blockhash ecrecover gasleft keccak256 msg mulmod now require selfdestruct sender sha256 super this timestamp tx value" }]
+symbols = [{ pattern = '^\s*(?:abstract\s+)?(?:contract|interface|library|struct|enum)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:function|modifier|event)\s+(\w+)' }]

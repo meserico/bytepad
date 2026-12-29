@@ -1,0 +1,8 @@
+id = "ejs"
+name = "EJS"
+extends = "html"
+extensions = "ejs"
+embedded = [
+  { open = '<%#', close = '%>', style = "comment", body_style = "comment", anywhere = true },
+  { open = '<%[-_=]?', close = '[-_]?%>', language = "javascript", anywhere = true },
+]

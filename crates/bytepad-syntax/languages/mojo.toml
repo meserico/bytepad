@@ -1,0 +1,6 @@
+id = "mojo"
+name = "Mojo"
+extends = "python"
+extensions = "mojo 🔥"
+keywords = [{ style = "keyword", next = "function", words = "fn" }, { style = "keyword", next = "type", words = "struct trait" }, { style = "keyword", words = "alias borrowed inout owned mut out ref read raises var let capturing" }, { style = "type", words = "Bool DType Float16 Float32 Float64 Int Int8 Int16 Int32 Int64 UInt UInt8 UInt16 UInt32 UInt64 SIMD String StringLiteral List Dict Optional Pointer Tensor Self" }]
+symbols = [{ pattern = '^\s*(?:struct|trait)\s+(\w+)', kind = "class" }, { pattern = '^\s*fn\s+(\w+)' }]

@@ -1,0 +1,13 @@
+id = "plsql"
+name = "PL/SQL"
+extends = "_sql"
+extensions = "pls plsql pks pkb pck prc fnc trg tps tpb"
+fold.pairs = [{ open = "( begin loop", close = ")" }]
+fold.line_open = ['^\s*if\b.*\bthen\s*$', '^\s*case\b']
+fold.line_close = ['^\s*end\b']
+rules = [{ pattern = '\bend\s+(?:loop|case)\b', style = "keyword" }, { pattern = '%(?:type|rowtype|found|notfound|rowcount|isopen)\b', style = "attribute" }, { pattern = ':=', style = "operator" }]
+keywords = [
+  { style = "keyword", words = "accessible autonomous_transaction body bulk collect connect constant elsif exception exceptions exit forall if limit mode nocopy others package pipelined pragma raise raise_application_error record ref reverse rowtype subtype sys_refcursor when" },
+  { style = "type", words = "bfile binary_double binary_float binary_integer nclob number pls_integer positive raw simple_integer string urowid varchar2 nvarchar2" },
+  { style = "builtin", words = "add_months chr decode dbms_output dbms_sql dbms_lob empty_clob initcap instr last_day listagg months_between next_day nvl nvl2 put_line regexp_like regexp_replace regexp_substr sqlcode sqlerrm sysdate systimestamp sys_guid to_char to_clob to_date to_number to_timestamp trunc utl_file user" },
+]

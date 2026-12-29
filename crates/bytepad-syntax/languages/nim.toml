@@ -1,0 +1,19 @@
+id = "nim"
+name = "Nim"
+extends = "_hash"
+extensions = "nim nims nimble"
+case_styles = true
+fold.indentation = true
+fold.pairs = []
+doc_comments = "##"
+block_comments = [{ open = "#[", close = "]#", nested = true }, { open = "##[", close = "]##", nested = true, style = "doc_comment" }]
+strings = [{ open = 'r"""', close = '"""', multiline = true }, { open = '"""', close = '"""', multiline = true }, { open = 'r"', close = '"', doubled = true }, { open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '''\B'(?:[^'\\]|\\(?:x[0-9a-fA-F]{2}|\d+|.))\'''', style = "character" }, { pattern = '\{\.[^}]*\.?\}', style = "attribute" }]
+keywords = [
+  { style = "keyword", next = "function", words = "proc func method iterator converter macro template" },
+  { style = "keyword", words = "addr and as asm bind block break case cast concept const continue defer discard distinct div do elif else end enum except export finally for from if import in include interface is isnot let mixin mod nil not notin object of or out ptr raise ref return shl shr static try tuple type using var when while xor yield" },
+  { style = "type", words = "array bool byte char cint cstring cstringArray float float32 float64 int int16 int32 int64 int8 natural openArray pointer Positive Natural range seq set string typedesc uint uint16 uint32 uint64 uint8 untyped typed varargs void Table Option" },
+  { style = "constant", words = "true false nil NimVersion" },
+  { style = "builtin", words = "add assert chr contains dec del doAssert echo high inc incl excl insert len low max min new newSeq newString ord pred quit readFile readLine repr result setLen sizeof stdin stdout succ swap writeFile" },
+]
+symbols = [{ pattern = '^\s*(?:proc|func|method|iterator|converter|macro|template)\s+(`[^`]+`|\w+)' }, { pattern = '^\s+(\w+)\*?\s*(?:\{[^}]*\}\s*)?=\s*(?:ref\s+|ptr\s+)?(?:object|enum|tuple)\b', kind = "class" }]

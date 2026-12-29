@@ -1,0 +1,5 @@
+id = "nfo"
+name = "NFO text"
+extensions = "nfo diz"
+numbers.enabled = false
+rules = [{ pattern = '(?:https?|ftp|irc)://[^\s]+', style = "link" }, { pattern = '[\x{2500}-\x{25FF}]+', style = "type" }]

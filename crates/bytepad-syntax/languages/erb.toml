@@ -1,0 +1,8 @@
+id = "erb"
+name = "ERB"
+extends = "html"
+extensions = "erb rhtml html.erb"
+embedded = [
+  { open = '<%#', close = '%>', style = "comment", body_style = "comment", anywhere = true },
+  { open = '<%[-=]?', close = '-?%>', language = "ruby", anywhere = true },
+]

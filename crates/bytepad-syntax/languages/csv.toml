@@ -1,0 +1,6 @@
+id = "csv"
+name = "CSV"
+extensions = "csv"
+auto_close = [{ open = '"', close = '"' }]
+numbers.enabled = false
+rules = [{ pattern = '((?:"(?:[^"]|"")*"|[^",;])*[,;]?)((?:"(?:[^"]|"")*"|[^",;])*[,;]?)((?:"(?:[^"]|"")*"|[^",;])*[,;]?)((?:"(?:[^"]|"")*"|[^",;])*[,;]?)((?:"(?:[^"]|"")*"|[^",;])*[,;]?)((?:"(?:[^"]|"")*"|[^",;])*[,;]?)', styles = ["type", "string", "keyword", "number", "function", "variable"] }]

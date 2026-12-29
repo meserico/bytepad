@@ -1,0 +1,12 @@
+id = "hcl"
+name = "Terraform"
+extends = "_hash"
+extensions = "tf tfvars hcl tftest.hcl nomad"
+filenames = ".terraformrc"
+line_comments = "# //"
+word_chars = "-"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = '<<-?\s*(\w+)', close = "$1", pattern = true, heredoc = true, interpolation = [{ open = "${", close = "}" }] }, { open = '"', close = '"', escape = '\', interpolation = [{ open = "${", close = "}" }, { open = "%{", close = "}" }] }]
+rules = [{ pattern = '^\s*([\w-]+)(?:\s+"[^"]*")*\s*\{', styles = ["keyword"], lookahead = true }, { pattern = '^\s*([\w-]+)\s*=(?:[^=]|$)', styles = ["attribute"], lookahead = true }]
+keywords = [{ style = "keyword", words = "backend check data dynamic ephemeral for for_each if import in lifecycle locals module moved output provider provisioner removed resource terraform variable count depends_on" }, { style = "type", words = "any bool list map number object set string tuple" }, { style = "constant", words = "true false null" }, { style = "variable", words = "var local self each path" }, { style = "builtin", words = "abspath basename can ceil cidrhost cidrsubnet coalesce compact concat contains distinct element endswith file fileexists fileset flatten format formatdate jsondecode jsonencode join keys length lookup lower max md5 merge min nonsensitive regex replace sensitive setproduct sha256 slice sort split startswith templatefile timestamp tobool tolist tomap tonumber toset tostring trim trimspace try upper uuid values yamldecode yamlencode zipmap" }]
+symbols = [{ pattern = '^\s*((?:resource|data|module|variable|output|provider)\s+"[^{]*")\s*\{', kind = "class" }]

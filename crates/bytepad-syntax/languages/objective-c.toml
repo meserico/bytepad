@@ -1,0 +1,24 @@
+id = "objective-c"
+name = "Objective-C"
+extends = "c"
+extensions = "m mm"
+hints = ['^\s*(?://|/\*|#|@)']
+priority = 1
+strings = [
+  { open = '@"', close = '"', escape = '\', inner = [{ pattern = '%(?:@|[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|z|q)?[a-zA-Z%])', style = "escape" }] },
+  { open = '"', close = '"', escape = '\' },
+  { open = "'", close = "'", escape = '\', style = "character" },
+]
+rules = [
+  { pattern = '@(?:interface|implementation|end|protocol|property|synthesize|dynamic|class|selector|encode|try|catch|finally|throw|autoreleasepool|synchronized|public|private|protected|package|optional|required|import|available|defs|compatibility_alias)\b', style = "keyword" },
+]
+keywords = [
+  { style = "keyword", words = "in out inout bycopy byref oneway self super nonatomic atomic strong weak assign copy retain readonly readwrite getter setter nullable nonnull __block __weak __strong __bridge" },
+  { style = "type", words = "id SEL IMP BOOL Class instancetype NSObject NSString NSMutableString NSArray NSMutableArray NSDictionary NSMutableDictionary NSSet NSNumber NSInteger NSUInteger CGFloat CGRect CGPoint CGSize NSError NSData NSDate NSURL NSRange NSValue NSBundle NSNotification NSThread" },
+  { style = "constant", words = "YES NO nil Nil" },
+  { style = "builtin", words = "NSLog alloc init dealloc NSMakeRange NSStringFromClass NSClassFromString dispatch_async dispatch_get_main_queue" },
+]
+symbols = [
+  { pattern = '^\s*@(?:interface|implementation|protocol)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*[-+]\s*\([^)]*\)\s*(\w+)' },
+]

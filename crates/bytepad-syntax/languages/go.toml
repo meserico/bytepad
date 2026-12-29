@@ -1,0 +1,19 @@
+id = "go"
+name = "Go"
+extends = "_clike"
+extensions = "go"
+strings = [{ open = "`", close = "`", multiline = true }, { open = '"', close = '"', escape = '\', inner = [{ pattern = '%[-+# 0]*[\d*]*(?:\.[\d*]+)?[vTtbcdoOqxXUeEfFgGsp%w]', style = "escape" }] }, { open = "'", close = "'", escape = '\', style = "character" }]
+fold.pairs = [{ open = "{ (", close = "} )" }]
+rules = [{ pattern = '//go:\w+.*', style = "preprocessor" }]
+keywords = [
+  { style = "keyword", next = "function", words = "func" },
+  { style = "keyword", next = "type", words = "type" },
+  { style = "keyword", words = "break case chan const continue default defer else fallthrough for go goto if import interface map package range return select struct switch var" },
+  { style = "type", words = "any bool byte comparable complex128 complex64 error float32 float64 int int16 int32 int64 int8 rune string uint uint16 uint32 uint64 uint8 uintptr" },
+  { style = "constant", words = "true false nil iota" },
+  { style = "builtin", words = "append cap clear close complex copy delete imag len make max min new panic print println real recover fmt os io strings strconv errors time sync context bufio bytes http json log math rand sort path filepath regexp reflect testing slices maps" },
+]
+symbols = [
+  { pattern = '^type\s+(\w+)', kind = "class" },
+  { pattern = '^func\s+(?:\([^)]*\)\s*)?(\w+)' },
+]

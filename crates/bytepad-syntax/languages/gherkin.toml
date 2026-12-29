@@ -1,0 +1,13 @@
+id = "gherkin"
+name = "Gherkin"
+extends = "_hash"
+extensions = "feature"
+line_comments = "#"
+line_comment_position = "line_start"
+calls = false
+fold.indentation = true
+fold.pairs = []
+strings = [{ open = '"""', close = '"""', multiline = true }, { open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '^\s*(Feature|Rule|Background|Scenario Outline|Scenario Template|Scenario|Examples|Example)(:)(.*)', styles = ["heading", "operator", "strong"] }, { pattern = '^\s*(?:Given|When|Then|And|But|\*)\s', style = "keyword" }, { pattern = '@[\w:.-]+', style = "attribute" }, { pattern = '<[^<>\s][^<>]*>', style = "variable" }, { pattern = '\|', style = "operator" }]
+keywords = [{ style = "default", words = "Background Examples Feature Given Scenario Then When And But Outline Rule" }]
+symbols = [{ pattern = '^\s*(Feature:.*)', kind = "class" }, { pattern = '^\s*(?:Scenario Outline|Scenario|Rule|Background):\s*(.*)' }]

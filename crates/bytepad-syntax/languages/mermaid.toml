@@ -1,0 +1,10 @@
+id = "mermaid"
+name = "Mermaid"
+extensions = "mmd mermaid"
+line_comments = "%%"
+operators = "- = > < | [ ] ( ) { } : ; . & ~ *"
+strings = [{ open = '"', close = '"' }]
+rules = [{ pattern = '\b(?:stateDiagram-v2|(?:sankey|xychart|block)-beta)\b', style = "keyword" }, { pattern = '%%\{.*?\}%%', style = "preprocessor" }, { pattern = '\|[^|]*\|', style = "string" }, { pattern = '<?[-=.]{2,}[->xo)]*', style = "operator" }]
+fold.line_open = ['^\s*(?:subgraph|loop|alt|opt|par|critical|rect|state\s+.*\{|class\s+.*\{|section)\b']
+fold.line_close = ['^\s*(?:end|\})\s*$']
+keywords = [{ style = "keyword", words = "graph flowchart sequenceDiagram classDiagram stateDiagram stateDiagram-v2 erDiagram journey gantt pie gitGraph mindmap timeline quadrantChart requirementDiagram C4Context sankey-beta xychart-beta block-beta" }, { style = "keyword2", words = "accTitle accDescr activate actor alt and as autonumber axisFormat box branch break checkout class classDef click commit create critical dateFormat deactivate destroy direction else end excludes link linkStyle links loop merge namespace note over opt option par participant rect section state style subgraph title todayMarker left right of" }, { style = "constant", words = "TB TD BT RL LR done active crit milestone" }]

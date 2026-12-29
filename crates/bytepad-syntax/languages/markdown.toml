@@ -1,0 +1,31 @@
+id = "markdown"
+name = "Markdown"
+extensions = "md markdown mkd mdown mkdn mdx qmd rmd livemd"
+numbers.enabled = false
+block_comments = [{ open = "<!--", close = "-->" }]
+strings = [{ open = '``', close = '``' }]
+rules = [
+  { pattern = '^\s{0,3}#{1,6}(?:\s.*|$)', style = "heading" },
+  { pattern = '^\s{0,3}(?:=+|-{3,}|\*{3,}|_{3,})\s*$', style = "heading" },
+  { pattern = '^\s*>+', style = "operator" },
+  { pattern = '^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s)?', style = "operator" },
+  { pattern = '^\s{0,3}(\[[^\]]+\]:)\s*(\S+)', styles = ["label", "link"] },
+  { pattern = '`[^`]+`', style = "string" },
+  { pattern = '\\[!-/:-@\[-`{-~]', style = "escape" },
+  { pattern = '(!?\[(?:[^\[\]]|\[[^\]]*\])*\])(\((?:[^()]|\([^()]*\))*\)|\[[^\]]*\])', styles = ["label", "link"] },
+  { pattern = '<(?:https?|mailto|ftp):[^>\s]+>|\bhttps?://[^\s)>\]]+', style = "link" },
+  { pattern = '\*\*\*[^*\s](?:[^*]*[^*\s])?\*\*\*', style = "strong" },
+  { pattern = '\*\*[^*\s](?:(?:[^*]|\*[^*]+\*)*[^\s*]\*?)?\*\*', style = "strong" },
+  { pattern = '\b__[^_\s](?:.*?[^\s])?__\b', style = "strong" },
+  { pattern = '\*[^*\s](?:[^*]*[^*\s])?\*', style = "emphasis" },
+  { pattern = '\b_[^_\s](?:[^_]*[^_\s])?_\b', style = "emphasis" },
+  { pattern = '~~[^~]+~~', style = "deleted" },
+  { pattern = '&(?:#\d+|#x[0-9a-fA-F]+|\w+);', style = "entity" },
+  { pattern = '</?[A-Za-z][^<>]*>', style = "tag" },
+  { pattern = '^\s*\|?(?:\s*:?-{2,}:?\s*\|)+(?:\s*:?-{2,}:?\s*)?$', style = "operator" },
+  { pattern = '\|', style = "operator" },
+]
+embedded = [{ open = '^\s*(```+|~~~+)\s*\{?\.?([\w+#.-]*)[^`]*$', close = '^\s*$1[`~]*\s*$', language = "$2", style = "label", fold = true }]
+fold.sections = [{ pattern = '^\s{0,3}(#{1,6})(?:\s|$)', level_from_match = true }]
+auto_close = [{ open = "(", close = ")" }, { open = "[", close = "]" }, { open = "`", close = "`" }, { open = "*", close = "*" }, { open = '"', close = '"' }]
+symbols = [{ pattern = '^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$', kind = "heading", group = 2, level_group = 1 }]

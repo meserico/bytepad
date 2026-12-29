@@ -1,0 +1,19 @@
+id = "raku"
+name = "Raku"
+extends = "_hash"
+extensions = "raku rakumod rakudoc rakutest p6 pm6 pl6"
+first_line = ['^#!.*\b(?:raku|perl6)\b']
+case_styles = true
+word_chars = "-"
+block_comments = [{ open = "#`(", close = ")" }, { open = "#`[", close = "]" }, { open = "#`{", close = "}" }, { open = '^=begin\b', close = "=end", pattern = true, line_start = true, style = "doc_comment" }]
+strings = [{ open = '"', close = '"', escape = '\', multiline = true, inner = [{ pattern = '[$@%&][\w.-]+', style = "variable" }] }, { open = "'", close = "'", escape = '\', multiline = true }, { open = "«", close = "»" }]
+rules = [{ pattern = '[$@%&][!.*?^:]?[A-Za-z_][\w-]*', style = "variable" }, { pattern = '/(?:[^/\\\s]|\\.)(?:[^/\\]|\\.)*/', style = "regex", expression_start = true }]
+keywords = [
+  { style = "keyword", next = "function", words = "sub method submethod multi proto token rule regex macro" },
+  { style = "keyword", next = "type", words = "class role grammar module package enum subset" },
+  { style = "keyword", words = "also andthen and anon augment but can CATCH constant CONTROL default die div do does else elsif emit fail FIRST for gather given handles has if import is ENTER LEAVE last let loop my need next NEXT no not of or orelse our proceed quietly react redo repeat require return returns rw self start state succeed supersede supply take temp try unit unless until use when whenever where while with without xor X Z" },
+  { style = "type", words = "Any Array Bag Blob Bool Buf Capture Channel Code Complex Cool Date DateTime Exception Hash Int IO Iterable List Map Mix Mu Nil Num Numeric Pair Positional Promise Range Rat Seq Set Str Supply UInt Whatever" },
+  { style = "constant", words = "True False Inf NaN pi e tau" },
+  { style = "builtin", words = "abs all any chars comb elems flat grep join keys lines map max min none note one pick pop print printf prompt push put reduce reverse roll round say shift slurp sort splice split sprintf spurt sum trim uc lc unique unshift values words zip" },
+]
+symbols = [{ pattern = '^\s*(?:unit\s+)?(?:class|role|grammar|module)\s+([\w:-]+)', kind = "class" }, { pattern = '^\s*(?:multi\s+|proto\s+)?(?:sub|method|submethod|token|rule|regex)\s+([\w:-]+)' }]

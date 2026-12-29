@@ -1,0 +1,8 @@
+id = "wgsl"
+name = "WGSL"
+extends = "_clike"
+extensions = "wgsl"
+strings = []
+rules = [{ pattern = '@\w+', style = "attribute" }]
+keywords = [{ style = "keyword", next = "function", words = "fn" }, { style = "keyword", next = "type", words = "struct alias" }, { style = "keyword", words = "break case const const_assert continue continuing default diagnostic discard else enable for if let loop override requires return switch var while" }, { style = "type", words = "array atomic bool f16 f32 i32 mat2x2 mat2x3 mat2x4 mat3x2 mat3x3 mat3x4 mat4x2 mat4x3 mat4x4 mat4x4f ptr sampler sampler_comparison texture_1d texture_2d texture_2d_array texture_3d texture_cube texture_depth_2d texture_multisampled_2d texture_storage_2d u32 vec2 vec3 vec4 vec2f vec3f vec4f vec2u vec3u vec4u vec2i vec3i vec4i" }, { style = "constant", words = "true false function private read read_write storage uniform workgroup write" }, { style = "builtin", words = "abs acos all any arrayLength asin atan atan2 atomicAdd atomicLoad atomicStore bitcast ceil clamp cos cross degrees determinant distance dot dpdx dpdy exp exp2 faceForward floor fma fract fwidth inverseSqrt length log log2 max min mix modf normalize pow radians reflect refract round saturate select sign sin smoothstep sqrt step tan tanh textureDimensions textureLoad textureSample textureSampleLevel textureStore transpose trunc workgroupBarrier" }]
+symbols = [{ pattern = '^\s*struct\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:@\S+\s+)*fn\s+(\w+)' }]

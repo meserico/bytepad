@@ -1,0 +1,16 @@
+id = "error-list"
+name = "Compiler errors"
+extensions = "err errorlist"
+numbers.enabled = false
+rules = [
+  { pattern = '^\s*(?:In file included )?from .*', style = "comment" },
+  { pattern = '^((?:[A-Za-z]:)?[^:(\s][^:(]*)([:(]\d+(?:[:,]\d+)?\)?\s*:?)(\s*(?:fatal )?error\b.*)', styles = ["link", "number", "error"] },
+  { pattern = '^((?:[A-Za-z]:)?[^:(\s][^:(]*)([:(]\d+(?:[:,]\d+)?\)?\s*:?)(\s*warning\b.*)', styles = ["link", "number", "changed"] },
+  { pattern = '^((?:[A-Za-z]:)?[^:(\s][^:(]*)([:(]\d+(?:[:,]\d+)?\)?\s*:?)(\s*(?:note|info)\b.*)', styles = ["link", "number", "comment"] },
+  { pattern = '^((?:[A-Za-z]:)?[^:(\s][^:(]*)(:\d+(?::\d+)?:)', styles = ["link", "number"] },
+  { pattern = '^\s*(File )("[^"]+")(, line )(\d+)', styles = ["default", "link", "default", "number"] },
+  { pattern = '^\s*(-->\s*)(\S+?)(:\d+:\d+)', styles = ["operator", "link", "number"] },
+  { pattern = '^\s*at .*', style = "link" },
+  { pattern = '^\s*(?:error|fatal|FAILED|make(?:\[\d+\])?: \*\*\*)\b?.*', style = "error" },
+  { pattern = '^\s*warning\b.*', style = "changed" },
+]

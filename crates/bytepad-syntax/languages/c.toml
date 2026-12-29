@@ -1,0 +1,79 @@
+id = "c"
+name = "C"
+extends = "_preprocessor"
+extensions = "c h"
+member_access = ".>"
+strings = [
+  { open = '"', close = '"', escape = '\', inner = [{ pattern = '%[-+ #0]*[\d*]*(?:\.[\d*]+)?(?:hh|h|ll|l|z|j|t|L)?[diouxXeEfFgGaAcspn%]', style = "escape" }] },
+  { open = "'", close = "'", escape = '\', style = "character" },
+]
+keywords = [
+  { style = "type", next = "type", words = "struct union enum" },
+  { style = "keyword", words = "alignas alignof auto break case const constexpr continue default do else extern for goto if inline register restrict return sizeof static static_assert switch thread_local typedef typeof typeof_unqual volatile while _Alignas _Alignof _Atomic _Generic _Noreturn _Static_assert _Thread_local asm" },
+  { style = "type", words = """
+    bool char double float int long short signed unsigned void _Bool _BitInt _Complex _Decimal32 _Decimal64 _Decimal128 _Imaginary
+    int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t intptr_t uintptr_t intmax_t uintmax_t int_fast8_t int_fast16_t int_fast32_t int_fast64_t
+    uint_fast8_t uint_fast16_t uint_fast32_t uint_fast64_t int_least8_t int_least16_t int_least32_t int_least64_t uint_least8_t uint_least16_t uint_least32_t uint_least64_t
+    size_t ssize_t ptrdiff_t max_align_t wchar_t wint_t char8_t char16_t char32_t time_t clock_t off_t pid_t uid_t gid_t mode_t dev_t ino_t socklen_t
+    FILE DIR va_list jmp_buf sig_atomic_t fpos_t div_t ldiv_t lldiv_t mbstate_t lconv tm timeval timespec pthread_t pthread_mutex_t pthread_cond_t pthread_attr_t mtx_t cnd_t thrd_t""" },
+  { style = "constant", words = """
+    NULL true false nullptr EOF BUFSIZ FILENAME_MAX FOPEN_MAX EXIT_SUCCESS EXIT_FAILURE RAND_MAX SEEK_SET SEEK_CUR SEEK_END stdin stdout stderr errno
+    CHAR_BIT CHAR_MAX CHAR_MIN SCHAR_MAX SCHAR_MIN UCHAR_MAX SHRT_MAX SHRT_MIN USHRT_MAX INT_MAX INT_MIN UINT_MAX LONG_MAX LONG_MIN ULONG_MAX LLONG_MAX LLONG_MIN ULLONG_MAX SIZE_MAX
+    INT8_MAX INT8_MIN INT16_MAX INT16_MIN INT32_MAX INT32_MIN INT64_MAX INT64_MIN UINT8_MAX UINT16_MAX UINT32_MAX UINT64_MAX DBL_MAX DBL_MIN DBL_EPSILON FLT_MAX FLT_MIN FLT_EPSILON M_PI M_E INFINITY NAN
+    SIGABRT SIGFPE SIGILL SIGINT SIGSEGV SIGTERM SIGKILL SIGCHLD SIGPIPE ENOENT EACCES EINVAL ENOMEM EINTR EAGAIN EEXIST
+    __FILE__ __LINE__ __DATE__ __TIME__ __func__ __STDC__ __STDC_VERSION__ __VA_ARGS__ __VA_OPT__ __COUNTER__ __cplusplus""" },
+  { style = "builtin", words = """
+    abort abs acos asin assert atan atan2 atexit atof atoi atol atoll bsearch calloc ceil clearerr clock close cos cosh ctime difftime exit exp fabs fclose fdopen feof ferror fflush fgetc fgets floor fmax fmin fmod fopen
+    fork fprintf fputc fputs fread free freopen frexp fscanf fseek ftell fwrite getc getchar getenv gmtime isalnum isalpha iscntrl isdigit isgraph islower isprint ispunct isspace isupper isxdigit labs ldexp llabs localtime log log10 log2
+    longjmp malloc memchr memcmp memcpy memmove memset mkdir mktime modf open offsetof perror pow printf putc putchar puts qsort raise rand read realloc remove rename rewind round scanf setbuf setjmp setlocale setvbuf signal sin sinh
+    snprintf sprintf sqrt srand sscanf stat strcat strchr strcmp strcoll strcpy strcspn strdup strerror strftime strlen strncat strncmp strncpy strndup strpbrk strrchr strspn strstr strtod strtof strtok strtol strtoll strtoul strtoull
+    system tan tanh time tmpfile tmpnam tolower toupper trunc ungetc unlink va_arg va_copy va_end va_start vfprintf vprintf vsnprintf vsprintf wcslen wcscpy wcscmp wprintf write pthread_create pthread_join pthread_mutex_lock pthread_mutex_unlock""" },
+]
+symbols = [
+  { pattern = '^\s*(?:typedef\s+)?(?:struct|union|enum)\s+(\w+)[^;()]*$', kind = "class" },
+  { pattern = '^[A-Za-z_][\w\s*]*?\b(\w+)\s*\([^;]*$' },
+]
+[signatures]
+abs = ["int value"]
+atof = ["const char *text"]
+atoi = ["const char *text"]
+bsearch = ["const void *key, const void *base, size_t count, size_t size, int (*compare)(const void *, const void *)"]
+calloc = ["size_t count, size_t size"]
+exit = ["int status"]
+fclose = ["FILE *stream"]
+fgets = ["char *buffer, int size, FILE *stream"]
+fopen = ["const char *path, const char *mode"]
+fprintf = ["FILE *stream, const char *format, ..."]
+fputs = ["const char *text, FILE *stream"]
+fread = ["void *buffer, size_t size, size_t count, FILE *stream"]
+free = ["void *pointer"]
+fscanf = ["FILE *stream, const char *format, ..."]
+fseek = ["FILE *stream, long offset, int origin"]
+ftell = ["FILE *stream"]
+fwrite = ["const void *buffer, size_t size, size_t count, FILE *stream"]
+getenv = ["const char *name"]
+malloc = ["size_t size"]
+memcmp = ["const void *left, const void *right, size_t size"]
+memcpy = ["void *target, const void *source, size_t size"]
+memmove = ["void *target, const void *source, size_t size"]
+memset = ["void *target, int value, size_t size"]
+pow = ["double base, double exponent"]
+printf = ["const char *format, ..."]
+puts = ["const char *text"]
+qsort = ["void *base, size_t count, size_t size, int (*compare)(const void *, const void *)"]
+realloc = ["void *pointer, size_t size"]
+scanf = ["const char *format, ..."]
+snprintf = ["char *buffer, size_t size, const char *format, ..."]
+sprintf = ["char *buffer, const char *format, ..."]
+sscanf = ["const char *text, const char *format, ..."]
+strcat = ["char *target, const char *source"]
+strchr = ["const char *text, int character"]
+strcmp = ["const char *left, const char *right"]
+strcpy = ["char *target, const char *source"]
+strlen = ["const char *text"]
+strncmp = ["const char *left, const char *right, size_t count"]
+strncpy = ["char *target, const char *source, size_t count"]
+strstr = ["const char *text, const char *pattern"]
+strtok = ["char *text, const char *delimiters"]
+strtol = ["const char *text, char **end, int base"]
+time = ["time_t *result"]

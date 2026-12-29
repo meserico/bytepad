@@ -1,0 +1,8 @@
+id = "capnproto"
+name = "Cap'n Proto"
+extends = "_hash"
+extensions = "capnp"
+strings = [{ open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '@0x[0-9a-f]+|@\d+', style = "number" }, { pattern = '\$[\w.]+', style = "attribute" }]
+keywords = [{ style = "keyword", next = "type", words = "struct enum interface annotation" }, { style = "keyword", words = "using const union group import extends in of on as with from fixed" }, { style = "type", words = "Void Bool Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 Float32 Float64 Text Data List AnyPointer AnyStruct Capability" }, { style = "constant", words = "true false void inf nan" }]
+symbols = [{ pattern = '^\s*(?:struct|enum|interface)\s+(\w+)', kind = "class" }]

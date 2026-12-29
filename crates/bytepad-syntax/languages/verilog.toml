@@ -1,0 +1,17 @@
+id = "verilog"
+name = "Verilog"
+extends = "_clike"
+extensions = "v vh sv svh svi"
+priority = 1
+hints = ['^\s*(?:`|//|/\*|module\s+\w+\s*[(#;])']
+word_starts = "$"
+strings = [{ open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '`\w+', style = "preprocessor" }, { pattern = "\\b\\d*'[sS]?[bodhBODH][0-9a-fA-FxXzZ_?]+", style = "number" }, { pattern = '\(\*.*?\*\)', style = "attribute" }]
+fold.pairs = [{ open = "begin module case casex casez function task generate class interface package specify covergroup", close = "end endmodule endcase endfunction endtask endgenerate endclass endinterface endpackage endspecify endgroup" }]
+keywords = [
+  { style = "keyword", next = "type", words = "module class interface package program" },
+  { style = "keyword", words = "always always_comb always_ff always_latch and assert assign assume automatic begin break buf case casex casez constraint continue cover covergroup deassign default defparam disable do edge else end endcase endclass endfunction endgenerate endgroup endinterface endmodule endpackage endprogram endproperty endspecify endtask enum export extends extern final for force foreach forever fork function generate genvar if iff implements import initial inside join join_any join_none local localparam macromodule modport nand negedge new nor not null or parameter posedge priority property protected pure rand randc randomize ref release repeat return sequence solve specify static struct super tagged task this throughout timeprecision timeunit typedef union unique virtual void wait while with xnor xor" },
+  { style = "type", words = "bit byte chandle event inout input int integer logic longint output packed real realtime reg shortint shortreal signed string supply0 supply1 time tri tri0 tri1 unsigned wand wire wor" },
+  { style = "builtin", words = "$display $finish $stop $monitor $time $write $random $urandom $readmemh $readmemb $dumpfile $dumpvars $signed $unsigned $clog2 $bits $error $fatal $warning $info $fopen $fclose $fwrite $strobe $realtime" },
+]
+symbols = [{ pattern = '^\s*(?:module|class|interface|package|program)\s+(?:automatic\s+)?(\w+)', kind = "class" }, { pattern = '^\s*(?:(?:virtual|static|local|protected|automatic)\s+)*(?:function|task)\s+(?:automatic\s+)?(?:[\w\[\]:]+\s+)*?(\w+)\s*[(;]' }]

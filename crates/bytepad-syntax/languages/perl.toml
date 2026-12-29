@@ -1,0 +1,43 @@
+id = "perl"
+name = "Perl"
+extends = "_hash"
+extensions = "pl pm plx pod t psgi"
+filenames = "makefile.pl cpanfile"
+first_line = ['^#!.*\bperl\b']
+priority = 1
+member_access = ">"
+block_comments = [{ open = '^=(?:pod|head[1-6]|over|item|back|begin|end|for|encoding)\b', close = "=cut", pattern = true, line_start = true, style = "doc_comment" }]
+strings = [
+  { open = "<<~?\\s*'(\\w+)'", close = "$1", pattern = true, heredoc = true },
+  { open = '<<~?\s*"([^"]+)"', close = "$1", pattern = true, heredoc = true, escape = '\', inner = [{ pattern = '[$@]\{?\w+\}?', style = "variable" }] },
+  { open = '<<~?([A-Z_]\w*)', close = "$1", pattern = true, heredoc = true, escape = '\', inner = [{ pattern = '[$@]\{?\w+\}?', style = "variable" }] },
+  { open = '"', close = '"', escape = '\', multiline = true, inner = [{ pattern = '[$@](?:\{\w+\}|\w+(?:->)?(?:\[[^\]]*\]|\{[^}]*\})*)', style = "variable" }] },
+  { open = "'", close = "'", escape = '\', multiline = true },
+  { open = "`", close = "`", escape = '\', style = "preprocessor" },
+  { open = '\bq[qwx]?\s*\{', close = "}", pattern = true, escape = '\', multiline = true },
+  { open = '\bq[qwx]?\s*\(', close = ")", pattern = true, escape = '\', multiline = true },
+  { open = '\bq[qwx]?\s*\[', close = "]", pattern = true, escape = '\', multiline = true },
+  { open = '\bq[qwx]?\s*/', close = "/", pattern = true, escape = '\', multiline = true },
+  { open = '\bq[qwx]?\s*\|', close = "|", pattern = true, escape = '\', multiline = true },
+  { open = '\b(?:m|qr)\{', close = "}", pattern = true, escape = '\', multiline = true, style = "regex" },
+]
+rules = [
+  { pattern = '^__(?:END|DATA)__$', style = "preprocessor" },
+  { pattern = '\b(?:s|tr|y)(?:/(?:[^/\\]|\\.)*/(?:[^/\\]|\\.)*/|\{(?:[^}\\]|\\.)*\}\s*\{(?:[^}\\]|\\.)*\}|\|(?:[^|\\]|\\.)*\|(?:[^|\\]|\\.)*\||#(?:[^#\\]|\\.)*#(?:[^#\\]|\\.)*#)[a-z]*', style = "regex" },
+  { pattern = '\b(?:m|qr)(?:/(?:[^/\\]|\\.)*/|\|(?:[^|\\]|\\.)*\||!(?:[^!\\]|\\.)*!)[a-z]*', style = "regex" },
+  { pattern = '/(?:[^/\\\s]|\\.)(?:[^/\\]|\\.)*/[a-z]*', style = "regex", expression_start = true },
+  { pattern = '\$#?\{?\^?[A-Za-z_][\w:]*\}?|\$#?\$+\w*|\$[0-9&`+!@/\\,;.<>()\[\]?|"-]', style = "variable" },
+  { pattern = '[@%][A-Za-z_][\w:]*|[@%]\$+\w+|[@%]_\b', style = "variable", expression_start = false },
+  { pattern = '\B-[a-zA-Z]\b', style = "builtin", expression_start = true },
+  { pattern = '\b(\w+)\s*=>', styles = ["label"], lookahead = true },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "sub method" },
+  { style = "keyword", next = "type", words = "package class" },
+  { style = "keyword", words = "and catch cmp continue default defer do else elsif eq eval field finally for foreach ge given goto gt if isa last le local lt my ne next no not or our redo require return state try unless until use when while x xor BEGIN END INIT CHECK UNITCHECK AUTOLOAD DESTROY __PACKAGE__ __FILE__ __LINE__ __SUB__ strict warnings utf8 feature constant parent base lib" },
+  { style = "builtin", words = """
+    abs accept alarm atan2 bind binmode bless caller chdir chmod chomp chop chown chr chroot close closedir connect cos crypt defined delete die each eof exec exists exit exp fcntl fileno flock fork format formline getc glob gmtime grep hex index int ioctl join keys kill lc lcfirst length link listen localtime log lstat map mkdir oct open opendir ord
+    pack pipe pop pos print printf prototype push quotemeta rand read readdir readline readlink ref rename reset reverse rewinddir rindex rmdir say scalar seek select shift sin sleep socket sort splice split sprintf sqrt srand stat study substr symlink syscall sysopen sysread system syswrite tell tie time truncate uc ucfirst umask undef unlink unpack
+    unshift untie utime values vec wait waitpid wantarray warn write croak carp confess""" },
+]
+symbols = [{ pattern = '^\s*package\s+([\w:]+)', kind = "class" }, { pattern = '^\s*sub\s+([\w:]+)' }]

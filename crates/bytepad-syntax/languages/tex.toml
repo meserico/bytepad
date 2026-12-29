@@ -1,0 +1,5 @@
+id = "tex"
+name = "TeX"
+extends = "latex"
+extensions = "plaintex texi texinfo"
+keywords = [{ style = "keyword", words = ['\advance', '\bye', '\catcode', '\csname', '\def', '\edef', '\else', '\endcsname', '\expandafter', '\fi', '\font', '\futurelet', '\gdef', '\global', '\hbox', '\hfil', '\hfill', '\hskip', '\ifcase', '\ifnum', '\ifx', '\kern', '\let', '\loop', '\magnification', '\newcount', '\newdimen', '\newif', '\par', '\relax', '\repeat', '\vbox', '\vfill', '\vskip', '\xdef'] }]

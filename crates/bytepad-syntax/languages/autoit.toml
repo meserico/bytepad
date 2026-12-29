@@ -1,0 +1,18 @@
+id = "autoit"
+name = "AutoIt"
+extends = "_basic"
+extensions = "au3 a3x"
+line_comments = ";"
+block_comments = [{ open = "#cs", close = "#ce", line_start = true }, { open = "#comments-start", close = "#comments-end", line_start = true }]
+strings = [{ open = '"', close = '"', doubled = true }, { open = "'", close = "'", doubled = true }]
+numbers.prefixes = "0x"
+rules = [{ pattern = '^\s*#\w[\w-]*', style = "preprocessor" }, { pattern = '\$\w+', style = "variable" }, { pattern = '@\w+', style = "constant" }]
+fold.line_open = ['^\s*(?:Func|While|For|Do|Select|Switch|With|Case|Else|ElseIf|Volatile\s+Func)\b', '^\s*If\b.*\bThen\s*(?:;.*)?$', '^\s*#Region\b']
+fold.line_close = ['^\s*(?:End(?:Func|If|Select|Switch|With)|WEnd|Next|Until|Else|ElseIf)\b', '^\s*#EndRegion\b']
+keywords = [
+  { style = "keyword", next = "function", words = "Func" },
+  { style = "keyword", words = "And ByRef Case Const ContinueCase ContinueLoop Default Dim Do Else ElseIf EndFunc EndIf EndSelect EndSwitch EndWith Enum Exit ExitLoop For Global If In Local Next Not Null Or ReDim Return Select Static Step Switch Then To Until Volatile WEnd While With" },
+  { style = "constant", words = "True False" },
+  { style = "builtin", words = "Abs AdlibRegister Asc AutoItSetOption Beep BitAND BitOR BitShift BlockInput Call Ceiling Chr ClipGet ClipPut ConsoleWrite ControlClick ControlGetText ControlSend ControlSetText DirCopy DirCreate DirRemove DllCall DllOpen DllStructCreate EnvGet Eval Execute FileClose FileCopy FileDelete FileExists FileOpen FileRead FileReadLine FileWrite FileWriteLine Floor GUICreate GUICtrlCreateButton GUICtrlCreateInput GUICtrlCreateLabel GUICtrlRead GUICtrlSetData GUIDelete GUIGetMsg GUISetState HotKeySet Hex HttpSetProxy IniRead IniWrite InputBox Int IsArray IsNumber IsString MouseClick MouseGetPos MouseMove MsgBox Number ObjCreate ObjGet PixelGetColor ProcessClose ProcessExists ProcessWait Random RegRead RegWrite Round Run RunWait Send SetError Shutdown Sleep SplashTextOn StringFormat StringInStr StringLeft StringLen StringLower StringMid StringRegExp StringRegExpReplace StringReplace StringRight StringSplit StringStripWS StringTrimLeft StringUpper TimerDiff TimerInit ToolTip TrayTip UBound WinActivate WinActive WinClose WinExists WinGetHandle WinGetTitle WinMove WinSetState WinWait WinWaitActive" },
+]
+symbols = [{ pattern = '^\s*(?:volatile\s+)?func\s+(\w+)' }]

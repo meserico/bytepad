@@ -1,0 +1,10 @@
+id = "nix"
+name = "Nix"
+extends = "_hash"
+extensions = "nix"
+calls = false
+word_chars = "-'"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = "''", close = "''", multiline = true, interpolation = [{ open = "${", close = "}" }] }, { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }] }]
+rules = [{ pattern = '''\b([\w'-]+(?:\.[\w'-]+)*)\s*=(?:[^=]|$)''', styles = ["attribute"], lookahead = true }, { pattern = '(?:\.{1,2}|~)?/[\w./+-]+|<[\w./+-]+>', style = "link" }]
+keywords = [{ style = "keyword", words = "assert else if in inherit let or rec then with" }, { style = "constant", words = "true false null" }, { style = "builtin", words = "abort baseNameOf builtins derivation dirOf fetchGit fetchTarball fetchurl fetchFromGitHub import isNull lib map mkDerivation mkShell pkgs removeAttrs self stdenv throw toString callPackage mkIf mkOption mkEnableOption" }]

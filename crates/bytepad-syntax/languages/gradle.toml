@@ -1,0 +1,7 @@
+id = "gradle"
+name = "Gradle"
+extends = "groovy"
+extensions = "gradle"
+keywords = [
+  { style = "builtin", words = "allprojects annotationProcessor api apply artifacts buildscript buildTypes classpath compileOnly configurations configure copy defaultConfig dependencies dependsOn description doFirst doLast ext exclude file files fileTree finalizedBy google group implementation include java kapt maven mavenCentral mavenLocal mustRunAfter plugin plugins project repositories rootProject runtimeOnly settings sourceCompatibility sourceSets subprojects targetCompatibility task tasks testImplementation testRuntimeOnly useJUnitPlatform version wrapper" },
+]

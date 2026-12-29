@@ -1,0 +1,81 @@
+id = "javascript"
+name = "JavaScript"
+extends = "_clike"
+extensions = "js mjs cjs es6 pac jsm"
+first_line = ['^#!.*\b(?:node|deno|bun|nodejs)\b']
+case_styles = true
+word_starts = "$"
+word_chars = "$"
+fold.pairs = [{ open = "{ [", close = "} ]" }]
+strings = [
+  { open = "`", close = "`", escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }] },
+  { open = '"', close = '"', escape = '\' },
+  { open = "'", close = "'", escape = '\' },
+]
+rules = [
+  { pattern = '^#!.*', style = "comment" },
+  { pattern = '/(?:[^/\\\[*\s]|\\.|\[(?:[^\]\\]|\\.)*\])(?:[^/\\\[]|\\.|\[(?:[^\]\\]|\\.)*\])*/[dgimsuvy]*', style = "regex", expression_start = true },
+  { pattern = '@[A-Za-z_$][\w$.]*', style = "attribute" },
+  { pattern = '\b(constructor)\s*\(', styles = ["keyword"], lookahead = true },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", next = "type", words = "class extends new" },
+  { style = "keyword", words = "async await break case catch const continue debugger default delete do else export finally for from get if import in instanceof let of return set static super switch this throw try typeof var void while with yield as" },
+  { style = "constant", words = "true false null undefined NaN Infinity" },
+  { style = "type", words = """
+    AbortController AggregateError Array ArrayBuffer Atomics BigInt BigInt64Array BigUint64Array Blob Boolean CustomEvent DataView Date Element Error EvalError Event EventTarget File FileReader FinalizationRegistry Float32Array Float64Array FormData Function
+    Headers HTMLElement Image Int16Array Int32Array Int8Array Intl IntersectionObserver Iterator JSON Map Math MutationObserver Node Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Request ResizeObserver Response Set SharedArrayBuffer String Symbol
+    SyntaxError TextDecoder TextEncoder TypeError URIError URL URLSearchParams Uint16Array Uint32Array Uint8Array Uint8ClampedArray WeakMap WeakRef WeakSet WebAssembly WebSocket Worker XMLHttpRequest""" },
+  { style = "builtin", words = """
+    alert arguments atob btoa cancelAnimationFrame clearInterval clearTimeout confirm console crypto decodeURI decodeURIComponent document encodeURI encodeURIComponent escape eval exports fetch global globalThis history isFinite isNaN localStorage location module navigator
+    parseFloat parseInt performance process prompt queueMicrotask require requestAnimationFrame screen self sessionStorage setImmediate setInterval setTimeout structuredClone unescape window __dirname __filename""" },
+  { style = "function", words = """
+    addEventListener appendChild apply assign at bind call charAt charCodeAt classList codePointAt concat createElement cloneNode copyWithin dispatchEvent endsWith entries every exec fill filter find findIndex findLast flat flatMap forEach freeze fromEntries getAttribute getElementById
+    getElementsByClassName getElementsByTagName getOwnPropertyNames hasOwnProperty includes indexOf innerHTML insertBefore isArray isInteger join keys lastIndexOf localeCompare match matchAll normalize padEnd padStart parentNode parse preventDefault push querySelector querySelectorAll
+    reduce reduceRight remove removeChild removeEventListener repeat replace replaceAll reverse search setAttribute shift slice some sort splice split startsWith stopPropagation stringify substring textContent toFixed toISOString toLocaleString toLowerCase toString toUpperCase trim trimEnd trimStart unshift values""" },
+]
+symbols = [
+  { pattern = '^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([\w$]+)', kind = "class" },
+  { pattern = '^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([\w$]+)' },
+  { pattern = '^\s*(?:export\s+)?(?:const|let|var)\s+([\w$]+)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*(?::[^=]+)?=>|[\w$]+\s*=>)' },
+  { pattern = '^\s+(?:(?:static|async|get|set|public|private|protected|readonly|override)\s+)*\*?([\w$#]+)\s*\([^()]*\)\s*(?::[^{]+)?\{\s*$' },
+]
+[signatures]
+addEventListener = ["type, listener, options"]
+alert = ["message"]
+assign = ["target, ...sources"]
+clearTimeout = ["id"]
+concat = ["...items"]
+createElement = ["tagName, options"]
+every = ["callback(element, index, array), thisArg"]
+fetch = ["resource, options"]
+filter = ["callback(element, index, array), thisArg"]
+find = ["callback(element, index, array), thisArg"]
+findIndex = ["callback(element, index, array), thisArg"]
+forEach = ["callback(element, index, array), thisArg"]
+getElementById = ["id"]
+includes = ["searchElement, fromIndex"]
+indexOf = ["searchElement, fromIndex"]
+isNaN = ["value"]
+join = ["separator"]
+map = ["callback(element, index, array), thisArg"]
+padEnd = ["targetLength, padString"]
+padStart = ["targetLength, padString"]
+parse = ["text, reviver"]
+parseFloat = ["string"]
+parseInt = ["string, radix"]
+push = ["...elements"]
+querySelector = ["selectors"]
+querySelectorAll = ["selectors"]
+reduce = ["callback(accumulator, element, index, array), initialValue"]
+replace = ["pattern, replacement"]
+setInterval = ["callback, delay, ...args"]
+setTimeout = ["callback, delay, ...args"]
+slice = ["start, end"]
+some = ["callback(element, index, array), thisArg"]
+sort = ["compare(a, b)"]
+splice = ["start, deleteCount, ...items"]
+split = ["separator, limit"]
+stringify = ["value, replacer, space"]
+substring = ["start, end"]

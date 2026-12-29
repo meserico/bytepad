@@ -1,0 +1,8 @@
+id = "gcode"
+name = "G-code"
+extensions = "gcode nc ngc cnc gco tap"
+case_sensitive = false
+line_comments = ";"
+block_comments = [{ open = "(", close = ")" }]
+operators = "= [ ] + - * / %"
+rules = [{ pattern = '\b[gG]\d+(?:\.\d+)?', style = "keyword" }, { pattern = '[mM]\d+(?:\.\d+)?', style = "keyword2" }, { pattern = '[nN]\d+', style = "label" }, { pattern = '[tT]\d+', style = "type" }, { pattern = '([A-FH-LO-SU-Za-fh-lo-su-z])([-+]?(?:\d+\.?\d*|\.\d+))', styles = ["attribute", "number"] }, { pattern = '#(?:\d+|<[^>]*>)', style = "variable" }, { pattern = '^\s*%', style = "preprocessor" }]

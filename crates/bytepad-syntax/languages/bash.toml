@@ -1,0 +1,37 @@
+id = "bash"
+name = "Shell"
+extends = "_hash"
+extensions = "sh bash zsh ksh dash bats ebuild eclass command"
+filenames = ".bashrc .bash_profile .bash_aliases .profile .zshrc .zshenv .zprofile pkgbuild apkbuild"
+first_line = ['^#!.*\b(?:ba|z|k|da|a)?sh\b', '^#compdef\b']
+line_comment_position = "after_space"
+calls = false
+member_access = ""
+word_chars = "-"
+operators = "= < > ! & | ; ( ) [ ] { } * ? + ~"
+strings = [
+  { open = "<<-?\\s*'([^']+)'", close = "$1", pattern = true, heredoc = true },
+  { open = '<<-?\s*\\?"?([A-Za-z_]\w*)"?', close = "$1", pattern = true, heredoc = true, escape = '\', interpolation = [{ open = "$(", close = ")" }], inner = [{ pattern = '\$(?:\{[^}]*\}|\w+|[#?@*!$-])', style = "variable" }] },
+  { open = "$'", close = "'", escape = '\', multiline = true },
+  { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "$(", close = ")" }], inner = [{ pattern = '\$(?:\{[^}]*\}|\w+|[#?@*!$-])', style = "variable" }] },
+  { open = "'", close = "'", multiline = true },
+]
+rules = [
+  { pattern = '\$(?:\{[^}]*\}|\w+|[#?@*!$-])', style = "variable" },
+  { pattern = '\\.', style = "escape" },
+  { pattern = '^\s*([A-Za-z_][\w-]*)\s*\(\s*\)', styles = ["function"], lookahead = true },
+  { pattern = '\b([A-Za-z_]\w*)(?:\[[^\]]*\])?\+?=', styles = ["variable"], lookahead = true },
+  { pattern = '\B--?[A-Za-z][\w-]*', style = "attribute" },
+]
+numbers.prefixes = "0x"
+fold.pairs = [{ open = "if case do {", close = "fi esac done }" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", words = "case coproc do done elif else esac fi for if in select then time until while" },
+  { style = "keyword2", words = "break continue declare eval exec exit export local readonly return set shift source trap typeset unset" },
+  { style = "constant", words = "true false" },
+  { style = "builtin", words = """
+    alias awk basename bg bind builtin cat cd chmod chown command compgen complete cp curl cut date dd df diff dirname disown du echo enable env expr fc fg file find getopts git grep gunzip gzip hash head help history hostname id install jobs jq kill less let ln logout ls make mapfile mkdir mktemp mount mv openssl paste patch ping popd printf ps pushd pwd read
+    readarray readlink realpath rm rmdir rsync scp sed seq service sh shopt sleep sort ssh stat stty su sudo suspend systemctl tail tar tee test times top touch tr type ulimit umask umount unalias uname uniq unzip wait watch wc wget whereis which who whoami xargs yes zip apt apt-get dnf yum pacman brew docker kubectl npm pip python python3 node""" },
+]
+symbols = [{ pattern = '^\s*function\s+([\w:.-]+)' }, { pattern = '^\s*([\w:.-]+)\s*\(\s*\)' }]

@@ -1,0 +1,11 @@
+id = "gleam"
+name = "Gleam"
+extends = "_clike"
+extensions = "gleam"
+case_styles = true
+doc_comments = "/// ////"
+block_comments = []
+strings = [{ open = '"', close = '"', escape = '\', multiline = true }]
+rules = [{ pattern = '@\w+', style = "attribute" }]
+keywords = [{ style = "keyword", next = "function", words = "fn" }, { style = "keyword", next = "type", words = "type" }, { style = "keyword", words = "as assert auto case const delegate derive echo else if implement import let macro opaque panic pub test todo use" }, { style = "type", words = "BitArray Bool Dict Float Int List Nil Option Result String" }, { style = "constant", words = "True False Ok Error Some None" }]
+symbols = [{ pattern = '^\s*(?:pub\s+)?(?:opaque\s+)?type\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:pub\s+)?fn\s+(\w+)' }]

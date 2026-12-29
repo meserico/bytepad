@@ -1,0 +1,10 @@
+id = "ballerina"
+name = "Ballerina"
+extends = "_clike"
+extensions = "bal"
+line_comments = "//"
+block_comments = []
+strings = [{ open = "`", close = "`", multiline = true, interpolation = [{ open = "${", close = "}" }] }, { open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '^\s*#.*', style = "doc_comment" }, { pattern = '@[\w:]+', style = "attribute" }]
+keywords = [{ style = "keyword", next = "function", words = "function" }, { style = "keyword", next = "type", words = "class type enum service" }, { style = "keyword", words = "abort aborted annotation as ascending base16 base64 break by check checkpanic client commit committed configurable conflict const continue descending distinct do else equals external fail final flush foreach fork from group if ignore import in init is isolated join key let limit listener lock match new object on order outer panic parameter private public readonly record remote resource retry return returns rollback select self source start stream table transaction transactional trap typeof var variable version wait where while worker xmlns" }, { style = "type", words = "any anydata boolean byte decimal error float future handle int json map never string typedesc xml" }, { style = "constant", words = "true false null" }]
+symbols = [{ pattern = '^\s*(?:\w+\s+)*(?:class|type|enum)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:\w+\s+)*function\s+(?:\w+\s+)?([\w.]+)' }]

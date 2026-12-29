@@ -1,0 +1,12 @@
+id = "smalltalk"
+name = "Smalltalk"
+extensions = "st sts"
+word_chars = ""
+operators = "+ - * / = < > ~ & | ^ : ; , . ( ) [ ] { } @ %"
+block_comments = [{ open = '"', close = '"' }]
+strings = [{ open = "'", close = "'", doubled = true, multiline = true }]
+rules = [{ pattern = '\$.', style = "character" }, { pattern = "#(?:'[^']*'|[\\w:]+|\\()", style = "constant" }, { pattern = '\b\w+:', style = "function" }, { pattern = '\b\d+r[0-9A-Z]+\b', style = "number" }, { pattern = ':=', style = "operator" }, { pattern = '^!.*', style = "heading" }, { pattern = '\b[A-Z]\w*', style = "type" }]
+fold.pairs = [{ open = "[ (", close = "] )" }]
+auto_close = [{ open = "(", close = ")" }, { open = "[", close = "]" }, { open = "{", close = "}" }, { open = "'", close = "'" }]
+keywords = [{ style = "keyword", words = "self super thisContext" }, { style = "constant", words = "true false nil" }, { style = "type", words = "Array Bag Boolean Character Collection Date Dictionary Float Integer Object OrderedCollection Set SortedCollection Stream String Symbol Time Transcript" }, { style = "builtin", words = "new class show cr printNl displayNl printString size value yourself isNil notNil" }]
+symbols = [{ pattern = '''^\w+(?:\s+class)?\s+subclass:\s*#?'?(\w+)''', kind = "class" }, { pattern = '^\w+(?:\s+class)?\s*>>\s*(\S+)' }]

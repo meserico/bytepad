@@ -9,7 +9,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+quick-xml = { version = "0.43", default-features = false }
 regex.workspace = true
 serde.workspace = true
-toml.workspace = true
 thiserror.workspace = true
+toml.workspace = true
+
+[build-dependencies]
+toml.workspace = true

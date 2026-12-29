@@ -1,0 +1,25 @@
+id = "asciidoc"
+name = "AsciiDoc"
+extensions = "adoc asciidoc"
+numbers.enabled = false
+line_comments = "//"
+line_comment_position = "line_start"
+block_comments = [{ open = "////", close = "////", line_start = true }]
+strings = [{ open = '^-{4,}\s*$', close = "----", pattern = true, multiline = true }, { open = '^\.{4,}\s*$', close = "....", pattern = true, multiline = true }]
+rules = [
+  { pattern = '^={1,6}\s+.*', style = "heading" },
+  { pattern = '^:!?[\w-]+!?:', style = "attribute" },
+  { pattern = '^\[[^\]]*\]\s*$', style = "attribute" },
+  { pattern = '^\.[^\s.].*', style = "label" },
+  { pattern = '^(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION):', style = "keyword" },
+  { pattern = '^\s*(?:\*+|-|\.+|\d+\.)\s', style = "operator" },
+  { pattern = '\bhttps?://[^\s\[]+', style = "link" },
+  { pattern = '\b(\w+::?)([^\s\[]*)(\[[^\]]*\])', styles = ["keyword", "link", "string"] },
+  { pattern = '\{[\w-]+\}', style = "variable" },
+  { pattern = '`[^`]+`|\+[^+\s][^+]*\+', style = "string" },
+  { pattern = '\*[^*\s](?:[^*]*[^*\s])?\*', style = "strong" },
+  { pattern = '\b_[^_\s](?:[^_]*[^_\s])?_\b', style = "emphasis" },
+  { pattern = '<<[^>]+>>', style = "link" },
+]
+fold.sections = [{ pattern = '^(={1,6})\s', level_from_match = true }]
+symbols = [{ pattern = '^(={1,6})\s+(.+)', kind = "heading", group = 2, level_group = 1 }]

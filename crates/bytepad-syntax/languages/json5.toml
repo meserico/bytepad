@@ -1,0 +1,10 @@
+id = "json5"
+name = "JSON5"
+extends = "_clike"
+extensions = "json5 jsonc"
+filenames = "tsconfig.json jsconfig.json .code-workspace settings.json launch.json"
+calls = false
+fold.pairs = [{ open = "{ [", close = "} ]" }]
+strings = [{ open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\' }]
+keywords = [{ style = "constant", words = "true false null Infinity NaN" }]
+rules = [{ pattern = '''("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_$][\w$]*)\s*:''', styles = ["attribute"], lookahead = true }]

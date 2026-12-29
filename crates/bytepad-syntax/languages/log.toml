@@ -1,0 +1,16 @@
+id = "log"
+name = "Log file"
+extensions = "log"
+case_sensitive = false
+numbers.leading_dot = false
+rules = [
+  { pattern = '\b\d{4}[-/]\d{2}[-/]\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?|\b\d{2}:\d{2}:\d{2}(?:[.,]\d+)?', style = "constant" },
+  { pattern = '^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\b', style = "constant" },
+  { pattern = '\b(?:https?|ftp|file)://[^\s"<>]+', style = "link" },
+  { pattern = '\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b', style = "type" },
+  { pattern = '\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b', style = "label" },
+  { pattern = '^\s+at\s+.*', style = "comment" },
+  { pattern = '\b([\w.-]+)=', styles = ["attribute"], lookahead = true },
+]
+strings = [{ open = '"', close = '"', escape = '\' }]
+keywords = [{ style = "error", words = "alert critical crit emerg emergency err error errors fail failed failure fatal panic severe exception" }, { style = "changed", words = "warn warning warnings" }, { style = "inserted", words = "info notice ok success successful" }, { style = "comment", words = "debug trace verbose" }, { style = "constant", words = "true false null nil none" }, { style = "keyword", words = "get post put delete patch head options" }]

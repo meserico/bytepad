@@ -1,0 +1,16 @@
+id = "lisp"
+name = "Common Lisp"
+extends = "_lisp"
+extensions = "lisp lsp cl asd fasl"
+first_line = ['^#!.*\bsbcl\b']
+case_sensitive = false
+rules = [{ pattern = '\B:[\w+*/<>=!?.-]+', style = "constant" }, { pattern = '&(?:optional|rest|key|body|aux|allow-other-keys|environment|whole)\b', style = "keyword2" }]
+keywords = [
+  { style = "keyword", next = "function", words = "defun defmacro defgeneric defmethod defsetf define-compiler-macro define-modify-macro" },
+  { style = "keyword", next = "type", words = "defclass defstruct deftype defpackage in-package define-condition" },
+  { style = "keyword", next = "variable", words = "defvar defparameter defconstant" },
+  { style = "keyword", words = "block case catch ccase cond declaim declare destructuring-bind do do* do-symbols dolist dotimes ecase etypecase eval-when flet function go handler-bind handler-case if ignore-errors labels lambda let let* load-time-value locally loop macrolet multiple-value-bind multiple-value-call multiple-value-prog1 or and not otherwise prog prog* prog1 prog2 progn progv quote restart-case return return-from setf setq symbol-macrolet tagbody the throw typecase unless unwind-protect when with-accessors with-open-file with-output-to-string with-slots" },
+  { style = "constant", words = "t nil" },
+  { style = "builtin", words = "1+ 1- abs acons adjoin append apply aref assoc atom ceiling char char-code code-char coerce concatenate cons consp copy-list copy-seq count decf delete destructor documentation elt eq eql equal equalp error evenp every expt find first floor format funcall gensym gethash hash-table-count identity incf intern intersection keywordp last length list list* listp make-array make-hash-table make-instance map mapc mapcan mapcar maphash max member min mod notany nreverse nth nthcdr null numberp oddp parse-integer pop position princ prin1 print push pushnew random read read-line reduce remhash remove remove-if remove-if-not rest reverse round second search set-difference signal some sort string string-downcase string-upcase stringp subseq subst symbol-name symbolp terpri third truncate type-of typep union values vector vector-push-extend write write-line zerop car cdr caar cadr cddr caddr" },
+]
+symbols = [{ pattern = '^\s*\((?:defun|defmacro|defgeneric|defmethod|define-\w+)\s+(\(setf\s+\S+\)|[^\s()]+)' }, { pattern = '^\s*\((?:defclass|defstruct|deftype|defpackage|define-condition)\s+\(?([^\s()]+)', kind = "class" }, { pattern = '^\s*\((?:defvar|defparameter|defconstant)\s+([^\s()]+)', kind = "other" }]

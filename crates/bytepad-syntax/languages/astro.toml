@@ -1,0 +1,8 @@
+id = "astro"
+name = "Astro"
+extends = "html"
+extensions = "astro"
+embedded = [
+  { open = '^---\s*$', close = '^---\s*$', language = "typescript", style = "preprocessor", fold = true },
+  { open = '\{', close = "}", language = "tsx", balanced = true, style = "operator" },
+]

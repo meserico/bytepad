@@ -1,0 +1,8 @@
+id = "rescript"
+name = "ReScript"
+extends = "javascript"
+extensions = "res resi"
+line_comments = "//"
+rules = [{ pattern = '#[A-Za-z_]\w*', style = "constant" }, { pattern = '\B~[a-z_]\w*', style = "label" }, { pattern = "\\B'[a-z]\\w*\\b", style = "type" }]
+keywords = [{ style = "keyword", next = "type", words = "type module" }, { style = "keyword", words = "and assert constraint external include lazy let mutable nonrec of open private rec switch to downto when" }, { style = "type", words = "array bool char dict exn float int list option promise result string unit React Belt Js" }, { style = "constant", words = "None Some Ok Error" }]
+symbols = [{ pattern = '^\s*module\s+(\w+)', kind = "class" }, { pattern = '^\s*let\s+(?:rec\s+)?(\w+)\s*=\s*(?:async\s*)?\(' }]

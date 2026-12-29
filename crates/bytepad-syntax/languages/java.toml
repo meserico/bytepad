@@ -1,0 +1,24 @@
+id = "java"
+name = "Java"
+extends = "_clike"
+extensions = "java jav"
+case_styles = true
+strings = [{ open = '"""', close = '"""', escape = '\', multiline = true }, { open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\', style = "character" }]
+rules = [{ pattern = '@[A-Za-z_][\w.]*', style = "attribute" }, { pattern = '\bnon-sealed\b', style = "keyword" }]
+keywords = [
+  { style = "keyword", next = "type", words = "class interface enum record extends implements new throws" },
+  { style = "keyword", words = """
+    abstract assert break case catch const continue default do else exports final finally for goto if import instanceof module native open opens package permits private protected provides public requires return sealed static strictfp super switch
+    synchronized this throw to transient transitive try uses var volatile when while with yield""" },
+  { style = "type", words = """
+    boolean byte char double float int long short void Boolean Byte Character Class ClassLoader Double Enum Error Exception Float Integer Iterable Long Math Number Object Override Process ProcessBuilder Record Runnable Runtime Short String StringBuffer StringBuilder System
+    Thread ThreadLocal Throwable Void ArrayDeque ArrayList Arrays BitSet Calendar Collection Collections Comparator Date Deque EnumMap HashMap HashSet Iterator LinkedHashMap LinkedHashSet LinkedList List ListIterator Locale Map Objects Optional PriorityQueue Properties Queue
+    Random Scanner Set SortedMap Stack Timer TreeMap TreeSet UUID Vector Stream IntStream Collectors Function BiFunction Supplier Consumer Predicate UnaryOperator File FileReader FileWriter BufferedReader BufferedWriter InputStream OutputStream InputStreamReader PrintStream PrintWriter
+    Path Paths Files Pattern Matcher BigDecimal BigInteger LocalDate LocalDateTime LocalTime Duration Instant ZonedDateTime CompletableFuture ExecutorService Executors Future Callable ConcurrentHashMap AtomicInteger AtomicLong CountDownLatch Serializable AutoCloseable Closeable
+    IOException RuntimeException NullPointerException IllegalArgumentException IllegalStateException IndexOutOfBoundsException ClassNotFoundException InterruptedException UnsupportedOperationException NumberFormatException""" },
+  { style = "constant", words = "true false null" },
+]
+symbols = [
+  { pattern = '^\s*(?:(?:public|private|protected|static|final|abstract|sealed|non-sealed|strictfp)\s+)*(?:class|@?interface|enum|record)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|native|default)\s+)+(?:<[^>]*>\s*)?(?:[\w<>\[\],.?]+\s+)?(\w+)\s*\(' },
+]

@@ -1,0 +1,28 @@
+id = "dart"
+name = "Dart"
+extends = "_clike"
+extensions = "dart"
+case_styles = true
+doc_comments = "///"
+strings = [
+  { open = 'r"""', close = '"""', multiline = true },
+  { open = "r'''", close = "'''", multiline = true },
+  { open = 'r"', close = '"' },
+  { open = "r'", close = "'" },
+  { open = '"""', close = '"""', escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }] },
+  { open = "'''", close = "'''", escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }] },
+  { open = '"', close = '"', escape = '\', interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = "'", close = "'", escape = '\', interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+]
+rules = [{ pattern = '@[A-Za-z_][\w.]*', style = "attribute" }]
+keywords = [
+  { style = "keyword", next = "type", words = "class enum mixin extension extends implements with new typedef" },
+  { style = "keyword", words = "abstract as assert async await base break case catch const continue covariant default deferred do dynamic else export external factory final finally for get hide if import in interface is late library on operator part required rethrow return sealed set show static super switch sync this throw try var void when while yield" },
+  { style = "type", words = "bool double int num BigInt BuildContext Color Completer Container DateTime Duration Exception Function Future FutureOr Iterable Iterator Key List Map MaterialApp Never Null Object Pattern Record RegExp Row Scaffold Set State StatefulWidget StatelessWidget Stream StreamController String StringBuffer Symbol Text Timer Type Uri Widget" },
+  { style = "constant", words = "true false null" },
+  { style = "builtin", words = "print identical main runApp setState" },
+]
+symbols = [
+  { pattern = '^\s*(?:(?:abstract|sealed|base|final|interface|mixin)\s+)*(?:class|mixin|enum|extension)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:(?:static|external|final|const)\s+)*[\w<>?,\[\] ]+\s+(\w+)\s*\([^;]*(?:\{|=>|async)' },
+]

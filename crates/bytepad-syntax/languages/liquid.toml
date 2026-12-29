@@ -1,0 +1,5 @@
+id = "liquid"
+name = "Liquid"
+extends = "jinja"
+extensions = "liquid"
+

@@ -1,0 +1,9 @@
+id = "_basic"
+name = "BASIC base"
+case_sensitive = false
+calls = true
+member_access = "."
+line_comments = "' rem"
+operators = "+ - * / \\ = < > & ^ : ; , . ( ) [ ] { } ? @"
+numbers.prefixes = "&h &o &b"
+strings = [{ open = '"', close = '"', doubled = true }]

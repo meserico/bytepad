@@ -1,0 +1,16 @@
+id = "oscript"
+name = "OScript"
+extends = "_clike"
+extensions = "osx oscript"
+case_sensitive = false
+rules = [{ pattern = '^\s*#\w+', style = "preprocessor" }, { pattern = '\$+\w+', style = "variable" }]
+fold.line_open = ['^\s*(?:(?:override|nodebug|public|private)\s+)*(?:function|script)\b', '^\s*(?:if|for|while|switch|case|else|elseif)\b']
+fold.line_close = ['^\s*(?:end|else|elseif|endscript)\b']
+keywords = [
+  { style = "keyword", next = "function", words = "function script" },
+  { style = "keyword", words = "and break breakif by case continue continueif default downto else elseif end endscript eq for ge goto gt if in inherited le lt ne nodebug not or override package private public repeat return super switch this to until while xor" },
+  { style = "type", words = "assoc boolean bytes capierr date dialog dynamic error file fileref frame integer list long object point real record recarray script socket string undefined void xmldom" },
+  { style = "constant", words = "true false undefined" },
+  { style = "builtin", words = "Echo EchoError IsDefined IsNotError IsError IsFeature Length List Assoc.CreateAssoc CAPI CAPILOG Compiler Date Error File List.SetAdd Math OS Pattern RecArray Scheduler Str Str.Format Str.String Str.ValueToString System Type Undefined Web" },
+]
+symbols = [{ pattern = '^\s*(?:(?:override|nodebug|public|private)\s+)*(?:function\s+(?:\w+\s+)?|script\s+)(\w+)\s*\(?' }]

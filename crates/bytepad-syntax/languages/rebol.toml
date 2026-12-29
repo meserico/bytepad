@@ -1,0 +1,13 @@
+id = "rebol"
+name = "REBOL"
+extensions = "r3 reb rebol red reds"
+hints = ['(?i)rebol|red']
+case_sensitive = false
+line_comments = ";"
+word_chars = "-?!/*+.~&"
+operators = "[ ] ( ) = < > + - * / :"
+strings = [{ open = '"', close = '"', escape = "^" }, { open = "{", close = "}", escape = "^", multiline = true, nested = true }]
+rules = [{ pattern = '\b([\w?!*+-]+):\s*(?:func|function|does|has|make\s+function!)\b', styles = ["function"], lookahead = true }, { pattern = '[\w?!*+-]+:', style = "variable" }, { pattern = '#"[^"]*"', style = "character" }, { pattern = '\B%[\w./-]+', style = "link" }, { pattern = '\$\d+(?:\.\d+)?', style = "number" }]
+fold.pairs = [{ open = "[", close = "]" }]
+keywords = [{ style = "keyword", words = "all any attempt break case catch compose continue do does either else exit find foreach forall forever forskip func function get has if in loop make parse quit reduce remove-each repeat return rejoin switch throw try unless until use while" }, { style = "type", words = "any-type! binary! bitset! block! char! date! decimal! email! error! file! function! integer! issue! logic! map! money! none! object! pair! paren! path! port! string! tag! time! tuple! url! word!" }, { style = "constant", words = "true false none yes no on off newline tab" }, { style = "builtin", words = "append ask change clear copy first form head index? insert join last length? load lowercase max min mold next pick poke print prin probe random read remove replace reverse save second select skip sort tail third trim type? uppercase write view layout" }]
+symbols = [{ pattern = '^\s*([\w?!*+-]+):\s*(?:func|function|does|has)\b' }]

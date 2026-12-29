@@ -1,0 +1,19 @@
+id = "autohotkey"
+name = "AutoHotkey"
+extends = "_basic"
+extensions = "ahk ahk2"
+line_comments = ";"
+line_comment_position = "after_space"
+block_comments = [{ open = "/*", close = "*/", line_start = true }]
+strings = [{ open = '"', close = '"', doubled = true, escape = "`" }, { open = "'", close = "'", escape = "`" }]
+numbers.prefixes = "0x"
+fold.pairs = [{ open = "{", close = "}" }]
+rules = [{ pattern = '^\s*#\w+', style = "preprocessor" }, { pattern = '^\s*[^\s;"(]+(?: & \S+)?(?: up)?::', style = "label" }, { pattern = '%\w+%', style = "variable" }]
+keywords = [
+  { style = "keyword", next = "type", words = "class extends" },
+  { style = "keyword", words = "as and break case catch continue critical else exit exitapp finally for global gosub goto if in is local loop new not or return static super switch this throw try until while" },
+  { style = "constant", words = "true false unset" },
+  { style = "builtin", words = "Click ClipWait ControlClick ControlSend CoordMode DllCall FileAppend FileCopy FileDelete FileRead FormatTime Format Gui Hotkey ImageSearch IniRead IniWrite InputBox InStr KeyWait Menu MouseClick MouseGetPos MouseMove MsgBox PixelGetColor PixelSearch Process Random RegExMatch RegExReplace RegRead RegWrite Reload Run RunWait Send SendInput SendMode SetBatchLines SetTimer SetTitleMatchMode SetWorkingDir Sleep Sort SoundBeep StrLen StrReplace StrSplit SubStr ToolTip TrayTip Trim WinActivate WinClose WinExist WinGet WinMove WinWait" },
+  { style = "variable", words = "A_AhkPath A_AppData A_Clipboard A_Desktop A_Hour A_Index A_LoopField A_LoopFileName A_Min A_Now A_ScreenHeight A_ScreenWidth A_ScriptDir A_Sec A_ThisHotkey A_TickCount A_UserName A_WorkingDir Clipboard ErrorLevel" },
+]
+symbols = [{ pattern = '^\s*class\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:static\s+)?(\w+)\([^)]*\)\s*(?:\{|=>)' }, { pattern = '^\s*(\S+)::', kind = "other" }]

@@ -1,0 +1,37 @@
+id = "rust"
+name = "Rust"
+extends = "_clike"
+extensions = "rs"
+case_styles = true
+doc_comments = "/// //!"
+block_comments = [{ open = "/*", close = "*/", nested = true }, { open = "/**", close = "*/", nested = true, style = "doc_comment" }]
+strings = [
+  { open = '\b(?:b|c)?r(#*)"', close = '"$1', pattern = true, multiline = true },
+  { open = '\b[bc]"', close = '"', pattern = true, escape = '\', multiline = true },
+  { open = '"', close = '"', escape = '\', multiline = true, inner = [{ pattern = '\{[\w$]*(?::[^{}"]*)?\}', style = "escape" }] },
+]
+rules = [
+  { pattern = '''b?'(?:[^'\\]|\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.))\'''', style = "character" },
+  { pattern = "'[A-Za-z_]\\w*", style = "label" },
+  { pattern = '#!?\[[^\]]*\]', style = "attribute" },
+  { pattern = '\b([A-Za-z_]\w*!)\s*[(\[{]', styles = ["builtin"], lookahead = true },
+  { pattern = '\.(await)\b', styles = ["keyword"] },
+  { pattern = '\br#\w+', style = "default" },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "fn" },
+  { style = "keyword", next = "type", words = "struct enum trait type union" },
+  { style = "keyword", words = "as async await break const continue crate dyn else extern for if impl in let loop match mod move mut pub ref return self static super unsafe use where while yield gen macro_rules" },
+  { style = "type", words = """
+    Self bool char f32 f64 i128 i16 i32 i64 i8 isize str u128 u16 u32 u64 u8 usize Arc BTreeMap BTreeSet BinaryHeap Box Cell Cow Command Duration File HashMap HashSet Instant LazyLock Mutex NonNull OnceCell OnceLock Option Ordering OsStr OsString Path PathBuf PhantomData Pin
+    Rc RefCell Result RwLock String Vec VecDeque Weak AsMut AsRef Borrow Clone Copy Debug Default Deref DerefMut Display DoubleEndedIterator Drop Eq Error ExactSizeIterator Extend Fn FnMut FnOnce From FromIterator FromStr Future Hash Hasher Into IntoIterator Iterator Ord PartialEq PartialOrd Read Send
+    Sized Sync ToOwned ToString TryFrom TryInto Unpin Write Add Sub Mul Div Neg Not Index IndexMut""" },
+  { style = "constant", words = "true false None Some Ok Err" },
+  { style = "builtin", words = "std core alloc drop println print eprintln eprint format panic assert assert_eq assert_ne debug_assert vec write writeln todo unimplemented unreachable matches include_str include_bytes concat env cfg dbg thread_local derive allow deny warn inline must_use test" },
+]
+symbols = [
+  { pattern = '^\s*(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:struct|enum|trait|union|mod|type)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:unsafe\s+)?impl\b\s*(?:<[^{]*?>\s*)?([^{]+?)\s*(?:where\b.*)?\{?\s*$', kind = "class" },
+  { pattern = '^\s*macro_rules!\s*(\w+)', kind = "other" },
+  { pattern = '^\s*(?:pub(?:\([^)]*\))?\s+)?(?:(?:default|const|async|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)' },
+]

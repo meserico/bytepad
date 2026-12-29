@@ -1,0 +1,6 @@
+id = "editorconfig"
+name = "EditorConfig"
+extends = "ini"
+filenames = ".editorconfig"
+keywords = [{ style = "attribute", words = "root indent_style indent_size tab_width end_of_line charset trim_trailing_whitespace insert_final_newline max_line_length" }, { style = "constant", words = "space tab lf cr crlf utf-8 utf-8-bom latin1 utf-16be utf-16le unset" }]
+word_chars = "-"

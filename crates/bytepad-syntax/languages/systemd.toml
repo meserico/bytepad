@@ -1,0 +1,6 @@
+id = "systemd"
+name = "systemd unit"
+extends = "_config"
+extensions = "service socket target timer mount automount path slice scope network netdev link nspawn"
+keywords = [{ style = "constant", words = "true false yes no on off simple exec forking oneshot dbus notify idle always on-failure on-abnormal on-abort never journal null inherit tty multi-user.target graphical.target network.target network-online.target timers.target sockets.target" }, { style = "attribute", words = "Description Documentation After Before Requires Wants BindsTo PartOf Conflicts ConditionPathExists Type ExecStart ExecStartPre ExecStartPost ExecStop ExecReload Restart RestartSec TimeoutSec User Group WorkingDirectory Environment EnvironmentFile StandardOutput StandardError LimitNOFILE ProtectSystem ProtectHome PrivateTmp NoNewPrivileges CapabilityBoundingSet WantedBy RequiredBy Alias OnCalendar OnBootSec OnUnitActiveSec Persistent Unit ListenStream ListenDatagram Accept What Where Options" }]
+word_chars = "-."

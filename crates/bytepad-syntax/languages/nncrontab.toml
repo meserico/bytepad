@@ -1,0 +1,11 @@
+id = "nncrontab"
+name = "nnCron"
+extensions = "tab spf"
+case_sensitive = false
+line_comments = "\\ #"
+line_comment_position = "after_space"
+word_chars = "-:"
+operators = "* / , ( )"
+strings = [{ open = '"', close = '"' }]
+rules = [{ pattern = '^\s*(?:[-*/,\d]+\s+){4,5}[-*/,\d]+', style = "number" }, { pattern = '%[^%\s]+%', style = "variable" }, { pattern = '(#\(|\)#)', style = "strong" }, { pattern = '<%.*?%>', style = "preprocessor" }]
+keywords = [{ style = "keyword", words = "Time: Days: Rule: Command: Action: WatchFile: WatchDir: WatchHotKey: WatchProc: WatchWindow: WatchConnect: WatchDisconnect: WatchIdle: WatchLogon: WatchPing: OnceADay OnceAHour NoLog NoActive NoDel AsLoggedUser AsService StartIn: ShowNormal ShowMinimized ShowMaximized SWHide RunMissed Once" }, { style = "builtin", words = "MSG LOG START-APP START-APPW START-DOC QSTART-APP KILL-APP BEEP PLAY-SOUND SEND-KEYS FILE-EXIST FILE-COPY FILE-DELETE FILE-MOVE IF THEN ELSE BEGIN WHILE REPEAT AND OR NOT DUP DROP VARIABLE SET DELAY PAUSE SHUTDOWN REBOOT LOGOFF WIN-EXIST WIN-ACTIVATE WIN-CLOSE PROC-EXIST ONLINE HANGUP DIAL" }]

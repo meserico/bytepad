@@ -1,0 +1,14 @@
+id = "_config"
+name = "Key and value base"
+numbers.enabled = true
+line_comments = "; #"
+line_comment_position = "line_start"
+operators = "="
+rules = [
+  { pattern = '^\s*\[[^\]]*\]', style = "heading" },
+  { pattern = '^\s*([^=;#\[\s][^=]*?)\s*=', styles = ["attribute"], lookahead = true },
+  { pattern = '%\w+%|\$\{[^}]*\}|\$\([^)]*\)', style = "variable" },
+]
+strings = [{ open = '"', close = '"' }]
+fold.sections = [{ pattern = '^\s*\[' }]
+symbols = [{ pattern = '^\s*\[+([^\]]*)\]', kind = "section" }]

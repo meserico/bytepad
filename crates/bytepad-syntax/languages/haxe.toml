@@ -1,0 +1,9 @@
+id = "haxe"
+name = "Haxe"
+extends = "_clike"
+extensions = "hx hxsl"
+case_styles = true
+strings = [{ open = '"', close = '"', escape = '\', multiline = true }, { open = "'", close = "'", escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$\w+', style = "variable" }] }]
+rules = [{ pattern = '^\s*#\w+.*', style = "preprocessor" }, { pattern = '@:?\w+', style = "attribute" }, { pattern = '~/(?:[^/\\]|\\.)+/[gimsu]*', style = "regex" }]
+keywords = [{ style = "keyword", next = "function", words = "function" }, { style = "keyword", next = "type", words = "class interface enum typedef extends implements new" }, { style = "keyword", words = "abstract break case cast catch continue default do dynamic else extern final for from if import in inline macro never operator override package private public return static super switch this throw to try untyped using var while" }, { style = "type", words = "Array Bool Class Date Dynamic EReg Enum Float Int Iterator Map Math Null Reflect Std String StringBuf StringTools Sys Type UInt Void Xml" }, { style = "constant", words = "true false null" }, { style = "builtin", words = "trace" }]
+symbols = [{ pattern = '^\s*(?:\w+\s+)*(?:class|interface|enum|typedef|abstract)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:\w+\s+)*function\s+(\w+)' }]

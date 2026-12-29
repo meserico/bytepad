@@ -1,0 +1,11 @@
+id = "fish"
+name = "Fish"
+extends = "bash"
+extensions = "fish"
+filenames = "config.fish"
+first_line = ['^#!.*\bfish\b']
+strings = [{ open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "$(", close = ")" }], inner = [{ pattern = '\$+\w+', style = "variable" }] }, { open = "'", close = "'", escape = '\', multiline = true }]
+fold.pairs = [{ open = "function if for while switch begin", close = "end" }]
+rules = [{ pattern = '\belse\s+if\b', style = "keyword" }]
+keywords = [{ style = "keyword", next = "function", words = "function" }, { style = "keyword", words = "and begin break case continue else end for if in not or return switch while" }, { style = "builtin", words = "abbr argparse commandline complete contains count emit fish_add_path fish_config funced funcsave functions math random set set_color status string" }]
+symbols = [{ pattern = '^\s*function\s+([\w.-]+)' }]

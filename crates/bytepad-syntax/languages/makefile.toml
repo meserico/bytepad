@@ -1,0 +1,24 @@
+id = "makefile"
+name = "Makefile"
+extends = "_hash"
+extensions = "mk mak make"
+filenames = "makefile gnumakefile makefile.*"
+first_line = ['^#!.*\bmake\b']
+line_comment_position = "after_space"
+calls = false
+member_access = ""
+word_chars = "-"
+operators = ": = ? + | @ - ; ( ) { } , % \\"
+strings = [{ open = '"', close = '"', escape = '\', inner = [{ pattern = '\$(?:\([^)]*\)|\{[^}]*\}|[@<^+?*%])', style = "variable" }] }, { open = "'", close = "'" }]
+rules = [
+  { pattern = '\$\((subst|patsubst|strip|findstring|filter|filter-out|sort|word|words|wordlist|firstword|lastword|dir|notdir|suffix|basename|addsuffix|addprefix|join|wildcard|realpath|abspath|error|warning|info|shell|origin|flavor|foreach|if|or|and|call|eval|file|value)\b', styles = ["builtin"], style = "operator" },
+  { pattern = '\$\$?(?:\([^()]*\)|\{[^{}]*\}|[@<^+?*%])', style = "variable" },
+  { pattern = '^(\.[A-Z_]+)\s*:', styles = ["preprocessor"], lookahead = true },
+  { pattern = '^([^\s:#=$][^:#=]*?|\$[({][^)}]*[)}][^:#=]*?)\s*::?(?:[^=]|$)', styles = ["function"], lookahead = true },
+  { pattern = '^\s*((?:export\s+|override\s+)?[\w.-]+)\s*[:?+!]?:?=', styles = ["variable"], lookahead = true },
+]
+fold.line_open = ['^\s*(?:if(?:eq|neq|def|ndef)|define|else)\b']
+fold.line_close = ['^\s*(?:endif|endef|else)\b']
+fold.pairs = []
+keywords = [{ style = "keyword", words = "define else endef endif export ifdef ifeq ifndef ifneq include override private sinclude undefine unexport vpath" }]
+symbols = [{ pattern = '^([^\s:#=.$][^:#=]*?)\s*::?(?:[^=]|$)' }]

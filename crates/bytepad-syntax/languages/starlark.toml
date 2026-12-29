@@ -1,0 +1,6 @@
+id = "starlark"
+name = "Starlark"
+extends = "python"
+extensions = "bzl bazel star"
+filenames = "build workspace module.bazel build.bazel workspace.bazel tiltfile"
+keywords = [{ style = "builtin", words = "load package glob select rule provider struct depset attr native repository_rule aspect genrule cc_library cc_binary cc_test py_library py_binary py_test java_library java_binary filegroup exports_files bazel_dep module use_extension use_repo visibility srcs hdrs deps name testonly fail" }]

@@ -1,0 +1,10 @@
+id = "jsx"
+name = "JavaScript JSX"
+extends = "javascript"
+extensions = "jsx"
+rules = [
+  { pattern = '\B(</?)([A-Za-z][\w.:-]*)', styles = ["tag", "tag"] },
+  { pattern = '\B</?>', style = "tag" },
+  { pattern = '/>', style = "tag" },
+  { pattern = '\b([A-Za-z_][\w:-]*)(=)["{]', styles = ["attribute", "operator"], lookahead = true },
+]

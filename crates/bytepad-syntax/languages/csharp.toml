@@ -1,0 +1,34 @@
+id = "csharp"
+name = "C#"
+extends = "_preprocessor"
+extensions = "cs csx cake"
+case_styles = true
+doc_comments = "///"
+strings = [
+  { open = '\$@"|@\$"', close = '"', pattern = true, doubled = true, multiline = true, interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = '$"""', close = '"""', multiline = true, interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = '"""', close = '"""', multiline = true },
+  { open = '$"', close = '"', escape = '\', interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = '@"', close = '"', doubled = true, multiline = true },
+  { open = '"', close = '"', escape = '\' },
+  { open = "'", close = "'", escape = '\', style = "character" },
+]
+rules = [{ pattern = '^\s*(\[)(\w[\w.]*)', styles = ["operator", "attribute"] }]
+numbers.separators = "_"
+keywords = [
+  { style = "keyword", next = "type", words = "class struct interface enum record namespace new" },
+  { style = "keyword", words = """
+    abstract as base break case catch checked const continue default delegate do else event explicit extern finally fixed for foreach goto if implicit in internal is lock operator out override params private protected public readonly ref return
+    sealed sizeof stackalloc static switch this throw try typeof unchecked unsafe using virtual volatile while add alias and ascending async await by descending equals file from get global group init into join let managed nameof not notnull on or
+    orderby partial remove required scoped select set unmanaged value when where with yield""" },
+  { style = "type", words = """
+    bool byte char decimal double dynamic float int long nint nuint object sbyte short string uint ulong ushort var void Action Array ArrayList Boolean Byte Char Console Convert DateTime DateOnly TimeOnly Decimal Dictionary Double Encoding Enum Environment
+    EventArgs Exception File Func Guid HashSet IDictionary IDisposable IEnumerable IEnumerator IList Int32 Int64 KeyValuePair LinkedList List Math Nullable Object Path Predicate Queue Random Regex Span ReadOnlySpan Stack Stream StreamReader StreamWriter
+    String StringBuilder Task Thread TimeSpan Tuple Type Uri ValueTask CancellationToken HttpClient JsonSerializer ArgumentException ArgumentNullException InvalidOperationException NotImplementedException""" },
+  { style = "constant", words = "true false null" },
+]
+symbols = [
+  { pattern = '^\s*(?:(?:public|private|protected|internal|static|abstract|sealed|partial|readonly|ref|file)\s+)*(?:class|struct|interface|enum|record(?:\s+(?:class|struct))?)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*namespace\s+([\w.]+)', kind = "section" },
+  { pattern = '^\s*(?:(?:public|private|protected|internal|static|virtual|override|abstract|async|sealed|extern|partial|unsafe|new)\s+)+(?:[\w<>\[\],.?]+\s+)?(\w+)\s*(?:<[^>]*>)?\s*\(' },
+]

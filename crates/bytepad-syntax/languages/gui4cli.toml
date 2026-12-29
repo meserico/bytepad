@@ -1,0 +1,11 @@
+id = "gui4cli"
+name = "Gui4Cli"
+extensions = "gui gc"
+case_sensitive = false
+line_comments = "//"
+block_comments = [{ open = "/*", close = "*/" }]
+operators = "= < > + - * / , : ( )"
+strings = [{ open = '"', close = '"' }, { open = "'", close = "'" }]
+rules = [{ pattern = '^\s*(?:G4C|WINDOW|XROUTINE|XONLOAD|XONOPEN|XONCLOSE|XONQUIT|XONKEY|XONRELOAD|XBUTTON|XVSLIDER|XHSLIDER|XTEXTIN|XTEXTBOX|XLISTVIEW|XICON|XCHECKBOX|XCYCLER|XRADIO|XPOPUP|XMENU|XITEM|XBAR|XATTR|XENUM|XTIMER)\b', style = "heading" }, { pattern = '\$?\$[\w.]+', style = "variable" }]
+fold.pairs = [{ open = "if while for docase", close = "endif endwhile endfor endcase" }]
+keywords = [{ style = "keyword", words = "and append attr break call case continue copy cut delete docase else elseif endcase endfor endif endwhile extract for global gosub goto guiclose guiload guiopen guiquit guiwindow if input launch local lv makedir mci message or parsevar quit random rename return run say sendto set setvar setgad stop system update use wait while xform" }]

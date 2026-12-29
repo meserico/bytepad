@@ -1,0 +1,9 @@
+id = "xslt"
+name = "XSLT"
+extends = "xml"
+extensions = "xsl xslt"
+keywords = [
+  { style = "tag", words = "xsl:stylesheet xsl:transform xsl:template xsl:apply-templates xsl:call-template xsl:value-of xsl:for-each xsl:for-each-group xsl:if xsl:choose xsl:when xsl:otherwise xsl:variable xsl:param xsl:with-param xsl:element xsl:attribute xsl:text xsl:copy xsl:copy-of xsl:sort xsl:output xsl:include xsl:import xsl:key xsl:message xsl:number xsl:function xsl:sequence xsl:analyze-string xsl:result-document xsl:strip-space xsl:preserve-space xsl:decimal-format xsl:comment xsl:processing-instruction" },
+  { style = "attribute", words = "match select name mode test use version method indent encoding omit-xml-declaration priority as href exclude-result-prefixes" },
+]
+symbols = [{ pattern = '''^\s*<xsl:(?:template|function|variable|param)\b[^>]*\b(?:name|match)\s*=\s*"([^"]+)"''' }]

@@ -1,0 +1,14 @@
+id = "escript"
+name = "ESCRIPT"
+extends = "_clike"
+extensions = "em src"
+case_sensitive = false
+fold.line_open = ['^\s*(?:program|function|exported\s+function|if|for|foreach|while|repeat|case|begin|else|elseif)\b']
+fold.line_close = ['^\s*(?:endprogram|endfunction|endif|endfor|endforeach|endwhile|until|endcase|end|else|elseif)\b']
+keywords = [
+  { style = "keyword", next = "function", words = "program function" },
+  { style = "keyword", words = "and array begin break byref case const continue default dictionary do downto else elseif end endcase endfor endforeach endfunction endif endprogram endwhile enum endenum error exit exported for foreach goto if in include not or repeat reference return step struct to until use var while" },
+  { style = "constant", words = "true false" },
+  { style = "builtin", words = "abs accessible applydamage broadcast cint cdbl clearscriptprofilecounters createitematlocation createitemcopyatlocation createiteminbackpack destroyitem detach distance equipitem getobjproperty getplantype getskill getstat len listitemsnearlocation listmobilesnearlocation lower mid movecharactertolocation moveitemtolocation playsoundeffect print randomint sendsysmessage setobjproperty sleep sleepms start_script syslog target upper wait_for_event" },
+]
+symbols = [{ pattern = '^\s*(?:exported\s+)?(?:program|function)\s+(\w+)' }]

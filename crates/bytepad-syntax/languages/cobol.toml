@@ -1,0 +1,15 @@
+id = "cobol"
+name = "COBOL"
+extensions = "cob cbl cpy cobol"
+case_sensitive = false
+word_chars = "-"
+operators = "+ - * / = < > ( ) , . :"
+strings = [{ open = '"', close = '"', doubled = true }, { open = "'", close = "'", doubled = true }]
+rules = [{ pattern = '^.{6}[*/].*', style = "comment" }, { pattern = '^\*.*', style = "comment" }, { pattern = '\*>.*', style = "comment" }, { pattern = '^\s*(?:\d{6}\s+)?(?:[A-Z][\w-]*\s+)(?:division|section)\b', style = "heading" }]
+fold.sections = [{ pattern = '^\s*(?:\d{6}\s+)?[A-Z][\w-]*\s+division\b', level = 1 }, { pattern = '^\s*(?:\d{6}\s+)?[A-Z][\w-]*\s+section\b', level = 2 }]
+keywords = [
+  { style = "keyword", words = "accept access add address advancing after all alphabetic also alter alternate and any are area assign at author before binary block by call cancel cd character close collating column comma common compute configuration contains content continue control copy corresponding count currency data date day debugging declaratives delete delimited delimiter depending descending display divide division down duplicates dynamic else end end-add end-call end-compute end-delete end-divide end-evaluate end-exec end-if end-multiply end-perform end-read end-return end-search end-start end-string end-subtract end-unstring end-write environment equal error evaluate exception exec execute exit external extend false fd file file-control filler first footing for from function giving global go goback greater group heading i-o i-o-control identification if in index indexed initial initialize input input-output inspect installation into invalid is just justified key label leading less line linkage local-storage lock merge method mode move multiply native negative next no not number numeric object-computer occurs of off omitted on open optional or order organization other output overflow page paragraph perform pic picture pointer positive procedure procedures proceed program program-id quit random read record records redefines reference relative release remainder removal renames replace replacing report rerun return reverse rewind rewrite right rounded run same sd search section security select sentence separate sequence sequential set sign size sort source source-computer special-names standard start status stop string subtract suppress symbolic synchronized table tallying test than then through thru time times to trailing true type unit unstring until up upon usage use using value values varying when with words working-storage write" },
+  { style = "constant", words = "zero zeros zeroes space spaces high-value high-values low-value low-values quote quotes null nulls" },
+  { style = "type", words = "comp comp-1 comp-2 comp-3 comp-4 comp-5 computational packed-decimal display-1" },
+]
+symbols = [{ pattern = '^\s*(?:\d{6}\s+)?([A-Z][\w-]*\s+(?:division|section))\b', kind = "section" }, { pattern = '^.{7}([A-Z0-9][\w-]*)\.\s*$' }]

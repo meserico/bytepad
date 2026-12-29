@@ -1,0 +1,14 @@
+id = "spice"
+name = "SPICE"
+extensions = "sp cir spice ckt scp"
+case_sensitive = false
+line_comments = "; $"
+line_comment_position = "after_space"
+word_starts = "."
+operators = "= ( ) , + - * /"
+strings = [{ open = '"', close = '"' }, { open = "'", close = "'" }]
+rules = [{ pattern = '^\*.*', style = "comment" }, { pattern = '^\+', style = "operator" }, { pattern = '^\s*\.\w+', style = "keyword" }, { pattern = '^\s*[rclkvidqmjxebgfhstuwz]\w*\b', style = "variable" }]
+fold.line_open = ['^\s*\.(?:subckt|control|lib\s+\w+\s*$)']
+fold.line_close = ['^\s*\.(?:ends|endc|endl)\b']
+keywords = [{ style = "keyword2", words = "ac dc tran op noise disto pz sens tf temp plot print probe param model subckt ends end include lib options ic nodeset global measure fourier save control endc" }, { style = "type", words = "npn pnp nmos pmos njf pjf d sw csw r c pulse sin exp pwl sffm level" }]
+symbols = [{ pattern = '^\s*\.subckt\s+(\S+)' }]

@@ -1,0 +1,12 @@
+id = "csound"
+name = "Csound"
+extends = "_hash"
+extensions = "csd orc sco"
+line_comments = "; //"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = "{{", close = "}}", multiline = true }, { open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '</?Cs\w+>', style = "tag" }, { pattern = '^\s*#\w+', style = "preprocessor" }, { pattern = '^\s*[fite](?:\s*-?\d+)', style = "label" }, { pattern = '\bg?[aikfS]\w*\b\s*(?:,|init\b|=)', style = "variable", lookahead = true }, { pattern = '\bp\d+\b', style = "constant" }]
+fold.pairs = [{ open = "instr opcode if then", close = "endin endop endif" }]
+fold.line_open = []
+keywords = [{ style = "keyword", words = "instr endin opcode endop if then ithen kthen elseif else endif goto igoto kgoto while until do od rigoto tigoto timout reinit rireturn return xin xout" }, { style = "constant", words = "sr kr ksmps nchnls nchnls_i 0dbfs A4" }, { style = "builtin", words = "adsr balance buzz butterbp butterhp butterlp chn_k chnget chnset cps2pch cpsmidi cpspch delay delayr delayw diskin2 event expon expseg fin fout foscil foscili ftgen in init inits jspline lfo line linen linenr linseg loscil lowpass2 madsr massign midictrl moogladder moogvcf noise notnum oscil oscili oscil3 out outs outch pan2 phasor pluck pow print printk prints rand randh randi reson reverb reverbsc schedule scoreline table tablei tonek turnoff vco vco2 vdelay xadsr zak" }]
+symbols = [{ pattern = '^\s*(?:instr|opcode)\s+([\w,\s]+?)\s*(?:;.*)?$' }]

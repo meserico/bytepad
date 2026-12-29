@@ -1,0 +1,18 @@
+id = "groovy"
+name = "Groovy"
+extends = "java"
+extensions = "groovy gvy gy gsh"
+filenames = "jenkinsfile*"
+first_line = ['^#!.*\bgroovy\b']
+strings = [
+  { open = '"""', close = '"""', escape = '\', multiline = true, interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = "'''", close = "'''", escape = '\', multiline = true },
+  { open = '"', close = '"', escape = '\', interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = "'", close = "'", escape = '\' },
+]
+rules = [{ pattern = '~?/(?:[^/\\\s]|\\.)(?:[^/\\]|\\.)*/', style = "regex", expression_start = true }, { pattern = '^#!.*', style = "comment" }]
+keywords = [
+  { style = "keyword", next = "function", words = "def" },
+  { style = "keyword", words = "as in it trait pipeline agent stages stage steps post environment parameters triggers options" },
+  { style = "builtin", words = "println print printf each eachWithIndex collect find findAll inject any every sort join sh echo node checkout" },
+]

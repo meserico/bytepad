@@ -1,0 +1,15 @@
+id = "ansi"
+name = "ANSI escape text"
+extensions = "ans ansi"
+numbers.enabled = false
+rules = [
+  { pattern = '(\x1b\[(?:[0-9;]*;)?(?:31|91)m)([^\x1b]*)', styles = ["escape", "error"] },
+  { pattern = '(\x1b\[(?:[0-9;]*;)?(?:32|92)m)([^\x1b]*)', styles = ["escape", "inserted"] },
+  { pattern = '(\x1b\[(?:[0-9;]*;)?(?:33|93)m)([^\x1b]*)', styles = ["escape", "changed"] },
+  { pattern = '(\x1b\[(?:[0-9;]*;)?(?:34|94)m)([^\x1b]*)', styles = ["escape", "keyword"] },
+  { pattern = '(\x1b\[(?:[0-9;]*;)?(?:35|95)m)([^\x1b]*)', styles = ["escape", "keyword2"] },
+  { pattern = '(\x1b\[(?:[0-9;]*;)?(?:36|96)m)([^\x1b]*)', styles = ["escape", "type"] },
+  { pattern = '(\x1b\[(?:0;)?1m)([^\x1b]*)', styles = ["escape", "strong"] },
+  { pattern = '(\x1b\[(?:0;)?3m)([^\x1b]*)', styles = ["escape", "emphasis"] },
+  { pattern = '\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-_])', style = "escape" },
+]

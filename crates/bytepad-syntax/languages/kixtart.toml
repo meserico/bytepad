@@ -1,0 +1,15 @@
+id = "kixtart"
+name = "KiXtart"
+extends = "_basic"
+extensions = "kix"
+line_comments = ";"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = '"', close = '"' }, { open = "'", close = "'" }]
+rules = [{ pattern = '\$\w+', style = "variable" }, { pattern = '@\w+', style = "constant" }, { pattern = '^\s*:\w+', style = "label" }]
+fold.pairs = [{ open = "if do while select for function", close = "endif until loop endselect next endfunction" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", words = "and break call case cd cls color cookie1 copy debug del dim display do each else endfunction endif endselect exit flushkb for get gets global go gosub goto if in loop md move next not or password play quit rd redim return run select set setl setm settime shell sleep small step to until use while" },
+  { style = "builtin", words = "abs addkey addprinterconnection asc ascan at backupeventlog box cdbl chr cint cleareventlog close comparefiletimes createobject cstr decodehex delkey delprinterconnection deltree delvalue dir enumgroup enumkey enumlocalgroup enumvalue execute exist existkey fix formatnumber freefilehandle getdiskspace getfileattr getfilesize getfiletime getfileversion getobject iif ingroup instr instrrev int isdeclared join kbhit keyexist lcase left len loadhive logevent logoff ltrim memorysize messagebox open readline readprofilestring readtype readvalue redirectoutput replace right rnd round rtrim savekey sendkeys sendmessage setascii setconsole setdefaultprinter setfileattr setfocus setoption setsystemstate settitle setwallpaper showprogramgroup shutdown sidtoname split srnd substr trim ubound ucase unloadhive val vartype writeline writeprofilestring writevalue" },
+]
+symbols = [{ pattern = '^\s*function\s+(\w+)' }]

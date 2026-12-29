@@ -1,0 +1,19 @@
+id = "clojure"
+name = "Clojure"
+extends = "_lisp"
+extensions = "clj cljs cljc edn"
+filenames = "project.clj deps.edn"
+first_line = ['^#!.*\b(?:clojure|bb)\b']
+operators = "( ) [ ] { } ' ` ~ @ ^ # ,"
+word_starts = "-+*/<>=!?&%$_"
+strings = [{ open = '#"', close = '"', escape = '\', multiline = true, style = "regex" }, { open = '"', close = '"', escape = '\', multiline = true }]
+rules = [{ pattern = '\B::?[\w+*/<>=!?.#-]+', style = "constant" }, { pattern = '\\(?:newline|space|tab|return|formfeed|backspace|u[0-9a-fA-F]{4}|.)', style = "character" }, { pattern = '#_', style = "comment" }]
+keywords = [
+  { style = "keyword", next = "function", words = "defn defn- defmacro defmulti defmethod definline" },
+  { style = "keyword", next = "type", words = "ns defprotocol defrecord deftype definterface in-ns" },
+  { style = "keyword", next = "variable", words = "def defonce declare" },
+  { style = "keyword", words = "-> ->> .. and as-> binding case catch comment cond cond-> cond->> condp do doseq dosync dotimes doto extend extend-protocol extend-type finally fn for go if if-let if-not if-some lazy-seq let letfn locking loop monitor-enter monitor-exit new or proxy quote recur reify set! some-> some->> throw try var when when-first when-let when-not when-some while with-open with-redefs import require refer refer-clojure use :require :import" },
+  { style = "constant", words = "true false nil" },
+  { style = "builtin", words = "agent alter apply assoc assoc-in atom boolean butlast comp complement concat conj cons constantly contains? count cycle dec deref disj dissoc distinct drop drop-while empty? eval even? every? filter filterv first flatten format frequencies future gensym get get-in group-by hash-map hash-set identity inc instance? int into into-array iterate juxt keep key keys keyword last list list? map map-indexed mapcat mapv max merge merge-with min mod name namespace neg? next nil? not not= nth num odd? partial partition peek pop pos? pr pr-str print println prn promise quot rand rand-int range re-find re-matches re-seq read-string reduce ref rem remove repeat repeatedly replace reset! rest reverse second select-keys send seq seq? sequence set shuffle slurp some sort sort-by spit split-at str string? sub subs subvec swap! symbol take take-nth take-while time to-array transduce update update-in val vals vec vector vector? with-meta zero? zipmap test is deftest testing" },
+]
+symbols = [{ pattern = '^\s*\((?:defn-?|defmacro|defmulti|defmethod|deftest)\s+(?:\^\S+\s+)*([^\s()\[\]]+)' }, { pattern = '^\s*\((?:ns|defprotocol|defrecord|deftype)\s+(?:\^\S+\s+)*([^\s()\[\]]+)', kind = "class" }]

@@ -1,0 +1,19 @@
+id = "actionscript"
+name = "ActionScript"
+extends = "_clike"
+extensions = "as asc"
+case_styles = true
+word_starts = "$"
+word_chars = "$"
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", next = "type", words = "class interface extends implements new" },
+  { style = "keyword", words = "as break case catch const continue default delete do dynamic each else final finally for get if import in include instanceof internal is namespace native override package private protected public return set static super switch this throw try typeof use var void while with intrinsic" },
+  { style = "type", words = "Array Boolean ByteArray Class Date Dictionary Error Function int Math MovieClip Number Object RegExp Sprite String uint Vector XML XMLList DisplayObject Event MouseEvent KeyboardEvent Loader URLRequest TextField Timer Stage Bitmap BitmapData Graphics Point Rectangle Matrix Sound" },
+  { style = "constant", words = "true false null undefined NaN Infinity" },
+  { style = "builtin", words = "trace parseInt parseFloat isNaN isFinite addChild removeChild addEventListener removeEventListener dispatchEvent gotoAndPlay gotoAndStop play stop getTimer setInterval clearInterval navigateToURL" },
+]
+symbols = [
+  { pattern = '^\s*(?:\w+\s+)*(?:class|interface)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:\w+\s+)*function\s+(?:get\s+|set\s+)?(\w+)' },
+]

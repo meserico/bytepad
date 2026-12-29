@@ -1,0 +1,14 @@
+id = "mmix"
+name = "MMIX"
+extensions = "mms mmix"
+operators = ", + - * / : ( )"
+numbers.prefixes = "#"
+line_comments = "% ;"
+strings = [{ open = '"', close = '"' }, { open = "'", close = "'", style = "character" }]
+rules = [{ pattern = '^[A-Za-z_:][\w:]*|^\d[HFB]?\b', style = "label" }, { pattern = '\$\d+', style = "variable" }, { pattern = '\b\d[HFB]\b', style = "label" }]
+keywords = [
+  { style = "preprocessor", words = "IS GREG LOC PREFIX BYTE WYDE TETRA OCTA BSPEC ESPEC LOCAL" },
+  { style = "keyword", words = "TRAP FCMP FUN FEQL FADD FIX FSUB FIXU FLOT FLOTU SFLOT SFLOTU FMUL FCMPE FUNE FEQLE FDIV FSQRT FREM FINT MUL MULU DIV DIVU ADD ADDU SUB SUBU 2ADDU 4ADDU 8ADDU 16ADDU CMP CMPU NEG NEGU SL SLU SR SRU BN BZ BP BOD BNN BNZ BNP BEV PBN PBZ PBP PBOD PBNN PBNZ PBNP PBEV CSN CSZ CSP CSOD CSNN CSNZ CSNP CSEV ZSN ZSZ ZSP ZSOD ZSNN ZSNZ ZSNP ZSEV LDB LDBU LDW LDWU LDT LDTU LDO LDOU LDSF LDHT CSWAP LDUNC LDVTS PRELD PREGO GO STB STBU STW STWU STT STTU STO STOU STSF STHT STCO STUNC SYNCD PREST SYNCID PUSHGO OR ORN NOR XOR AND ANDN NAND NXOR BDIF WDIF TDIF ODIF MUX SADD MOR MXOR SETH SETMH SETML SETL INCH INCMH INCML INCL ORH ORMH ORML ORL ANDNH ANDNMH ANDNML ANDNL JMP PUSHJ GETA PUT POP RESUME SAVE UNSAVE SYNC SWYM GET TRIP SET LDA" },
+  { style = "constant", words = "Halt Fopen Fclose Fread Fgets Fgetws Fwrite Fputs Fputws Fseek Ftell StdIn StdOut StdErr rA rB rC rD rE rF rG rH rI rJ rK rL rM rN rO rP rQ rR rS rT rU rV rW rX rY rZ" },
+]
+symbols = [{ pattern = '^([A-Za-z_:][\w:]*)' , kind = "other" }]

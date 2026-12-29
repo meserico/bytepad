@@ -1,0 +1,9 @@
+id = "gitignore"
+name = "Ignore file"
+extensions = "gitignore dockerignore npmignore hgignore eslintignore prettierignore"
+filenames = ".gitignore .dockerignore .npmignore .hgignore .eslintignore .prettierignore .ignore"
+numbers.enabled = false
+line_comments = "#"
+line_comment_position = "line_start"
+operators = "* ? / [ ]"
+rules = [{ pattern = '^!', style = "keyword" }, { pattern = '\\.', style = "escape" }]

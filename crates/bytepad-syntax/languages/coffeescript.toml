@@ -1,0 +1,30 @@
+id = "coffeescript"
+name = "CoffeeScript"
+extends = "_hash"
+extensions = "coffee cson litcoffee iced"
+filenames = "cakefile"
+fold.indentation = true
+fold.pairs = []
+block_comments = [{ open = "###", close = "###" }]
+strings = [
+  { open = '"""', close = '"""', escape = '\', multiline = true, interpolation = [{ open = "#{", close = "}" }] },
+  { open = "'''", close = "'''", escape = '\', multiline = true },
+  { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "#{", close = "}" }] },
+  { open = "'", close = "'", escape = '\', multiline = true },
+  { open = "`", close = "`", style = "preprocessor" },
+]
+rules = [
+  { pattern = '/(?:[^/\\\[*\s]|\\.|\[(?:[^\]\\]|\\.)*\])(?:[^/\\\[]|\\.|\[(?:[^\]\\]|\\.)*\])*/[gimsuy]*', style = "regex", expression_start = true },
+  { pattern = '@\w*', style = "variable" },
+  { pattern = '\b([\w$]+)\s*[:=]\s*(?:\([^)]*\)\s*)?[-=]>', styles = ["function"], lookahead = true },
+]
+keywords = [
+  { style = "keyword", next = "type", words = "class extends new" },
+  { style = "keyword", words = "and break by catch continue debugger delete do else export finally for from if import in instanceof is isnt loop not of or own return super switch then this throw try typeof unless until when while yield await default" },
+  { style = "constant", words = "true false yes no on off null undefined NaN Infinity" },
+  { style = "builtin", words = "Array Boolean Date Error Function JSON Math Number Object Promise RegExp String console document window require module exports process parseInt parseFloat setTimeout setInterval" },
+]
+symbols = [
+  { pattern = '^\s*class\s+([\w.@]+)', kind = "class" },
+  { pattern = '^\s*@?([\w$.]+)\s*[:=]\s*(?:\([^)]*\)\s*)?[-=]>' },
+]

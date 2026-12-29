@@ -1,0 +1,6 @@
+id = "crystal"
+name = "Crystal"
+extends = "ruby"
+extensions = "cr"
+keywords = [{ style = "keyword", next = "type", words = "struct enum lib annotation" }, { style = "keyword", next = "function", words = "fun macro" }, { style = "keyword", words = "abstract as asm extend forall instance_sizeof is_a? nil? of out pointerof private protected require responds_to? select sizeof typeof uninitialized union verbatim with" }, { style = "type", words = "Bool Char Int8 Int16 Int32 Int64 UInt8 UInt16 UInt32 UInt64 Float32 Float64 NamedTuple Nil Pointer Slice StaticArray Tuple" }]
+fold.line_open = ['^\s*(?:\w+\s*=\s*)?(?:if|unless|while|until|for)\b', '^\s*(?:private\s+|protected\s+)?(?:def|class|struct|enum|lib|macro|abstract\s+class)\b']

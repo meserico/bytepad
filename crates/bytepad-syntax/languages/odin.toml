@@ -1,0 +1,9 @@
+id = "odin"
+name = "Odin"
+extends = "_clike"
+extensions = "odin"
+strings = [{ open = "`", close = "`", multiline = true }, { open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\', style = "character" }]
+block_comments = [{ open = "/*", close = "*/", nested = true }]
+rules = [{ pattern = '#\w+', style = "preprocessor" }, { pattern = '@\(?\w+\)?', style = "attribute" }, { pattern = '\b(\w+)\s*::\s*proc\b', styles = ["function"], lookahead = true }, { pattern = '\$\w+', style = "type" }]
+keywords = [{ style = "keyword", words = "asm auto_cast bit_field bit_set break case cast context continue defer distinct do dynamic else enum fallthrough for foreign if import in map matrix not_in or_break or_continue or_else or_return package proc return struct switch transmute typeid union using when where" }, { style = "type", words = "any b16 b32 b64 b8 bool byte complex128 complex64 cstring f16 f32 f64 i128 i16 i32 i64 i8 int quaternion128 quaternion256 rawptr rune string u128 u16 u32 u64 u8 uint uintptr" }, { style = "constant", words = "true false nil" }, { style = "builtin", words = "append assert cap clear copy delete free len make max min new panic print println printf size_of align_of offset_of type_of fmt core os strings mem" }]
+symbols = [{ pattern = '^\s*(\w+)\s*::\s*(?:struct|enum|union|bit_set)\b', kind = "class" }, { pattern = '^\s*(\w+)\s*::\s*(?:#\w+\s+)?proc\b' }]

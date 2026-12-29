@@ -1,0 +1,12 @@
+id = "_preprocessor"
+name = "C preprocessor base"
+extends = "_clike"
+numbers.separators = "'"
+rules = [
+  { pattern = '^\s*(#\s*(?:include|import|include_next))\s*(<[^>]*>|"[^"]*")', styles = ["preprocessor", "string"] },
+  { pattern = '^\s*(#\s*(?:define|undef|ifdef|ifndef))\s+(\w+)', styles = ["preprocessor", "constant"] },
+  { pattern = '^\s*#\s*(?:if|elif|elifdef|elifndef|else|endif|error|warning|pragma|line|define|include|embed|undef|region|endregion)\b', style = "preprocessor" },
+  { pattern = '\bdefined\b', style = "preprocessor" },
+]
+fold.line_open = ['^\s*#\s*(?:if|ifdef|ifndef|elif|else|region)\b', '^\s*#\s*pragma\s+region\b']
+fold.line_close = ['^\s*#\s*(?:endif|elif|else|endregion)\b', '^\s*#\s*pragma\s+endregion\b']

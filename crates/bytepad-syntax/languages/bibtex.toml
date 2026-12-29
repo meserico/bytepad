@@ -1,0 +1,12 @@
+id = "bibtex"
+name = "BibTeX"
+extensions = "bib"
+line_comments = "%"
+case_sensitive = false
+operators = "{ } = , #"
+rules = [{ pattern = '(@\w+)\s*\{\s*([^,\s}]*)', styles = ["keyword", "label"] }, { pattern = '^\s*([\w-]+)\s*=', styles = ["attribute"], lookahead = true }]
+strings = [{ open = '"', close = '"', multiline = true }]
+fold.pairs = [{ open = "{", close = "}" }]
+fold.line_open = ['^\s*@\w+\s*\{']
+keywords = [{ style = "attribute", words = "address annote author booktitle chapter crossref doi edition editor howpublished institution isbn issn journal key month note number organization pages publisher school series title type url volume year" }]
+symbols = [{ pattern = '^\s*@(?:[A-Za-z]+)\s*\{\s*([^,\s]+)', kind = "other" }]

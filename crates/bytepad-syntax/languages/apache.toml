@@ -1,0 +1,11 @@
+id = "apache"
+name = "Apache config"
+extends = "_markup"
+extensions = "htaccess vhost"
+filenames = ".htaccess .htpasswd httpd.conf apache2.conf"
+case_sensitive = false
+line_comments = "#"
+strings = [{ open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '%\{[^}]*\}', style = "variable" }, { pattern = '^\s*[A-Za-z]\w+', style = "keyword" }, { pattern = '\[(?:[A-Z]+(?:=[^\],]*)?,?)+\]', style = "attribute" }, { pattern = '\b\d+\b', style = "number" }]
+keywords = [{ style = "keyword", words = "AddHandler AddType Allow AllowOverride AuthName AuthType AuthUserFile CustomLog Deny DirectoryIndex DocumentRoot ErrorDocument ErrorLog ExpiresActive ExpiresByType ExpiresDefault FallbackResource Header Include IncludeOptional KeepAlive Listen LoadModule LogFormat LogLevel Options Order ProxyPass ProxyPassReverse Redirect RedirectMatch RequestHeader Require RewriteBase RewriteCond RewriteEngine RewriteRule ServerAdmin ServerAlias ServerName ServerRoot SetEnv SetEnvIf SSLCertificateFile SSLCertificateKeyFile SSLEngine Timeout User Group" }, { style = "tag", words = "Directory DirectoryMatch Files FilesMatch IfDefine IfModule Limit LimitExcept Location LocationMatch Proxy VirtualHost" }]
+symbols = [{ pattern = '^\s*<(\w+\s+[^>]+)>', kind = "section" }]

@@ -1,0 +1,15 @@
+id = "hollywood"
+name = "Hollywood"
+extensions = "hws"
+case_sensitive = false
+calls = true
+member_access = "."
+line_comments = ";"
+operators = "+ - * / = < > ( ) [ ] { } , : . ^ % & | ~ !"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = "[[", close = "]]", multiline = true }, { open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\' }]
+numbers.prefixes = "$ 0x"
+rules = [{ pattern = '^\s*@\w+', style = "preprocessor" }, { pattern = '#\w+', style = "constant" }]
+fold.pairs = [{ open = "function if while for repeat switch block", close = "endfunction endif wend next until forever endswitch endblock" }]
+keywords = [{ style = "keyword", next = "function", words = "function" }, { style = "keyword", words = "and block break case const continue default dim dimstr do else elseif endblock endfunction endif endswitch fallthrough for forever gosub goto global if in label local next not or repeat return step switch then to until wend while" }, { style = "constant", words = "true false nil" }, { style = "builtin", words = "Box BeginRefresh Circle Cls ConsolePrint CreateBrush CreateDisplay DebugPrint DisplayBrush DisplayBGPic EndRefresh EscapeQuit GetTimer InKeyStr InstallEventHandler IsKeyDown LoadBrush MoveBrush NPrint OpenMusic PlayMusic PlaySample Print Rnd SetFillStyle SetFont SetInterval SetTimeout StrLen TextOut Wait WaitEvent WaitLeftMouse" }]
+symbols = [{ pattern = '^\s*(?:local\s+)?function\s+([\w.:]+)' }]

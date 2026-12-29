@@ -1,0 +1,5 @@
+id = "purescript"
+name = "PureScript"
+extends = "haskell"
+extensions = "purs"
+keywords = [{ style = "keyword", words = "ado derive foreign import instance newtype else" }, { style = "type", words = "Array Boolean Effect Aff Number Record Unit Tuple List" }, { style = "constant", words = "true false unit" }, { style = "builtin", words = "log bind discard map show" }]

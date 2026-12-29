@@ -1,0 +1,20 @@
+id = "vb"
+name = "Visual Basic"
+extends = "_basic"
+extensions = "vb vba frm cls ctl dob"
+priority = 1
+strings = [{ open = '$"', close = '"', doubled = true, interpolation = [{ open = "{", close = "}" }] }, { open = '"', close = '"', doubled = true }]
+line_comments = "' rem"
+doc_comments = "'''"
+rules = [{ pattern = '#\d[^#]*#', style = "constant" }, { pattern = '^\s*#\s*\w+', style = "preprocessor" }, { pattern = '^\s*<[\w.]+[^>]*>', style = "attribute" }, { pattern = '^\s*(End|Exit)\s+(\w+)', styles = ["keyword", "keyword"] }]
+fold.line_open = ['^\s*(?:(?:public|private|protected|friend|shared|shadows|overridable|overrides|mustinherit|notinheritable|partial|async|static|default|readonly|iterator|overloads)\s+)*(?:sub|function|property|class|module|structure|interface|enum|namespace|operator|type)\s+\w', '^\s*(?:for|while|do|select|with|using|try|synclock|get|set)\b', '''^\s*if\b.*\bthen\s*(?:'.*)?$''', '^\s*#(?:region|if)\b', '^\s*(?:else|elseif|catch|finally)\b']
+fold.line_close = ['^\s*end\s+(?:sub|function|property|class|module|structure|interface|enum|namespace|operator|type|if|select|with|using|try|synclock|get|set|while)\b', '^\s*(?:next|loop|wend|else|elseif|catch|finally)\b', '^\s*#end\b']
+keywords = [
+  { style = "keyword", next = "function", words = "Sub Function Property Event" },
+  { style = "keyword", next = "type", words = "Class Module Structure Interface Enum Namespace Inherits Implements New Type" },
+  { style = "keyword", words = "AddHandler AddressOf Alias And AndAlso As Async Await ByRef ByVal Call Case Catch CBool CByte CDate CDbl CInt CLng CObj CSng CStr CType Const Continue Custom Declare Default Delegate Dim DirectCast Do Each Else ElseIf End EndIf Erase Error Exit Explicit Finally For Friend Get GetType Global GoSub GoTo Handles If Imports In Is IsNot Iterator Let Lib Like Loop Mod MustInherit MustOverride MyBase MyClass NameOf Narrowing Next Not NotInheritable NotOverridable Of On Operator Option Optional Or OrElse Out Overloads Overridable Overrides ParamArray Partial Preserve Private Protected Public RaiseEvent ReadOnly ReDim RemoveHandler Resume Return Select Set Shadows Shared Static Step Stop Strict SyncLock Then Throw To Try TryCast TypeOf Until Using Wend When While Widening With WithEvents WriteOnly Xor Yield" },
+  { style = "type", words = "Boolean Byte Char Currency Date DateTime Decimal Double Integer Long Object SByte Short Single String UInteger ULong UShort Variant List Dictionary Exception StringBuilder" },
+  { style = "constant", words = "True False Nothing Null Empty vbCr vbCrLf vbLf vbTab vbNullString vbYes vbNo vbOKOnly vbYesNo vbCritical vbInformation Me My" },
+  { style = "builtin", words = "Abs Array Asc Atn Chr ChrW Console Cos CreateObject CurDir DateAdd DateDiff DatePart DateSerial Day Debug Dir DoEvents EOF Err Exp FileCopy Filter Fix Format FreeFile GetObject Hex Hour InputBox InStr InStrRev Int IsArray IsDate IsEmpty IsMissing IsNothing IsNull IsNumeric Join Kill LBound LCase Left Len Log LTrim Mid Minute MkDir Month MsgBox Now Oct Print Replace RGB Right Rnd Round RTrim Second Sgn Shell Sin Space Split Sqr Str StrComp StrConv StrReverse Tan Time Timer Trim TypeName UBound UCase Val Weekday Year" },
+]
+symbols = [{ pattern = '^\s*(?:\w+\s+)*?(?:class|module|structure|interface|enum|namespace)\s+([\w.]+)', kind = "class" }, { pattern = '^\s*(?:(?:public|private|protected|friend|shared|shadows|overridable|overrides|mustoverride|async|static|default|readonly|writeonly|overloads|iterator)\s+)*(?:sub|function|property(?:\s+(?:get|let|set))?)\s+(\w+)' }]

@@ -1,0 +1,9 @@
+id = "bicep"
+name = "Bicep"
+extends = "_clike"
+extensions = "bicep bicepparam"
+strings = [{ open = "'''", close = "'''", multiline = true }, { open = "'", close = "'", escape = '\', interpolation = [{ open = "${", close = "}" }] }]
+fold.pairs = [{ open = "{ [ (", close = "} ] )" }]
+rules = [{ pattern = '@\w+(?:\.\w+)?', style = "attribute" }, { pattern = '#disable-next-line.*', style = "preprocessor" }, { pattern = '^\s*(\w+)\s*:', styles = ["attribute"], lookahead = true }]
+keywords = [{ style = "keyword", next = "variable", words = "param var output resource module type func provider" }, { style = "keyword", words = "as assert existing extension for if import in metadata targetScope using with" }, { style = "type", words = "array bool int object string" }, { style = "constant", words = "true false null" }, { style = "builtin", words = "az concat contains deployment empty environment first format guid json last length loadFileAsBase64 loadJsonContent loadTextContent managementGroup max min range reference replace resourceGroup resourceId split subscription subscriptionResourceId substring sys tenant toLower toUpper toLogicalZone trim union uniqueString uri" }]
+symbols = [{ pattern = '^\s*(?:param|var|output|resource|module)\s+(\w+)', kind = "other" }]

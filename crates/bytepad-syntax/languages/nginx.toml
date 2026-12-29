@@ -1,0 +1,14 @@
+id = "nginx"
+name = "nginx"
+extends = "_hash"
+extensions = "nginx nginxconf"
+filenames = "nginx.conf"
+calls = false
+member_access = ""
+word_chars = "-"
+operators = "{ } ; = ~ ! * ^"
+strings = [{ open = '"', close = '"', escape = '\', inner = [{ pattern = '\$\w+', style = "variable" }] }, { open = "'", close = "'", escape = '\', inner = [{ pattern = '\$\w+', style = "variable" }] }]
+rules = [{ pattern = '\bhttps?://[^\s;$]+', style = "link" }, { pattern = '\$\{?\w+\}?', style = "variable" }, { pattern = '^\s*(location)\s+([=~*^]*\s*)([^{]+)', styles = ["keyword", "operator", "regex"] }, { pattern = '\b\d+[kKmMgGsSdhwy]?\b', style = "number" }]
+fold.pairs = [{ open = "{", close = "}" }]
+keywords = [{ style = "keyword", words = "events geo http if limit_except location mail map server split_clients stream types upstream" }, { style = "keyword2", words = "access_log add_header alias allow auth_basic auth_basic_user_file auth_request autoindex break charset client_body_buffer_size client_body_timeout client_max_body_size daemon default_type deny error_log error_page etag expires fastcgi_buffers fastcgi_index fastcgi_param fastcgi_pass fastcgi_read_timeout fastcgi_split_path_info gzip gzip_comp_level gzip_min_length gzip_proxied gzip_types gzip_vary http2 include index internal ip_hash keepalive keepalive_timeout least_conn limit_conn limit_conn_zone limit_req limit_req_zone listen log_format multi_accept open_file_cache pid proxy_buffering proxy_buffers proxy_cache proxy_cache_path proxy_cache_valid proxy_connect_timeout proxy_http_version proxy_pass proxy_read_timeout proxy_redirect proxy_set_header real_ip_header resolver return rewrite root satisfy send_timeout sendfile server_name server_names_hash_bucket_size server_tokens set set_real_ip_from ssl ssl_certificate ssl_certificate_key ssl_ciphers ssl_dhparam ssl_prefer_server_ciphers ssl_protocols ssl_session_cache ssl_session_timeout ssl_stapling sub_filter tcp_nodelay tcp_nopush try_files types_hash_max_size use user uwsgi_pass worker_connections worker_processes" }, { style = "constant", words = "on off always any default_server last permanent redirect" }]
+symbols = [{ pattern = '^\s*(server|http|events|stream|(?:location|upstream|map)\s+[^{]+?)\s*\{', kind = "section" }]

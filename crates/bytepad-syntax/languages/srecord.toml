@@ -1,0 +1,11 @@
+id = "srecord"
+name = "S-Record"
+extensions = "srec mot s19 s28 s37 mhx sx"
+first_line = ['^S0[0-9A-Fa-f]{6,}\s*$']
+numbers.enabled = false
+rules = [
+  { pattern = '^(S[0159])([0-9A-Fa-f]{2})([0-9A-Fa-f]{4})([0-9A-Fa-f]*)([0-9A-Fa-f]{2})\s*$', styles = ["keyword", "number", "label", "string", "comment"] },
+  { pattern = '^(S[268])([0-9A-Fa-f]{2})([0-9A-Fa-f]{6})([0-9A-Fa-f]*)([0-9A-Fa-f]{2})\s*$', styles = ["keyword", "number", "label", "string", "comment"] },
+  { pattern = '^(S[37])([0-9A-Fa-f]{2})([0-9A-Fa-f]{8})([0-9A-Fa-f]*)([0-9A-Fa-f]{2})\s*$', styles = ["keyword", "number", "label", "string", "comment"] },
+  { pattern = '^\S.*', style = "error" },
+]

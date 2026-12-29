@@ -1,0 +1,12 @@
+id = "_markup"
+name = "Markup base"
+markup = true
+fold.comments = true
+numbers.enabled = false
+block_comments = [{ open = "<!--", close = "-->" }]
+strings = [{ open = "<![CDATA[", close = "]]>", multiline = true }]
+rules = [
+  { pattern = '<\?xml\b[^>]*\?>', style = "preprocessor" },
+  { pattern = '(?i:<!doctype)\b[^>\[]*[>\[]?', style = "preprocessor" },
+]
+auto_close = [{ open = "<!--", close = "-->" }, { open = '"', close = '"' }, { open = "(", close = ")" }, { open = "[", close = "]" }, { open = "{", close = "}" }]

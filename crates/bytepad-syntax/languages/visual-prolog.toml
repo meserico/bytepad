@@ -1,0 +1,8 @@
+id = "visual-prolog"
+name = "Visual Prolog"
+extends = "prolog"
+extensions = "i ph pack"
+keywords = [{ style = "keyword", words = "class clauses constants constructors debug delegate domains end erroneous facts from goal guards implement inherits interface language monitor namespace nondeterm multi determ failure procedure open predicates properties resolve self supports where align and as bitsize catch div do else elseif externally finally foreach if in nothing or orelse otherwise quot rem then to try" }, { style = "type", words = "binary boolean char integer integer64 integerNative pointer real real32 string string8 symbol unsigned unsigned64 unsignedNative" }]
+rules = [{ pattern = '^\s*#\w+', style = "preprocessor" }, { pattern = '@"[^"]*"', style = "string" }]
+fold.line_open = ['^\s*(?:class|implement|interface|namespace)\s+\w']
+fold.line_close = ['^\s*end\s+(?:class|implement|interface|namespace)\b']

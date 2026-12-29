@@ -1,0 +1,22 @@
+id = "lua"
+name = "Lua"
+extends = "_hash"
+extensions = "lua wlua rockspec luau nse"
+first_line = ['^#!.*\blua']
+member_access = ".:"
+line_comments = "--"
+operators = "+ - * / % = < > ~ # & | ^ ; : , . ( ) [ ] { }"
+block_comments = [{ open = '--\[(=*)\[', close = "]$1]", pattern = true }]
+strings = [{ open = '\[(=*)\[', close = "]$1]", pattern = true, multiline = true }, { open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\' }]
+fold.pairs = [{ open = "function do if repeat {", close = "end until }" }]
+rules = [{ pattern = '::\w+::', style = "label" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", words = "and break do else elseif end for goto if in local not or repeat return then until while" },
+  { style = "constant", words = "true false nil _VERSION _G _ENV" },
+  { style = "builtin", words = """
+    assert collectgarbage dofile error getmetatable ipairs load loadfile loadstring next pairs pcall print rawequal rawget rawlen rawset require select setfenv setmetatable tonumber tostring type unpack xpcall self
+    coroutine debug io math os package string table utf8 bit32""" },
+  { style = "function", words = "abs byte ceil char close concat cos create date execute exit exp find floor format gmatch gsub huge insert len lines log lower match max min modf open pack pi popen random randomseed read remove rep resume reverse sin sort sqrt status sub tan time tointeger upper wrap write yield" },
+]
+symbols = [{ pattern = '^\s*(?:local\s+)?function\s+([\w.:]+)' }, { pattern = '^\s*(?:local\s+)?([\w.]+)\s*=\s*function\b' }]

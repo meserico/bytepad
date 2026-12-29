@@ -1,0 +1,5 @@
+id = "sql"
+name = "SQL"
+extends = "_sql"
+extensions = "sql ddl dml"
+

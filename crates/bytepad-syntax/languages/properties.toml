@@ -1,0 +1,9 @@
+id = "properties"
+name = "Properties"
+extends = "_config"
+extensions = "properties"
+line_comments = "# !"
+rules = [{ pattern = '^\s*((?:[^=:#!\s\\]|\\.)+)\s*[=:\s]', styles = ["attribute"], lookahead = true }, { pattern = '\\(?:u[0-9a-fA-F]{4}|.|$)', style = "escape" }]
+strings = []
+fold.sections = []
+replace = "symbols"

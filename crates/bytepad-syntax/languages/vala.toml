@@ -1,0 +1,7 @@
+id = "vala"
+name = "Vala"
+extends = "csharp"
+extensions = "vala vapi genie"
+hints = []
+strings = [{ open = '"""', close = '"""', multiline = true }, { open = '@"', close = '"', escape = '\', interpolation = [{ open = "$(", close = ")" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] }, { open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\', style = "character" }]
+keywords = [{ style = "keyword", next = "type", words = "errordomain" }, { style = "keyword", words = "construct dynamic ensures inline owned requires signal throws unowned weak yields" }, { style = "type", words = "GLib Gee Gtk HashTable ArrayList int8 int16 int32 int64 uint8 uint16 uint32 uint64 size_t ssize_t unichar" }]

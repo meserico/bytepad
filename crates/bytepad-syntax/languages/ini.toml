@@ -1,0 +1,7 @@
+id = "ini"
+name = "INI"
+extends = "_config"
+extensions = "ini inf cfg conf cnf lng url theme prefs"
+filenames = ".npmrc .hgrc .flake8 .pylintrc"
+case_sensitive = false
+keywords = [{ style = "constant", words = "true false yes no on off none null enabled disabled" }]

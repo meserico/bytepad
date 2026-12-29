@@ -1,0 +1,38 @@
+id = "assembly"
+name = "Assembly"
+extensions = "asm s nasm a51 inc masm"
+case_sensitive = false
+line_comments = ";"
+word_starts = ".%@$"
+operators = "+ - * / , : [ ] ( ) = < > & | ^ ~ !"
+numbers.prefixes = "0x 0b 0o $0x"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = '"', close = '"', escape = '\' }, { open = "'", close = "'" }]
+rules = [
+  { pattern = '^\s*#.*', style = "comment" },
+  { pattern = '^\s*([\w.$@?]+):', styles = ["label"], lookahead = true },
+  { pattern = '^\s*(\w+)\s+(proc|macro|struc|struct|segment|equ|endp|ends)\b', styles = ["function", "preprocessor"] },
+  { pattern = '%%?(?:macro|endmacro|define|xdefine|undef|assign|if|ifdef|ifndef|ifidn|elif|else|endif|include|rep|endrep|exitrep|error|warning|pragma|use|push|pop|local|arg|stacksize)\b', style = "preprocessor" },
+  { pattern = '\$?-?0x[0-9a-f]+\b|\$-?\d+\b', style = "number" },
+  { pattern = '%[a-z]\w+', style = "variable" },
+]
+fold.line_open = ['^\s*(?:%macro|\.macro|\w+\s+(?:proc|macro|struct?|segment))\b']
+fold.line_close = ['^\s*(?:%endmacro|\.endm|endm|\w+\s+(?:endp|ends))\b']
+keywords = [
+  { style = "keyword", words = """
+    adc add and bsf bsr bswap bt btc btr bts call cbw cdq cdqe clc cld cli cmc cmp cmpsb cmpsd cmpsq cmpsw cmpxchg cpuid cqo cwd cwde dec div enter hlt idiv imul in inc int int3 into iret iretd iretq ja jae jb jbe jc jcxz je jecxz jg jge jl jle jmp jna jnae jnb jnbe jnc jne jng jnge jnl jnle jno jnp jns jnz jo jp jpe jpo jrcxz js jz
+    lahf lea leave lodsb lodsd lodsq lodsw loop loope loopne mov movabs movsb movsd movsq movsw movsx movsxd movzx mul neg nop not or out pop popa popad popf popfq push pusha pushad pushf pushfq rcl rcr rdtsc rep repe repne repnz repz ret retf retn rol ror sahf sal sar sbb scasb scasd scasw setb sete setg setge setl setle setne setnz setz shl shld shr shrd stc std sti stosb stosd stosq stosw
+    sub syscall sysenter sysret test ud2 wait xadd xchg xlat xor lock pause mfence lfence sfence cmova cmovae cmovb cmovbe cmove cmovg cmovge cmovl cmovle cmovne cmovz cmovnz movl movq movb movw addl addq subl subq cmpl cmpq pushq popq leaq callq retq testl xorl
+    ldr str ldp stp ldrb strb b bl blx bx br blr cbz cbnz adr adrp mvn orr eor lsl lsr asr madd msub sdiv udiv svc csel cset subs adds beq bne blt bgt ble bge""" },
+  { style = "keyword2", words = """
+    fld fst fstp fild fistp fadd fsub fmul fdiv fsqrt fsin fcos fxch fcom fcomi finit addps addpd addss addsd subps subpd subss subsd mulps mulpd mulss mulsd divps divpd divss divsd sqrtps sqrtss sqrtsd movaps movapd movups movupd movss movd movdqa movdqu paddb paddw paddd paddq psubb psubw psubd psubq pmulld pxor por pand pandn pcmpeqb pcmpeqd pshufd
+    pshufb shufps unpcklps punpcklbw cvtsi2sd cvtsi2ss cvttsd2si cvttss2si cvtss2sd cvtsd2ss ucomiss ucomisd comiss comisd xorps xorpd andps orps vaddps vsubps vmulps vdivps vmovaps vmovups vxorps vfmadd213ps vbroadcastss vzeroupper aesenc aesdec crc32 popcnt lzcnt tzcnt""" },
+  { style = "variable", words = """
+    al ah ax eax rax bl bh bx ebx rbx cl ch cx ecx rcx dl dh dx edx rdx si esi rsi sil di edi rdi dil bp ebp rbp bpl sp esp rsp spl ip eip rip r8 r9 r10 r11 r12 r13 r14 r15 r8d r9d r10d r11d r12d r13d r14d r15d r8b r9b r10b r11b r12b r13b r14b r15b cs ds es fs gs ss cr0 cr2 cr3 cr4 dr0 dr6 dr7 st0 st1 st2 st3 st4 st5 st6 st7
+    mm0 mm1 mm2 mm3 mm4 mm5 mm6 mm7 xmm0 xmm1 xmm2 xmm3 xmm4 xmm5 xmm6 xmm7 xmm8 xmm9 xmm10 xmm11 xmm12 xmm13 xmm14 xmm15 ymm0 ymm1 ymm2 ymm3 ymm4 ymm5 ymm6 ymm7 zmm0 zmm1 r0 r1 r2 r3 r4 r5 r6 r7 x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x16 x17 x18 x19 x20 x29 x30 w0 w1 w2 w3 xzr wzr lr pc""" },
+  { style = "preprocessor", words = """
+    db dw dd dq dt do resb resw resd resq rest equ times section segment global extern extrn public assume org align bits use16 use32 use64 default rel abs absolute common cpu incbin include struc endstruc istruc iend at proc endp macro endm ends end model stack data code const option invoke local uses offset
+    .text .data .bss .rodata .section .globl .global .extern .type .size .align .balign .p2align .byte .word .short .long .quad .int .ascii .asciz .string .float .double .zero .skip .space .fill .equ .set .macro .endm .if .else .endif .include .code .model .stack .const .386 .486 .586 .686 .mmx .xmm .cfi_startproc .cfi_endproc .file .loc .ident .intel_syntax .att_syntax""" },
+  { style = "type", words = "byte word dword qword tword oword yword zword ptr near far short flat xmmword ymmword real4 real8 sbyte sword sdword" },
+]
+symbols = [{ pattern = '^([A-Za-z_][\w.$@?]*):' }, { pattern = '^\s*(\w+)\s+proc\b' }]

@@ -1,0 +1,11 @@
+id = "wasm"
+name = "WebAssembly text"
+extends = "_lisp"
+extensions = "wat wast"
+line_comments = ";;"
+block_comments = [{ open = "(;", close = ";)", nested = true }]
+word_chars = "._"
+word_starts = ""
+rules = [{ pattern = '\$[\w.!#$%&*+/:<=>?@^`|~-]+', style = "variable" }, { pattern = '\b(?:i32|i64|f32|f64|v128)\.[\w.]+', style = "builtin" }, { pattern = '\b(?:offset|align)=\d+', style = "attribute" }]
+keywords = [{ style = "keyword", words = "block br br_if br_table call call_indirect data drop elem else end export func global if import local loop memory module mut nop offset param result return select start table then type unreachable global.get global.set local.get local.set local.tee memory.copy memory.fill memory.grow memory.size ref.func ref.is_null ref.null" }, { style = "type", words = "i32 i64 f32 f64 v128 funcref externref anyref" }]
+symbols = [{ pattern = '^\s*\(func\s+(\$\S+)' }]

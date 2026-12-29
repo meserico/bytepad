@@ -1,0 +1,20 @@
+id = "fsharp"
+name = "F#"
+extends = "_ml"
+extensions = "fs fsi fsx fsscript"
+priority = 2
+fold.indentation = true
+line_comments = "//"
+doc_comments = "///"
+block_comments = [{ open = "(*", close = "*)", nested = true }]
+strings = [{ open = '$"""', close = '"""', multiline = true, interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] }, { open = '"""', close = '"""', multiline = true }, { open = '$"', close = '"', escape = '\', interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] }, { open = '@"', close = '"', doubled = true, multiline = true }, { open = '"', close = '"', escape = '\', multiline = true }]
+rules = [{ pattern = '\b(?:let|match|return|use|yield|do|and)!', style = "keyword" }, { pattern = '''\B'(?:[^'\\]|\\(?:[xuU][0-9a-fA-F]+|\d+|.))\'''', style = "character" }, { pattern = "'[a-zA-Z_]\\w*", style = "type" }, { pattern = '\[<[^\]]*>\]', style = "attribute" }, { pattern = '^\s*#\w+', style = "preprocessor" }]
+keywords = [
+  { style = "keyword", next = "function", words = "let member" },
+  { style = "keyword", next = "type", words = "type module namespace" },
+  { style = "keyword", words = "abstract and as assert async base begin class default delegate do done downcast downto elif else end exception extern finally fixed for fun function global if in inherit inline interface internal lazy let! match match! mutable new not null of open or override private public rec return return! select static struct task then to try upcast use use! val void when while with yield yield!" },
+  { style = "type", words = "array bigint bool byte char decimal double exn float float32 int int16 int32 int64 list nativeint obj option seq single string uint32 uint64 unit voption" },
+  { style = "constant", words = "true false None Some Ok Error" },
+  { style = "builtin", words = "box failwith failwithf fst id ignore invalidArg nameof not printf printfn raise ref reraise snd sprintf typeof unbox" },
+]
+symbols = [{ pattern = '^\s*(?:type|module|namespace)\s+(?:(?:rec|private|internal|public)\s+)*([\w.]+)', kind = "class" }, { pattern = '^\s*(?:let|and|(?:static\s+)?member|override)\s+(?:(?:rec|inline|private|mutable)\s+)*(?:\w+\.)?(\w+)' }]

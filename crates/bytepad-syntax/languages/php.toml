@@ -1,0 +1,11 @@
+id = "php"
+name = "PHP"
+extends = "html"
+extensions = "php php3 php4 php5 php7 php8 phps phpt phtml"
+first_line = ['^#!.*\bphp\b', '^\s*<\?php\b']
+embedded = [{ open = '<\?(?:php\b|=)?', close = '\?>', language = "_php", anywhere = true }]
+symbols = [
+  { pattern = '^\s*(?:(?:abstract|final|readonly)\s+)*(?:class|interface|trait|enum)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:(?:public|private|protected|static|abstract|final)\s+)*function\s+&?(\w+)' },
+]
+replace = "symbols"

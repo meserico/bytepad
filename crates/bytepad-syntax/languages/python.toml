@@ -1,0 +1,104 @@
+id = "python"
+name = "Python"
+extends = "_hash"
+extensions = "py pyw pyi pyx pxd wsgi"
+filenames = "sconstruct sconscript wscript"
+first_line = ['^#!.*\bpython']
+case_styles = true
+fold.indentation = true
+fold.pairs = []
+strings = [
+  { open = '(?i)\b(?:rf|fr|tr|rt)"""', close = '"""', pattern = true, multiline = true, interpolation = [{ open = "{", close = "}" }] },
+  { open = "(?i)\\b(?:rf|fr|tr|rt)'''", close = "'''", pattern = true, multiline = true, interpolation = [{ open = "{", close = "}" }] },
+  { open = '(?i)\b(?:rf|fr|tr|rt)"', close = '"', pattern = true, interpolation = [{ open = "{", close = "}" }] },
+  { open = "(?i)\\b(?:rf|fr|tr|rt)'", close = "'", pattern = true, interpolation = [{ open = "{", close = "}" }] },
+  { open = '(?i)\b[ft]"""', close = '"""', pattern = true, escape = '\', multiline = true, interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = "(?i)\\b[ft]'''", close = "'''", pattern = true, escape = '\', multiline = true, interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = '(?i)\b[ft]"', close = '"', pattern = true, escape = '\', interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = "(?i)\\b[ft]'", close = "'", pattern = true, escape = '\', interpolation = [{ open = "{", close = "}" }], inner = [{ pattern = '\{\{|\}\}', style = "escape" }] },
+  { open = '(?i)\b(?:r|br|rb|ur)"""', close = '"""', pattern = true, multiline = true, style = "regex" },
+  { open = "(?i)\\b(?:r|br|rb|ur)'''", close = "'''", pattern = true, multiline = true, style = "regex" },
+  { open = '(?i)\b(?:r|br|rb|ur)"', close = '"', pattern = true, style = "regex" },
+  { open = "(?i)\\b(?:r|br|rb|ur)'", close = "'", pattern = true, style = "regex" },
+  { open = '(?i)\b[bu]"', close = '"', pattern = true, escape = '\' },
+  { open = "(?i)\\b[bu]'", close = "'", pattern = true, escape = '\' },
+  { open = '"""', close = '"""', escape = '\', multiline = true },
+  { open = "'''", close = "'''", escape = '\', multiline = true },
+  { open = '"', close = '"', escape = '\' },
+  { open = "'", close = "'", escape = '\' },
+]
+rules = [
+  { pattern = '^\s*@[\w.]+', style = "attribute" },
+  { pattern = '^\s*(match|case)\s+[^=:]+:\s*(?:#.*)?$', styles = ["keyword"], lookahead = true },
+  { pattern = '^\s*(type)\s+\w+(?:\[.*\])?\s*=', styles = ["keyword"], lookahead = true },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "def" },
+  { style = "keyword", next = "type", words = "class" },
+  { style = "keyword", words = "and as assert async await break continue del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield" },
+  { style = "constant", words = "True False None NotImplemented Ellipsis __debug__" },
+  { style = "variable", words = "self cls" },
+  { style = "type", words = """
+    bool bytearray bytes complex dict float frozenset int list memoryview object set str tuple type Any Callable ClassVar Final Generic Iterable Iterator Literal Mapping Optional Protocol Sequence TypeVar TypedDict Union Path Decimal datetime date timedelta defaultdict namedtuple Counter OrderedDict deque dataclass Enum
+    ArithmeticError AssertionError AttributeError BaseException BlockingIOError BrokenPipeError ConnectionError DeprecationWarning EOFError Exception FileExistsError FileNotFoundError GeneratorExit IOError ImportError IndentationError IndexError KeyError KeyboardInterrupt LookupError MemoryError ModuleNotFoundError NameError
+    NotImplementedError OSError OverflowError PermissionError RecursionError ReferenceError RuntimeError RuntimeWarning StopAsyncIteration StopIteration SyntaxError SystemError SystemExit TabError TimeoutError TypeError UnboundLocalError UnicodeDecodeError UnicodeEncodeError UnicodeError UserWarning ValueError Warning ZeroDivisionError""" },
+  { style = "builtin", words = """
+    abs aiter all anext any ascii bin breakpoint callable chr classmethod compile delattr dir divmod enumerate eval exec filter format getattr globals hasattr hash help hex id input isinstance issubclass iter len locals map max min next oct open ord pow print property range repr reversed round setattr slice sorted
+    staticmethod sum super vars zip __import__ __name__ __main__ __file__ __doc__ __init__ __new__ __del__ __repr__ __str__ __len__ __iter__ __next__ __enter__ __exit__ __call__ __getitem__ __setitem__ __getattr__ __setattr__ __eq__ __lt__ __hash__ __add__ __contains__ __dict__ __class__ __slots__ __all__""" },
+  { style = "function", words = "append extend insert remove pop clear index count sort reverse copy update keys values items get setdefault join split strip lstrip rstrip replace startswith endswith lower upper title find encode decode read write readline readlines close" },
+]
+symbols = [
+  { pattern = '^\s*class\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:async\s+)?def\s+(\w+)' },
+]
+[signatures]
+abs = ["x, /"]
+all = ["iterable, /"]
+any = ["iterable, /"]
+append = ["object, /"]
+bool = ["x=False, /"]
+bytes = ["source=b'', encoding, errors"]
+chr = ["i, /"]
+dict = ["**kwargs", "mapping, /, **kwargs", "iterable, /, **kwargs"]
+dir = ["object=None, /"]
+divmod = ["a, b, /"]
+enumerate = ["iterable, start=0"]
+eval = ["source, /, globals=None, locals=None"]
+filter = ["function, iterable, /"]
+float = ["x=0, /"]
+format = ["value, format_spec='', /"]
+getattr = ["object, name, default, /"]
+hasattr = ["object, name, /"]
+hash = ["object, /"]
+hex = ["x, /"]
+id = ["object, /"]
+input = ["prompt='', /"]
+int = ["x=0, /", "x, /, base=10"]
+isinstance = ["object, classinfo, /"]
+issubclass = ["class, classinfo, /"]
+iter = ["object, /", "callable, sentinel, /"]
+join = ["iterable, /"]
+len = ["s, /"]
+list = ["iterable=(), /"]
+map = ["function, iterable, /, *iterables, strict=False"]
+max = ["iterable, *, key=None, default", "arg1, arg2, *args, key=None"]
+min = ["iterable, *, key=None, default", "arg1, arg2, *args, key=None"]
+next = ["iterator, default, /"]
+open = ["file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None"]
+ord = ["c, /"]
+pow = ["base, exp, mod=None"]
+print = ["*objects, sep=' ', end='\\n', file=None, flush=False"]
+range = ["stop, /", "start, stop, step=1, /"]
+replace = ["old, new, count=-1, /"]
+repr = ["object, /"]
+reversed = ["sequence, /"]
+round = ["number, ndigits=None"]
+setattr = ["object, name, value, /"]
+sorted = ["iterable, /, *, key=None, reverse=False"]
+split = ["sep=None, maxsplit=-1"]
+str = ["object=''", "object, encoding, errors='strict'"]
+sum = ["iterable, /, start=0"]
+super = ["", "type, object_or_type"]
+tuple = ["iterable=(), /"]
+type = ["object, /", "name, bases, dict, /"]
+zip = ["*iterables, strict=False"]

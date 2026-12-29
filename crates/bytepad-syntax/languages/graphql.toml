@@ -1,0 +1,15 @@
+id = "graphql"
+name = "GraphQL"
+extends = "_hash"
+extensions = "graphql gql graphqls"
+case_styles = true
+strings = [{ open = '"""', close = '"""', multiline = true, style = "doc_comment" }, { open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '@\w+', style = "attribute" }, { pattern = '\$\w+', style = "variable" }, { pattern = '\.\.\.', style = "operator" }]
+keywords = [
+  { style = "keyword", next = "type", words = "type interface enum union input scalar extend implements on" },
+  { style = "keyword", next = "function", words = "query mutation subscription fragment" },
+  { style = "keyword", words = "schema directive repeatable" },
+  { style = "type", words = "Int Float String Boolean ID" },
+  { style = "constant", words = "true false null" },
+]
+symbols = [{ pattern = '^\s*(?:extend\s+)?(?:type|interface|enum|union|input|scalar)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:query|mutation|subscription|fragment)\s+(\w+)' }]

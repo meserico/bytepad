@@ -1,0 +1,16 @@
+id = "plantuml"
+name = "PlantUML"
+extensions = "puml plantuml pu iuml wsd"
+first_line = ['^@start\w+']
+case_sensitive = false
+line_comments = "'"
+line_comment_position = "line_start"
+operators = "- = > < | [ ] ( ) { } : ; . * + #"
+block_comments = [{ open = "/'", close = "'/" }]
+strings = [{ open = '"', close = '"' }]
+rules = [{ pattern = '^\s*@(?:start|end)\w+.*', style = "preprocessor" }, { pattern = '^\s*!\w+', style = "preprocessor" }, { pattern = '<<[^>]*>>', style = "attribute" }, { pattern = '#[A-Za-z0-9]+\b', style = "constant" }]
+fold.pairs = [{ open = "{", close = "}" }]
+fold.line_open = ['^\s*(?:alt|opt|loop|par|group|critical|if|while|repeat|fork|split|partition)\b', '^\s*@start']
+fold.line_close = ['^\s*(?:end|endif|endwhile|repeat\s+while)\b', '^\s*@end']
+keywords = [{ style = "keyword", words = "abstract activate actor again agent alt also annotation archimate as artifact autonumber bold boundary bottom break card center circle class cloud collections color component control create critical database deactivate destroy detach direction down else elseif end endif endlegend endwhile entity enum extends floating folder footer fork frame group header hexagon hide hnote if implements interface is kill left legend link loop map namespace newpage node note object of on opt order over package page par participant partition person process queue rectangle ref repeat return right rnote rotate scale show skin skinparam split sprite stack start state stop storage style then title together top up usecase while" }]
+symbols = [{ pattern = '^\s*(?:abstract\s+)?(?:class|interface|enum|package|component|node|state|entity)\s+"?([\w.]+)', kind = "class" }]

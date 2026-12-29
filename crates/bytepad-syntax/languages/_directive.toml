@@ -1,0 +1,6 @@
+id = "_directive"
+name = "Directive"
+operators = "= , ;"
+strings = [{ open = '"', close = '"' }]
+rules = [{ pattern = '([\w:]+)\s*=', styles = ["attribute"], lookahead = true }]
+keywords = [{ style = "keyword", words = "Page Control Master Register Import Assembly Application Implements Reference WebHandler WebService OutputCache" }]

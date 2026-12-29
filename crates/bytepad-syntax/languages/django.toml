@@ -1,0 +1,5 @@
+id = "django"
+name = "Django template"
+extends = "jinja"
+extensions = "djhtml"
+

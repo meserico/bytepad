@@ -1,0 +1,20 @@
+id = "r"
+name = "R"
+extends = "_hash"
+extensions = "r rprofile rhistory"
+filenames = ".rprofile"
+word_chars = "."
+member_access = "$"
+operators = "+ - * / = < > ! & | ^ ~ ? : ; , ( ) [ ] { } @ $ %"
+strings = [{ open = '\b[rR]"(-*)\(', close = ')$1"', pattern = true, multiline = true }, { open = '"', close = '"', escape = '\', multiline = true }, { open = "'", close = "'", escape = '\', multiline = true }, { open = "`", close = "`", style = "variable" }]
+rules = [{ pattern = '%[^%\s]*%', style = "operator" }, { pattern = '\b([\w.]+)\s*(?:<-|=)\s*function\b', styles = ["function"], lookahead = true }]
+keywords = [
+  { style = "keyword", words = "break else for function if in next repeat return while" },
+  { style = "constant", words = "TRUE FALSE NULL NA NA_integer_ NA_real_ NA_character_ Inf NaN T F LETTERS letters month.name pi" },
+  { style = "builtin", words = """
+    abs aggregate all any aperm apply array as.character as.data.frame as.Date as.factor as.integer as.list as.logical as.numeric attr attributes barplot basename c cat cbind ceiling character class colMeans colnames colSums complete.cases cor crossprod cumsum cut data.frame dbinom diag diff dim dir.create dirname dnorm do.call duplicated environment exists exp
+    expand.grid factor file.exists file.path Filter floor format gsub grepl grep head hist identical ifelse integer interaction invisible is.character is.na is.null is.numeric lapply legend length levels library lines list list.files lm load log logical ls mapply match matrix max mean median merge message min names nchar ncol new.env nrow numeric order outer par
+    paste paste0 plot points predict print prod quantile rbind read.csv readLines readRDS Recall Reduce regmatches rep require rev rm rnorm round rownames rowSums runif sample sapply save saveRDS scale sd seq seq_along seq_len set.seed setdiff setwd solve sort split sprintf sqrt stop stopifnot str strsplit strtoi sub subset substr sum summary suppressWarnings
+    switch system t table tail tapply tolower toupper trimws tryCatch typeof unique unlist unsplit UseMethod vapply var vector warning which with within write.csv""" },
+]
+symbols = [{ pattern = '^\s*([\w.]+)\s*(?:<-|=)\s*function\b' }]

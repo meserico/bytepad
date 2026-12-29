@@ -1,0 +1,7 @@
+id = "protobuf"
+name = "Protocol Buffers"
+extends = "_clike"
+extensions = "proto"
+calls = false
+keywords = [{ style = "keyword", next = "type", words = "message enum service extend oneof" }, { style = "keyword", next = "function", words = "rpc" }, { style = "keyword", words = "edition extensions group import max on option optional package public repeated required reserved returns stream syntax to weak" }, { style = "type", words = "bool bytes double fixed32 fixed64 float int32 int64 map sfixed32 sfixed64 sint32 sint64 string uint32 uint64" }, { style = "constant", words = "true false inf nan" }]
+symbols = [{ pattern = '^\s*(?:message|enum|service|extend)\s+([\w.]+)', kind = "class" }, { pattern = '^\s*rpc\s+(\w+)' }]

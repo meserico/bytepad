@@ -1,0 +1,12 @@
+id = "postgresql"
+name = "PostgreSQL"
+extends = "_sql"
+extensions = "pgsql psql"
+block_comments = [{ open = "/*", close = "*/", nested = true }]
+strings = [{ open = "E'", close = "'", escape = '\', doubled = true, multiline = true }, { open = "'", close = "'", doubled = true, multiline = true }, { open = '"', close = '"', doubled = true, style = "variable" }]
+rules = [{ pattern = '\$\w*\$', style = "string" }, { pattern = '\$\d+', style = "variable" }, { pattern = '^\\\w+.*', style = "preprocessor" }]
+keywords = [
+  { style = "keyword", words = "concurrently conflict copy cost delimiter diagnostics domain elsif enum exception extension foreach ilike immutable inherit inherits language listen loop nothing notice notify owned owner parallel perform policy raise refresh reindex rule safe security server setof similar stable stdin stdout strict unlogged vacuum volatile" },
+  { style = "type", words = "bigserial box bytea cidr circle daterange float4 float8 hstore inet int2 int4 int4range int8 jsonb line lseg macaddr oid path point polygon record regclass serial smallserial timetz tsquery tsrange tstzrange tsvector" },
+  { style = "builtin", words = "age array_agg array_length bool_and bool_or date_part date_trunc format gen_random_uuid generate_series initcap json_agg json_build_object jsonb_agg jsonb_build_object jsonb_set lastval left make_date md5 nextval currval setval pg_sleep quote_ident quote_literal random regexp_matches regexp_replace regexp_split_to_table repeat right row_to_json split_part string_agg string_to_array strpos to_char to_date to_json to_jsonb to_number to_timestamp to_tsquery to_tsvector translate trunc unnest" },
+]

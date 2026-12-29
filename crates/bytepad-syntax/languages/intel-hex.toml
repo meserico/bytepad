@@ -1,0 +1,10 @@
+id = "intel-hex"
+name = "Intel HEX"
+extensions = "hex ihex ihx h86 mcs"
+first_line = ['^:[0-9A-Fa-f]{10,}\s*$']
+numbers.enabled = false
+rules = [
+  { pattern = '^(:)([0-9A-Fa-f]{2})([0-9A-Fa-f]{4})(00)([0-9A-Fa-f]*)([0-9A-Fa-f]{2})\s*$', styles = ["operator", "number", "label", "keyword", "string", "comment"] },
+  { pattern = '^(:)([0-9A-Fa-f]{2})([0-9A-Fa-f]{4})(0[1-5])([0-9A-Fa-f]*)([0-9A-Fa-f]{2})\s*$', styles = ["operator", "number", "label", "keyword2", "constant", "comment"] },
+  { pattern = '^\S.*', style = "error" },
+]

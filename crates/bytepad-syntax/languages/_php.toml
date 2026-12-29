@@ -1,0 +1,96 @@
+id = "_php"
+name = "PHP code"
+extends = "_clike"
+case_sensitive = false
+line_comments = "// #"
+member_access = ">"
+strings = [
+  { open = '''<<<\s*'(\w+)\'''', close = "$1", pattern = true, heredoc = true },
+  { open = '<<<\s*"?(\w+)"?', close = "$1", pattern = true, heredoc = true, escape = '\', interpolation = [{ open = "{$", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*(?:->\w+|\[[^\]]*\])?', style = "variable" }] },
+  { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "{$", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*(?:->\w+|\[[^\]]*\])?', style = "variable" }] },
+  { open = "'", close = "'", escape = '\', multiline = true },
+  { open = "`", close = "`", escape = '\', multiline = true, style = "preprocessor" },
+]
+rules = [
+  { pattern = '#\[[^\]]*\]', style = "attribute" },
+  { pattern = '\$+[A-Za-z_]\w*', style = "variable" },
+  { pattern = '\((?:int|integer|bool|boolean|float|double|string|array|object)\)', style = "type" },
+  { pattern = '\b(?-i:[A-Z][A-Z0-9_]+)\b', style = "constant" },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", next = "type", words = "class interface trait enum extends implements new instanceof namespace" },
+  { style = "keyword", words = """
+    abstract and array as break callable case catch clone const continue declare default do echo else elseif empty enddeclare endfor endforeach endif endswitch endwhile eval exit die final finally fn for foreach global goto if include include_once insteadof isset list match or print private protected public readonly
+    require require_once return static switch throw try unset use var while xor yield from __halt_compiler""" },
+  { style = "constant", words = "true false null __CLASS__ __DIR__ __FILE__ __FUNCTION__ __LINE__ __METHOD__ __NAMESPACE__ __TRAIT__ PHP_EOL PHP_INT_MAX PHP_INT_MIN PHP_VERSION PHP_OS DIRECTORY_SEPARATOR E_ALL E_ERROR E_WARNING E_NOTICE SORT_ASC SORT_DESC JSON_PRETTY_PRINT JSON_THROW_ON_ERROR ENT_QUOTES" },
+  { style = "type", words = "self parent int float bool string void mixed never object iterable ArrayAccess ArrayIterator ArrayObject Closure Countable DateInterval DateTime DateTimeImmutable DateTimeInterface DOMDocument Error ErrorException Exception Generator InvalidArgumentException Iterator IteratorAggregate JsonSerializable LogicException mysqli PDO PDOException PDOStatement ReflectionClass RuntimeException SimpleXMLElement SplFileInfo SplObjectStorage stdClass Stringable Throwable Traversable TypeError" },
+  { style = "variable", words = "$this $_GET $_POST $_COOKIE $_FILES $_SERVER $_SESSION $_REQUEST $_ENV $GLOBALS" },
+  { style = "builtin", words = """
+    abs addslashes array_chunk array_column array_combine array_count_values array_diff array_diff_key array_fill array_fill_keys array_filter array_flip array_intersect array_intersect_key array_is_list array_key_exists array_key_first array_key_last array_keys array_map array_merge array_merge_recursive array_pad array_pop array_product
+    array_push array_rand array_reduce array_replace array_reverse array_search array_shift array_slice array_splice array_sum array_unique array_unshift array_values array_walk arsort asort base64_decode base64_encode basename bin2hex call_user_func call_user_func_array ceil chdir checkdate chmod chr class_exists compact copy count
+    crc32 ctype_alnum ctype_alpha ctype_digit curl_close curl_exec curl_init curl_setopt current date date_default_timezone_set debug_backtrace define defined dirname end error_get_last error_log error_reporting explode extension_loaded extract fclose feof fflush fgetcsv fgets file file_exists file_get_contents file_put_contents
+    filemtime filesize filter_input filter_var floatval floor flock fmod fopen fputcsv fputs fread fseek ftell func_get_args function_exists fwrite get_class get_object_vars getcwd getdate getenv gettype glob gmdate hash hash_hmac header headers_sent hex2bin html_entity_decode htmlentities htmlspecialchars http_build_query http_response_code
+    iconv implode in_array ini_get ini_set intdiv intval is_a is_array is_bool is_callable is_dir is_file is_float is_int is_null is_numeric is_object is_readable is_string is_subclass_of is_writable iterator_to_array join json_decode json_encode json_last_error key krsort ksort lcfirst levenshtein ltrim mail max mb_convert_encoding
+    mb_internal_encoding mb_strlen mb_strpos mb_strtolower mb_strtoupper mb_substr md5 memory_get_usage method_exists microtime min mkdir mktime move_uploaded_file mt_rand next nl2br number_format ob_end_clean ob_get_clean ob_start opendir ord parse_str parse_url password_hash password_verify pathinfo phpversion pi pow preg_match preg_match_all preg_quote
+    preg_replace preg_replace_callback preg_split prev print_r printf property_exists rand random_bytes random_int range rawurlencode readdir readfile realpath rename reset rmdir round rsort rtrim scandir serialize session_destroy session_id session_regenerate_id session_start set_error_handler set_exception_handler setcookie settype sha1 shuffle similar_text
+    sleep sort spl_autoload_register sprintf sqrt str_contains str_ends_with str_ireplace str_pad str_repeat str_replace str_split str_starts_with str_word_count strcasecmp strcmp strip_tags stripos stripslashes stristr strlen strncasecmp strncmp strpos strrev strrpos strstr strtolower strtotime strtoupper strtr strval substr substr_count substr_replace
+    sys_get_temp_dir tempnam time touch trigger_error trim uasort ucfirst ucwords uksort uniqid unlink unserialize urldecode urlencode usleep usort utf8_encode var_dump var_export version_compare vsprintf wordwrap""" },
+]
+symbols = [
+  { pattern = '^\s*(?:(?:abstract|final|readonly)\s+)*(?:class|interface|trait|enum)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:(?:public|private|protected|static|abstract|final)\s+)*function\s+&?(\w+)' },
+]
+[signatures]
+array_filter = ["array $array, ?callable $callback = null, int $mode = 0"]
+array_key_exists = ["string|int $key, array $array"]
+array_keys = ["array $array, mixed $filter_value, bool $strict = false"]
+array_map = ["?callable $callback, array $array, array ...$arrays"]
+array_merge = ["array ...$arrays"]
+array_pop = ["array &$array"]
+array_push = ["array &$array, mixed ...$values"]
+array_reduce = ["array $array, callable $callback, mixed $initial = null"]
+array_search = ["mixed $needle, array $haystack, bool $strict = false"]
+array_slice = ["array $array, int $offset, ?int $length = null, bool $preserve_keys = false"]
+array_splice = ["array &$array, int $offset, ?int $length = null, mixed $replacement = []"]
+count = ["Countable|array $value, int $mode = COUNT_NORMAL"]
+date = ["string $format, ?int $timestamp = null"]
+define = ["string $constant_name, mixed $value"]
+explode = ["string $separator, string $string, int $limit = PHP_INT_MAX"]
+file_get_contents = ["string $filename, bool $use_include_path = false, $context = null, int $offset = 0, ?int $length = null"]
+file_put_contents = ["string $filename, mixed $data, int $flags = 0, $context = null"]
+fopen = ["string $filename, string $mode, bool $use_include_path = false, $context = null"]
+header = ["string $header, bool $replace = true, int $response_code = 0"]
+htmlspecialchars = ["string $string, int $flags = ENT_QUOTES, ?string $encoding = null, bool $double_encode = true"]
+implode = ["string $separator, array $array", "array $array"]
+in_array = ["mixed $needle, array $haystack, bool $strict = false"]
+intval = ["mixed $value, int $base = 10"]
+json_decode = ["string $json, ?bool $associative = null, int $depth = 512, int $flags = 0"]
+json_encode = ["mixed $value, int $flags = 0, int $depth = 512"]
+max = ["mixed $value, mixed ...$values", "array $value_array"]
+min = ["mixed $value, mixed ...$values", "array $value_array"]
+mkdir = ["string $directory, int $permissions = 0777, bool $recursive = false, $context = null"]
+number_format = ["float $num, int $decimals = 0, ?string $decimal_separator = '.', ?string $thousands_separator = ','"]
+password_hash = ["string $password, string|int|null $algo, array $options = []"]
+password_verify = ["string $password, string $hash"]
+preg_match = ["string $pattern, string $subject, array &$matches = null, int $flags = 0, int $offset = 0"]
+preg_replace = ["string|array $pattern, string|array $replacement, string|array $subject, int $limit = -1, int &$count = null"]
+preg_split = ["string $pattern, string $subject, int $limit = -1, int $flags = 0"]
+printf = ["string $format, mixed ...$values"]
+range = ["$start, $end, int|float $step = 1"]
+round = ["int|float $num, int $precision = 0"]
+sprintf = ["string $format, mixed ...$values"]
+str_contains = ["string $haystack, string $needle"]
+str_pad = ["string $string, int $length, string $pad_string = ' ', int $pad_type = STR_PAD_RIGHT"]
+str_repeat = ["string $string, int $times"]
+str_replace = ["array|string $search, array|string $replace, string|array $subject, int &$count = null"]
+str_starts_with = ["string $haystack, string $needle"]
+strlen = ["string $string"]
+strpos = ["string $haystack, string $needle, int $offset = 0"]
+strtolower = ["string $string"]
+strtotime = ["string $datetime, ?int $baseTimestamp = null"]
+strtoupper = ["string $string"]
+substr = ["string $string, int $offset, ?int $length = null"]
+trim = ['string $string, string $characters = " \n\r\t\v\0"']
+usort = ["array &$array, callable $callback"]
+var_dump = ["mixed $value, mixed ...$values"]

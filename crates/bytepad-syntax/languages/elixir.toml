@@ -1,0 +1,30 @@
+id = "elixir"
+name = "Elixir"
+extends = "_hash"
+extensions = "ex exs heex leex"
+filenames = "mix.lock"
+first_line = ['^#!.*\belixir\b']
+case_styles = true
+strings = [
+  { open = '"""', close = '"""', escape = '\', multiline = true, interpolation = [{ open = "#{", close = "}" }] },
+  { open = "'''", close = "'''", escape = '\', multiline = true },
+  { open = '~[a-zA-Z]+"""', close = '"""', pattern = true, multiline = true },
+  { open = '~r/', close = "/", pattern = true, escape = '\', style = "regex" },
+  { open = '~[a-zA-Z]+\(', close = ")", pattern = true, escape = '\' },
+  { open = '~[a-zA-Z]+\[', close = "]", pattern = true, escape = '\' },
+  { open = '~[a-zA-Z]+\{', close = "}", pattern = true, escape = '\' },
+  { open = '~[a-zA-Z]+"', close = '"', pattern = true, escape = '\' },
+  { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "#{", close = "}" }] },
+  { open = "'", close = "'", escape = '\' },
+]
+rules = [{ pattern = '\b[a-z_]\w*[?!]?:(?:\s|$)', style = "label" }, { pattern = '::', style = "operator" }, { pattern = '\B:(?:"[^"]*"|[A-Za-z_][\w@]*[?!]?)', style = "constant" }, { pattern = '@[a-z_]\w*', style = "attribute" }, { pattern = '\?(?:\\.|\S)', style = "character", expression_start = true }]
+fold.pairs = [{ open = "do fn { [", close = "end } ]" }]
+keywords = [
+  { style = "keyword", next = "function", words = "def defp defmacro defmacrop defguard defguardp defdelegate" },
+  { style = "keyword", next = "type", words = "defmodule defprotocol defimpl alias import require use" },
+  { style = "keyword", words = "after and case catch cond defexception defoverridable defstruct do else end fn for if in not or quote raise receive rescue reraise super throw try unless unquote unquote_splicing when with" },
+  { style = "constant", words = "true false nil __MODULE__ __DIR__ __ENV__ __CALLER__ __STACKTRACE__" },
+  { style = "builtin", words = "abs apply assert div elem exit hd inspect is_atom is_binary is_bitstring is_boolean is_float is_function is_integer is_list is_map is_nil is_number is_pid is_tuple length make_ref map_size max min node put_elem refute rem round self send spawn spawn_link tl to_string trunc tuple_size describe test setup" },
+  { style = "type", words = "Agent Access Application Atom Base Date DateTime Ecto Enum Enumerable File Float GenServer IO Integer Kernel Keyword List Logger Map MapSet Module Path Phoenix Process Range Regex Stream String Supervisor System Task Tuple URI" },
+]
+symbols = [{ pattern = '^\s*(?:defmodule|defprotocol|defimpl)\s+([\w.]+)', kind = "class" }, { pattern = '^\s*(?:defp?|defmacrop?|defguardp?|defdelegate)\s+([\w?!]+)' }]

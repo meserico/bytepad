@@ -1,0 +1,8 @@
+id = "thrift"
+name = "Thrift"
+extends = "_clike"
+extensions = "thrift"
+calls = false
+line_comments = "// #"
+keywords = [{ style = "keyword", next = "type", words = "struct union exception enum service extends typedef" }, { style = "keyword", words = "async const cpp_include include namespace oneway optional required throws xsd_all" }, { style = "type", words = "binary bool byte double i16 i32 i64 i8 list map set string uuid void" }, { style = "constant", words = "true false" }]
+symbols = [{ pattern = '^\s*(?:struct|union|exception|enum|service)\s+(\w+)', kind = "class" }]

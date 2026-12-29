@@ -1,0 +1,11 @@
+id = "_clike"
+name = "C-like base"
+calls = true
+member_access = "."
+line_comments = "//"
+operators = "+ - * / % = < > ! & | ^ ~ ? : ; , . ( ) [ ] { }"
+block_comments = [{ open = "/*", close = "*/" }, { open = "/**", close = "*/", style = "doc_comment" }]
+strings = [{ open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\', style = "character" }]
+rules = [{ pattern = '/\*\*/', style = "comment" }]
+auto_close = [{ open = "(", close = ")" }, { open = "[", close = "]" }, { open = "{", close = "}" }, { open = '"', close = '"' }, { open = "'", close = "'" }]
+fold.pairs = [{ open = "{", close = "}" }]

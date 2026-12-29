@@ -1,0 +1,21 @@
+id = "restructuredtext"
+name = "reStructuredText"
+extensions = "rst rest"
+numbers.enabled = false
+rules = [
+  { pattern = '''^(?:={3,}|-{3,}|~{3,}|\^{3,}|"{3,}|\*{3,}|\+{3,}|#{3,}|'{3,}|`{3,})\s*$''', style = "heading" },
+  { pattern = '^(\s*\.\.\s+)([\w:-]+::)(.*)$', styles = ["operator", "keyword", "string"] },
+  { pattern = '^\s*\.\.\s+(?:_[^:]+:|\[[^\]]+\]).*', style = "label" },
+  { pattern = '^\s*\.\.(?:\s.*)?$', style = "comment" },
+  { pattern = '^\s*(:[\w -]+:)(?:\s|$)', styles = ["attribute"], lookahead = true },
+  { pattern = '(:[\w:.-]+:)(`[^`]+`)', styles = ["keyword2", "link"] },
+  { pattern = '``[^`]+(?:`[^`]+)*``', style = "string" },
+  { pattern = '`[^`]+`__?', style = "link" },
+  { pattern = '\b\w+_\b', style = "link" },
+  { pattern = '\*\*[^*\s](?:[^*]*[^*\s])?\*\*', style = "strong" },
+  { pattern = '\*[^*\s](?:[^*]*[^*\s])?\*', style = "emphasis" },
+  { pattern = '^\s*(?:[-*+]|\d+[.)]|#\.)\s', style = "operator" },
+  { pattern = '\|[^|\s]+\|', style = "variable" },
+  { pattern = 'https?://\S+', style = "link" },
+]
+fold.indentation = true

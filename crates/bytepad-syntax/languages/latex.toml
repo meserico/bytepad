@@ -1,0 +1,29 @@
+id = "latex"
+name = "LaTeX"
+extensions = "tex ltx sty cls dtx ins"
+hints = ['^\s*(?:%|\\)']
+line_comments = "%"
+calls = false
+numbers.enabled = false
+operators = "{ } [ ] & ^ _ ~"
+strings = [
+  { open = '$$', close = '$$', escape = '\', multiline = true },
+  { open = '$', close = '$', escape = '\', multiline = true },
+  { open = '\[', close = '\]', multiline = true },
+  { open = '\(', close = '\)', multiline = true },
+]
+block_comments = [{ open = '\begin{comment}', close = '\end{comment}' }]
+rules = [
+  { pattern = '(\\(?:part|chapter|(?:sub){0,2}section|(?:sub)?paragraph)\*?)(?:\[[^\]]*\])?(\{)([^{}]*)', styles = ["keyword", "operator", "heading"] },
+  { pattern = '(\\(?:begin|end))(\{)([^}]*)(\})', styles = ["keyword", "operator", "type", "operator"] },
+  { pattern = '(\\(?:label|ref|eqref|pageref|autoref|cref|cite\w*|input|include|includegraphics|usepackage|documentclass|bibliography|url|href))(?:\[[^\]]*\])?(\{)([^}]*)(\})', styles = ["keyword", "operator", "link", "operator"] },
+  { pattern = '(\\textbf)(\{)([^{}]*)', styles = ["keyword", "operator", "strong"] },
+  { pattern = '(\\(?:emph|textit))(\{)([^{}]*)', styles = ["keyword", "operator", "emphasis"] },
+  { pattern = '\\[A-Za-z@]+\*?', style = "keyword" },
+  { pattern = '\\[^A-Za-z\s()\[\]]', style = "escape" },
+]
+fold.line_open = ['^\s*\\begin\{']
+fold.line_close = ['^\s*\\end\{']
+fold.sections = [{ pattern = '^\s*\\part\b', level = 1 }, { pattern = '^\s*\\chapter\b', level = 2 }, { pattern = '^\s*\\section\b', level = 3 }, { pattern = '^\s*\\subsection\b', level = 4 }, { pattern = '^\s*\\subsubsection\b', level = 5 }]
+keywords = [{ style = "keyword", words = ['\alpha', '\author', '\begin', '\beta', '\bibliography', '\bibliographystyle', '\caption', '\centering', '\chapter', '\cite', '\date', '\delta', '\documentclass', '\emph', '\end', '\footnote', '\frac', '\gamma', '\hline', '\hspace', '\include', '\includegraphics', '\infty', '\input', '\int', '\item', '\label', '\lambda', '\left', '\linewidth', '\maketitle', '\mathbb', '\mathbf', '\mathrm', '\newcommand', '\newpage', '\noindent', '\pageref', '\paragraph', '\partial', '\pi', '\ref', '\renewcommand', '\right', '\section', '\sigma', '\sqrt', '\subsection', '\subsubsection', '\sum', '\tableofcontents', '\text', '\textbf', '\textit', '\texttt', '\textwidth', '\theta', '\times', '\title', '\underline', '\usepackage', '\vspace'] }, { style = "type", words = "abstract align array bmatrix center cases description document enumerate equation figure flushleft flushright frame itemize lstlisting matrix minipage pmatrix quote table tabular tabularx theorem tikzpicture verbatim" }]
+symbols = [{ pattern = '^\s*\\(?:part|chapter|(?:sub){0,2}section)\*?(?:\[[^\]]*\])?\{([^}]*)\}', kind = "heading" }, { pattern = '^\s*\\label\{([^}]*)\}', kind = "other" }]

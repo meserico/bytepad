@@ -1,0 +1,5 @@
+id = "vbscript"
+name = "VBScript"
+extends = "vb"
+extensions = "vbs wsf"
+keywords = [{ style = "builtin", words = "WScript Response Request Server Session Application Execute ExecuteGlobal Eval GetRef LoadPicture RegExp ScriptEngine SetLocale" }]

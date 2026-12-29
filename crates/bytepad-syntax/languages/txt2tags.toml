@@ -1,0 +1,11 @@
+id = "txt2tags"
+name = "txt2tags"
+extensions = "t2t"
+numbers.enabled = false
+line_comments = "%"
+line_comment_position = "line_start"
+block_comments = [{ open = "%%%", close = "%%%", line_start = true }]
+strings = [{ open = '^```\s*$', close = "```", pattern = true, multiline = true }, { open = "``", close = "``" }, { open = '""', close = '""' }]
+rules = [{ pattern = '^\s*(?:=+[^=].*?=+|\++[^+].*?\++)(?:\[[\w-]*\])?\s*$', style = "heading" }, { pattern = '^%!.*', style = "preprocessor" }, { pattern = '\*\*[^*\s](?:.*?[^*\s])?\*\*', style = "strong" }, { pattern = '//[^/\s](?:.*?[^/\s])?//', style = "emphasis" }, { pattern = '__\S(?:.*?\S)?__', style = "inserted" }, { pattern = '--\S(?:.*?\S)?--', style = "deleted" }, { pattern = '\[[^\]]+\]', style = "link" }, { pattern = '(?:https?|ftp)://\S+', style = "link" }, { pattern = '^\s*[-+:]\s', style = "operator" }, { pattern = '%%\w+', style = "variable" }]
+fold.sections = [{ pattern = '^\s*(=+)[^=]', level_from_match = true }]
+symbols = [{ pattern = '^\s*(=+)\s*(.+?)\s*=+(?:\[[\w-]*\])?\s*$', kind = "heading", group = 2, level_group = 1 }]

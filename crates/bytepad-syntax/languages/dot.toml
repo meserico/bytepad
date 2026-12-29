@@ -1,0 +1,11 @@
+id = "dot"
+name = "Graphviz DOT"
+extends = "_clike"
+extensions = "dot gv"
+line_comments = "// #"
+case_sensitive = false
+calls = false
+strings = [{ open = '"', close = '"', escape = '\', multiline = true }, { open = "<<", close = ">>", multiline = true, style = "tag" }]
+rules = [{ pattern = '->|--', style = "operator" }]
+keywords = [{ style = "keyword", words = "digraph edge graph node strict subgraph" }, { style = "attribute", words = "arrowhead arrowsize arrowtail bb bgcolor center class cluster color colorscheme comment compound concentrate constraint dir distortion dpi fillcolor fixedsize fontcolor fontname fontsize headlabel headport height href id image label labelangle labelfontsize labeljust labelloc layout len lhead ltail margin minlen nodesep nojustify ordering orientation overlap pad pack penwidth peripheries pos quantum rank rankdir ranksep ratio regular rotate samehead sep shape shapefile sides size skew splines style taillabel tailport target tooltip url weight width xlabel" }, { style = "constant", words = "true false box circle ellipse diamond record mrecord plaintext point triangle doublecircle filled dashed dotted bold rounded solid invis LR RL TB BT same min max source sink none normal vee" }]
+symbols = [{ pattern = '^\s*(?:strict\s+)?(?:digraph|graph|subgraph)\s+"?(\w+)', kind = "class" }]

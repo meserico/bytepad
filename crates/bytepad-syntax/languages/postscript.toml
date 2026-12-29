@@ -1,0 +1,11 @@
+id = "postscript"
+name = "PostScript"
+extensions = "ps eps"
+first_line = ['^%!PS']
+line_comments = "%"
+operators = "{ } [ ] < >"
+strings = [{ open = "(", close = ")", escape = '\', multiline = true, nested = true }]
+rules = [{ pattern = '^%[%!].*', style = "preprocessor" }, { pattern = '/[^\s(){}\[\]<>/%]*', style = "label" }]
+fold.pairs = [{ open = "{", close = "}" }]
+keywords = [{ style = "keyword", words = "abs add aload arc arcn array ashow astore atan awidthshow begin bind bitshift ceiling charpath clear cleartomark clip closepath concat copy copypage cos count counttomark currentdict currentfile currentpoint curveto cvi cvn cvr cvs cvx def definefont dict div dup end eoclip eofill eq exch exec exit exp fill findfont floor for forall ge get getinterval grestore gsave gt idiv ifelse if image imagemask index initgraphics invertmatrix known kshow le length lineto ln load log loop lt makefont mark matrix mod moveto mul ne neg newpath not or pathbbox pop put putinterval quit rand rcurveto readline repeat restore rlineto rmoveto roll rotate round save scale scalefont selectfont setcmykcolor setdash setfont setgray setlinecap setlinejoin setlinewidth setpagedevice setrgbcolor show showpage sin sqrt stop stopped store string stringwidth stroke sub systemdict transform translate truncate userdict where widthshow xor" }, { style = "constant", words = "true false null StandardEncoding" }]
+symbols = [{ pattern = '^\s*/(\S+)\s*(?:\{|\d*\s*$)' }]

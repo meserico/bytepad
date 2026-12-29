@@ -1,0 +1,17 @@
+id = "diff"
+name = "Diff"
+extensions = "diff patch rej"
+first_line = ['^diff --git ', '^--- \S', '^Index: \S']
+numbers.enabled = false
+auto_close = []
+rules = [
+  { pattern = '^(?:diff|index|Index:|old mode|new mode|deleted file|new file|similarity|rename|copy|Binary|Only in|=====).*', style = "heading" },
+  { pattern = '^(?:---|\+\+\+|\*\*\*)(?: .*|$)', style = "strong" },
+  { pattern = '^(@@.*?@@)(.*)', styles = ["label", "function"] },
+  { pattern = '^\d+(?:,\d+)?[acd]\d+(?:,\d+)?$', style = "label" },
+  { pattern = '^[+>].*', style = "inserted" },
+  { pattern = '^[-<].*', style = "deleted" },
+  { pattern = '^!.*', style = "changed" },
+]
+fold.sections = [{ pattern = '^(?:diff |Index: )', level = 1 }, { pattern = '^@@', level = 2 }]
+symbols = [{ pattern = '^\+\+\+ (?:b/)?(\S+)', kind = "section" }]

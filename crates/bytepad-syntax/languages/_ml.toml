@@ -1,0 +1,8 @@
+id = "_ml"
+name = "ML base"
+calls = false
+member_access = "."
+case_styles = true
+operators = "+ - * / = < > ! & | ^ ~ ? : ; , . ( ) [ ] { } @ $ % # \\"
+strings = [{ open = '"', close = '"', escape = '\', multiline = true }]
+rules = [{ pattern = '''\B'(?:[^'\\]|\\(?:[xuU][0-9a-fA-F]+|\d+|\^.|[A-Z]+|.))\'''', style = "character" }]

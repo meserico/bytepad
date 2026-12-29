@@ -1,0 +1,28 @@
+id = "cpp"
+name = "C++"
+extends = "c"
+extensions = "cpp cxx cc c++ hpp hxx hh h++ ipp tpp inl ixx cppm ino"
+strings = [
+  { open = '\b(?:u8|[uUL])?R"([^()\\\s]{0,16})\(', close = ')$1"', pattern = true, multiline = true },
+  { open = '"', close = '"', escape = '\', inner = [{ pattern = '%[-+ #0]*[\d*]*(?:\.[\d*]+)?(?:hh|h|ll|l|z|j|t|L)?[diouxXeEfFgGaAcspn%]', style = "escape" }] },
+  { open = "'", close = "'", escape = '\', style = "character" },
+]
+rules = [{ pattern = '\[\[[^\]]*\]\]', style = "attribute" }]
+keywords = [
+  { style = "keyword", next = "type", words = "class namespace concept typename struct" },
+  { style = "keyword", words = """
+    and and_eq asm bitand bitor catch compl consteval constinit const_cast co_await co_return co_yield decltype delete dynamic_cast explicit export final friend import module mutable new noexcept not not_eq
+    operator or or_eq override private protected public reinterpret_cast requires static_cast template this throw try typeid using virtual xor xor_eq""" },
+  { style = "type", words = """
+    string wstring string_view u8string u16string u32string vector list deque array map set multimap multiset unordered_map unordered_set unordered_multimap unordered_multiset stack queue priority_queue pair tuple optional variant any span
+    bitset function unique_ptr shared_ptr weak_ptr initializer_list iterator thread jthread mutex shared_mutex recursive_mutex lock_guard unique_lock scoped_lock shared_lock condition_variable atomic future promise async packaged_task
+    chrono duration time_point ostream istream iostream fstream ifstream ofstream stringstream istringstream ostringstream exception runtime_error logic_error invalid_argument out_of_range bad_alloc error_code regex smatch complex valarray path""" },
+  { style = "builtin", words = """
+    std cout cin cerr clog endl make_unique make_shared make_pair make_tuple move forward swap get tie begin end sort stable_sort find find_if count count_if copy copy_if transform accumulate for_each all_of any_of none_of
+    min max clamp minmax reverse unique remove_if lower_bound upper_bound binary_search fill generate iota next prev distance advance to_string stoi stol stoll stof stod stoul getline format print println ranges views visit holds_alternative get_if in_place nullopt""" },
+]
+symbols = [
+  { pattern = '^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct|union|enum(?:\s+class)?)\s+(\w+)[^;()]*$', kind = "class" },
+  { pattern = '^\s*namespace\s+([\w:]+)', kind = "section" },
+  { pattern = '^\s*[A-Za-z_][\w\s*&:<>,~]*?([\w:~]*\w)\s*\([^;]*\)[^;]*\{?\s*$' },
+]

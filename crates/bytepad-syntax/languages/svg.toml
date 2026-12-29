@@ -1,0 +1,9 @@
+id = "svg"
+name = "SVG"
+extends = "xml"
+extensions = "svg"
+embedded = [{ tag = "script", language = "javascript" }, { tag = "style", language = "css" }]
+keywords = [
+  { style = "tag", words = "svg g defs symbol use path rect circle ellipse line polyline polygon text tspan textPath image pattern mask clipPath marker linearGradient radialGradient stop filter feBlend feColorMatrix feComposite feFlood feGaussianBlur feMerge feMergeNode feOffset feTurbulence animate animateMotion animateTransform set foreignObject title desc metadata switch view a script style" },
+  { style = "attribute", words = "viewBox xmlns width height x y x1 x2 y1 y2 cx cy r rx ry d points transform fill fill-opacity fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-opacity opacity class id style offset stop-color stop-opacity gradientUnits gradientTransform patternUnits preserveAspectRatio font-family font-size font-weight text-anchor dominant-baseline clip-path mask filter href attributeName from to dur begin repeatCount values" },
+]

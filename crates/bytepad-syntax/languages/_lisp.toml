@@ -1,0 +1,11 @@
+id = "_lisp"
+name = "Lisp base"
+line_comments = ";"
+word_chars = "-+*/<>=!?.:&%$~^"
+word_starts = "-+*/<>=!?&%$~^"
+operators = "( ) [ ] { } ' ` , @ #"
+block_comments = [{ open = "#|", close = "|#", nested = true }]
+strings = [{ open = '"', close = '"', escape = '\', multiline = true }]
+fold.pairs = [{ open = "( [ {", close = ") ] }" }]
+rules = [{ pattern = '#\\(?:\w+|.)', style = "character" }, { pattern = '#(?:t|f|true|false)\b', style = "constant" }, { pattern = '\B[-+]?\d+(?:[./]\d+)?(?:e[-+]?\d+)?\b', style = "number" }]
+auto_close = [{ open = "(", close = ")" }, { open = "[", close = "]" }, { open = "{", close = "}" }, { open = '"', close = '"' }]

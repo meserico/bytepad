@@ -1,0 +1,32 @@
+id = "swift"
+name = "Swift"
+extends = "_clike"
+extensions = "swift"
+case_styles = true
+doc_comments = "///"
+block_comments = [{ open = "/*", close = "*/", nested = true }, { open = "/**", close = "*/", nested = true, style = "doc_comment" }]
+strings = [
+  { open = '(#+)"""', close = '"""$1', pattern = true, multiline = true },
+  { open = '(#+)"', close = '"$1', pattern = true },
+  { open = '"""', close = '"""', escape = '\', multiline = true, interpolation = [{ open = '\(', close = ")" }] },
+  { open = '"', close = '"', escape = '\', interpolation = [{ open = '\(', close = ")" }] },
+]
+rules = [
+  { pattern = '#(?:if|elseif|else|endif|available|unavailable|selector|keyPath|warning|error|sourceLocation|file|line|function|column|colorLiteral|imageLiteral|Preview)\b', style = "preprocessor" },
+  { pattern = '@[A-Za-z_]\w*', style = "attribute" },
+  { pattern = '\$\d+', style = "variable" },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "func" },
+  { style = "keyword", next = "type", words = "class struct enum protocol extension actor typealias associatedtype" },
+  { style = "keyword", words = """
+    any as async await break case catch continue convenience default defer deinit didSet do dynamic each else fallthrough fileprivate final for get guard if import in indirect infix init inout internal is isolated lazy let macro mutating nonisolated nonmutating open operator optional override postfix
+    precedencegroup prefix private protocol public repeat required rethrows return self set some static subscript super switch throw throws try unowned var weak where while willSet""" },
+  { style = "type", words = "Self Any AnyObject Array Bool Character CGFloat CGPoint CGRect CGSize Codable Color Data Date Decodable Dictionary Double Encodable Equatable Error Float Hashable Identifiable Int Int16 Int32 Int64 Int8 Never ObservableObject Optional Range Result Sendable Sequence Set String Substring Task UInt UInt16 UInt32 UInt64 UInt8 URL UUID View Void" },
+  { style = "constant", words = "true false nil" },
+  { style = "builtin", words = "abs assert assertionFailure debugPrint dump fatalError max min precondition preconditionFailure print readLine sizeof stride swap type withUnsafePointer zip map filter reduce forEach sorted" },
+]
+symbols = [
+  { pattern = '^\s*(?:@?\w+(?:\(\w+\))?\s+)*(?:class|struct|enum|protocol|extension|actor)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:@?\w+(?:\(\w+\))?\s+)*func\s+([^\s(<]+)' },
+]

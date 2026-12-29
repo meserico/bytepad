@@ -1,0 +1,5 @@
+id = "stylus"
+name = "Stylus"
+extends = "scss"
+extensions = "styl"
+fold.indentation = true

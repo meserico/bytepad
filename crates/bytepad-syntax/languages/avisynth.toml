@@ -1,0 +1,17 @@
+id = "avisynth"
+name = "AviSynth"
+extends = "_hash"
+extensions = "avs avsi"
+case_sensitive = false
+block_comments = [{ open = "/*", close = "*/" }, { open = "[*", close = "*]", nested = true }]
+strings = [{ open = '"""', close = '"""', multiline = true }, { open = '"', close = '"' }]
+rules = [{ pattern = '^\s*__END__', style = "preprocessor" }]
+fold.pairs = [{ open = "{", close = "}" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function" },
+  { style = "keyword", words = "global return try catch if else for while" },
+  { style = "type", words = "clip int float string bool val" },
+  { style = "constant", words = "true false yes no last" },
+  { style = "builtin", words = "AddBorders AlignedSplice Animate ApplyRange AssumeFPS AssumeTFF AudioDub AviSource BicubicResize BilinearResize BlankClip Blur BuildPattern ChangeFPS ColorBars ConditionalFilter ConvertFPS ConvertToRGB32 ConvertToYUY2 ConvertToYV12 Crop DeleteFrame DirectShowSource Dissolve DoubleWeave DuplicateFrame FadeIn FadeOut FlipHorizontal FlipVertical GreyScale Import Invert KillAudio Lanczos4Resize LanczosResize Layer Letterbox Levels LoadPlugin Loop Normalize Overlay PointResize ResampleAudio Reverse SelectEven SelectEvery SelectOdd SeparateFields SetMTMode Sharpen Splice Spline36Resize StackHorizontal StackVertical Subtitle Subtract Trim TurnLeft TurnRight Tweak Version Weave Width Height FrameCount FrameRate Default Defined Eval Select String" },
+]
+symbols = [{ pattern = '^\s*function\s+(\w+)' }]

@@ -1,0 +1,8 @@
+id = "cypher"
+name = "Cypher"
+extends = "_sql"
+extensions = "cypher cyp"
+line_comments = "//"
+strings = [{ open = "'", close = "'", escape = '\' }, { open = '"', close = '"', escape = '\' }, { open = "`", close = "`", style = "variable" }]
+rules = [{ pattern = ':[A-Za-z_]\w*', style = "type" }, { pattern = '\$\w+', style = "variable" }]
+keywords = [{ style = "keyword", words = "call contains create delete detach foreach load csv match merge optional order remove return set skip starts ends unwind where with yield xor" }, { style = "builtin", words = "collect count endNode exists head id keys labels last nodes properties relationships reverse shortestPath allShortestPaths size split startNode tail toFloat toInteger toLower toString toUpper type range reduce" }]

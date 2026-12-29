@@ -1,0 +1,9 @@
+id = "tektronix-hex"
+name = "Tektronix HEX"
+extensions = "tek tekhex"
+numbers.enabled = false
+rules = [
+  { pattern = '^(%)([0-9A-Fa-f]{2})([68])([0-9A-Fa-f]{2})(8)([0-9A-Fa-f]{8})([0-9A-Fa-f]*)', styles = ["operator", "number", "keyword", "comment", "number", "label", "string"] },
+  { pattern = '^(%)([0-9A-Fa-f]{2})([368])([0-9A-Fa-f]{2})(\S*)', styles = ["operator", "number", "keyword", "comment", "string"] },
+  { pattern = '^\S.*', style = "error" },
+]

@@ -1,0 +1,17 @@
+id = "sed"
+name = "sed"
+extends = "_hash"
+extensions = "sed"
+first_line = ['^#!.*\bsed\b']
+calls = false
+strings = []
+rules = [
+  { pattern = '\b(s)(/(?:[^/\\]|\\.)*/)((?:[^/\\]|\\.)*/)([gpiIemw0-9]*)', styles = ["keyword", "regex", "string", "keyword"] },
+  { pattern = '\b(s)(\|(?:[^|\\]|\\.)*\|)((?:[^|\\]|\\.)*\|)([gpiIemw0-9]*)', styles = ["keyword", "regex", "string", "keyword"] },
+  { pattern = '\by/(?:[^/\\]|\\.)*/(?:[^/\\]|\\.)*/', style = "regex" },
+  { pattern = '/(?:[^/\\]|\\.)+/I?', style = "regex" },
+  { pattern = '^\s*:\s*\w+', style = "label" },
+  { pattern = '\b([btT])\s+(\w+)', styles = ["keyword", "label"] },
+  { pattern = '\b([aic])\\?\s*(.*)', styles = ["keyword", "string"] },
+]
+keywords = [{ style = "keyword", words = "d D g G h H l n N p P q Q r R w W x z b t T" }]

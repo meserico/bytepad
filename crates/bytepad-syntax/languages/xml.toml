@@ -1,0 +1,8 @@
+id = "xml"
+name = "XML"
+extends = "_markup"
+extensions = "xml xsd xaml rdf rss atom csproj vbproj fsproj vcxproj filters props targets plist wsdl wxs wxl nuspec resx config kml gpx dita ditamap tmx xliff xlf mxml iml ui qrc xul fxml glade storyboard xib manifest"
+filenames = ".classpath .project pom.xml"
+first_line = ['^\x{FEFF}?<\?xml\b']
+rules = [{ pattern = '<!(?:ELEMENT|ATTLIST|ENTITY|NOTATION)\b[^>]*>?', style = "preprocessor" }, { pattern = '<\?[\w-]+[^>]*\?>', style = "preprocessor" }]
+symbols = [{ pattern = '''^\s*<([\w:.-]+)\b[^>]*\b(?:id|name|key|x:Name|android:id)\s*=\s*["']([^"']+)["']''', kind = "other", group = 2 }]

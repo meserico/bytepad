@@ -1,0 +1,7 @@
+id = "sass"
+name = "Sass"
+extends = "scss"
+extensions = "sass"
+fold.indentation = true
+fold.pairs = []
+rules = [{ pattern = '^\s*(=[\w-]+|\+[\w-]+)', style = "function" }]

@@ -1,0 +1,11 @@
+id = "dotenv"
+name = "Environment file"
+extends = "_config"
+extensions = "env"
+filenames = ".env .env.* .envrc"
+line_comments = "#"
+line_comment_position = "after_space"
+strings = [{ open = '"', close = '"', escape = '\', multiline = true, inner = [{ pattern = '\$(?:\{[^}]*\}|\w+)', style = "variable" }] }, { open = "'", close = "'", multiline = true }]
+rules = [{ pattern = '^\s*(export\s+)?([A-Za-z_][\w.]*)\s*=', styles = ["keyword", "attribute"], lookahead = true }, { pattern = '\$(?:\{[^}]*\}|\w+)', style = "variable" }]
+fold.sections = []
+replace = "symbols"

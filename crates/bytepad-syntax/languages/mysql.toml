@@ -1,0 +1,12 @@
+id = "mysql"
+name = "MySQL"
+extends = "_sql"
+extensions = "mysql"
+line_comments = "-- #"
+strings = [{ open = "'", close = "'", escape = '\', doubled = true, multiline = true }, { open = '"', close = '"', escape = '\', multiline = true }, { open = "`", close = "`", style = "variable" }]
+rules = [{ pattern = '@@?\w+', style = "variable" }]
+keywords = [
+  { style = "keyword", words = "algorithm auto_increment binary change charset comment databases definer delayed delimiter div duplicate elseif enclosed engine events explain fields force format fulltext high_priority infile innodb invoker iterate keys kill leave lines load low_priority modify myisam optimize partitions procedure purge regexp require rlike schemas separator show signal spatial sql_calc_found_rows straight_join tables terminated tinyblob use_index variables warnings xor zerofill" },
+  { style = "type", words = "enum fixed geometry int1 int2 int3 int4 int8 longblob longtext mediumblob mediumint mediumtext set tinytext unsigned signed" },
+  { style = "builtin", words = "adddate addtime ascii concat_ws curdate curtime database date_add date_format date_sub datediff day dayname dayofmonth dayofweek elt field find_in_set format found_rows from_unixtime group_concat hex hour if ifnull inet_aton instr json_array json_extract json_object last_insert_id left locate md5 minute month monthname quarter rand replace reverse right second sha1 sha2 sleep str_to_date strcmp sysdate time_format timediff timestampdiff truncate unhex unix_timestamp utc_timestamp uuid version week year" },
+]

@@ -1,0 +1,24 @@
+id = "julia"
+name = "Julia"
+extends = "_hash"
+extensions = "jl"
+first_line = ['^#!.*\bjulia\b']
+case_styles = true
+block_comments = [{ open = "#=", close = "=#", nested = true }]
+strings = [
+  { open = '"""', close = '"""', escape = '\', multiline = true, interpolation = [{ open = "$(", close = ")" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = '\b\w+"', close = '"', pattern = true, escape = '\', style = "regex" },
+  { open = '"', close = '"', escape = '\', multiline = true, interpolation = [{ open = "$(", close = ")" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = "`", close = "`", escape = '\', style = "preprocessor" },
+]
+rules = [{ pattern = '\b([A-Za-z_]\w*!)\(', styles = ["function"], lookahead = true }, { pattern = '''\B'(?:[^'\\]|\\[^']+|\\')\'''', style = "character" }, { pattern = '@[\w.]+', style = "attribute" }, { pattern = '::', style = "operator" }, { pattern = '\B:[A-Za-z_]\w*', style = "constant" }, { pattern = '\b(end)\b\s*[\]:)]', styles = ["constant"], lookahead = true }]
+fold.pairs = [{ open = "function if for while begin let try do module baremodule struct macro quote", close = "end" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function macro" },
+  { style = "keyword", next = "type", words = "struct module baremodule type" },
+  { style = "keyword", words = "abstract begin break catch const continue do else elseif end export finally for global if import in isa let local mutable outer primitive public quote return try using where while" },
+  { style = "constant", words = "true false nothing missing pi Inf NaN im ans" },
+  { style = "type", words = "Any AbstractArray AbstractFloat AbstractString Array BigFloat BigInt Bool Char Complex Dict DataFrame Exception Float16 Float32 Float64 Function IO Int Int16 Int32 Int64 Int8 Integer Matrix NamedTuple Nothing Number Pair Rational Real Regex Set String Symbol Task Tuple UInt UInt8 UInt64 Union Vararg Vector" },
+  { style = "builtin", words = "abs all any append! broadcast ceil collect convert copy count deleteat! display div eachindex eltype enumerate error fill filter findall first floor foldl get getindex haskey include isa isempty iterate join keys last length map mapreduce max maximum min minimum mod ndims ones open parse pop! print println push! rand randn range read reduce rem replace reshape reverse round show similar size sort sort! split sprintf sqrt string sum throw transpose typeof values write zeros zip" },
+]
+symbols = [{ pattern = '^\s*(?:mutable\s+)?(?:struct|module)\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:function|macro)\s+([\w.!]+)' }, { pattern = '^([\w.!]+)\([^=]*\)\s*=[^=]' }]

@@ -1,0 +1,25 @@
+id = "batch"
+name = "Batch"
+extensions = "bat cmd nt btm"
+case_sensitive = false
+line_comments = "rem @rem"
+line_comment_position = "line_start"
+word_chars = "-"
+operators = "= < > & | ( ) @ ^ + * / , ;"
+strings = [{ open = '"', close = '"', inner = [{ pattern = '%%?~?[\w:~$-]+%?|![\w:~-]+!', style = "variable" }] }]
+fold.pairs = [{ open = "(", close = ")" }]
+rules = [
+  { pattern = '^\s*::.*', style = "comment" },
+  { pattern = '^\s*:[^\s:]+', style = "label" },
+  { pattern = '\b(goto|call)\s+(:?[\w.-]+)', styles = ["keyword", "label"] },
+  { pattern = '(@?echo)([.:]| +)([^&|<>%!()"]*)', styles = ["builtin", "default", "string"] },
+  { pattern = '%%~?[\w~$:]*|%~?[a-z$:]*\d|%\*|%[^%\s][^%]*%|![^!\s]+!', style = "variable" },
+  { pattern = '\B/[a-z?][\w:-]*', style = "attribute" },
+  { pattern = '\^.', style = "escape" },
+]
+keywords = [
+  { style = "keyword", words = "call cmdextversion defined do else equ errorlevel exist exit for geq goto gtr if in leq lss neq not nul con prn aux setlocal endlocal shift" },
+  { style = "builtin", words = "append arp assoc attrib bcdedit cacls cd certutil chcp chdir chkdsk choice clip cls cmd color comp compact copy cscript curl date del dir diskpart doskey driverquery echo erase explorer expand fc find findstr format ftp ftype hostname icacls ipconfig label md mkdir mklink mode more move msiexec net netsh netstat path pause ping popd powershell print prompt pushd rd reg regedit regsvr32 ren rename replace rmdir robocopy route rundll32 sc schtasks set setx shutdown sort start subst systeminfo takeown tar taskkill tasklist time timeout title tracert tree type ver verify vol wmic where whoami xcopy" },
+  { style = "constant", words = "on off enabledelayedexpansion disabledelayedexpansion enableextensions disableextensions" },
+]
+symbols = [{ pattern = '^\s*:([^\s:]+)', kind = "section" }]

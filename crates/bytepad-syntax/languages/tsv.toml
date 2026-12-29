@@ -1,0 +1,6 @@
+id = "tsv"
+name = "TSV"
+extends = "csv"
+extensions = "tsv"
+rules = [{ pattern = '([^\t]*\t?)([^\t]*\t?)([^\t]*\t?)([^\t]*\t?)([^\t]*\t?)([^\t]*\t?)', styles = ["type", "string", "keyword", "number", "function", "variable"] }]
+replace = "rules"

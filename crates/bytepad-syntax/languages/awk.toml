@@ -1,0 +1,14 @@
+id = "awk"
+name = "AWK"
+extends = "_hash"
+extensions = "awk gawk mawk nawk"
+first_line = ['^#!.*\b[gmn]?awk\b']
+strings = [{ open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '/(?:[^/\\\s]|\\.)(?:[^/\\]|\\.)*/', style = "regex", expression_start = true }, { pattern = '\$(?:\d+|\w+)', style = "variable" }]
+keywords = [
+  { style = "keyword", next = "function", words = "function func" },
+  { style = "keyword", words = "BEGIN END BEGINFILE ENDFILE break case continue default delete do else exit for getline if in next nextfile print printf return switch while" },
+  { style = "variable", words = "ARGC ARGV CONVFMT ENVIRON FILENAME FNR FS NF NR OFMT OFS ORS RLENGTH RS RSTART RT SUBSEP IGNORECASE" },
+  { style = "builtin", words = "asort asorti atan2 close cos exp fflush gensub gsub index int length log match rand sin split sprintf sqrt srand strftime strtonum sub substr system systime tolower toupper" },
+]
+symbols = [{ pattern = '^\s*func(?:tion)?\s+(\w+)' }]

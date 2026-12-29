@@ -1,0 +1,48 @@
+id = "css"
+name = "CSS"
+extensions = "css wxss qss"
+first_line = ['^@charset\b']
+word_chars = "-"
+member_access = "."
+operators = ": ; , > + ~ * = | ( ) [ ] { } ! / &"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\' }]
+fold.pairs = [{ open = "{", close = "}" }]
+calls = true
+numbers.prefixes = ""
+rules = [
+  { pattern = '@[\w-]+', style = "preprocessor" },
+  { pattern = '--[\w-]+', style = "variable" },
+  { pattern = '#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b', style = "number" },
+  { pattern = '#-?[A-Za-z_][\w-]*', style = "label" },
+  { pattern = '\.-?[A-Za-z_][\w-]*', style = "type" },
+  { pattern = '(::?(?:active|after|any-link|backdrop|before|checked|default|disabled|empty|enabled|file-selector-button|first-child|first-letter|first-line|first-of-type|focus|focus-visible|focus-within|fullscreen|has|host|hover|in-range|indeterminate|invalid|is|last-child|last-of-type|link|marker|not|nth-child|nth-last-child|nth-of-type|only-child|optional|placeholder|read-only|required|root|selection|slotted|target|valid|visited|where))\b(?:[^;]*\{|[^;]*,\s*$|\s*$)', styles = ["keyword2"], lookahead = true },
+  { pattern = '!\s*important\b', style = "keyword" },
+  { pattern = '[-+]?(?:\d+\.?\d*|\.\d+)(?:%|[a-zA-Z]+)?', style = "number" },
+  { pattern = '''\burl(\(\s*[^"')\s][^)]*\))''', styles = ["string"], style = "function" },
+]
+keywords = [
+  { style = "attribute", words = """
+    accent-color align-content align-items align-self all animation animation-delay animation-direction animation-duration animation-fill-mode animation-iteration-count animation-name animation-play-state animation-timing-function appearance aspect-ratio backdrop-filter backface-visibility background background-attachment background-blend-mode
+    background-clip background-color background-image background-origin background-position background-repeat background-size block-size border border-block border-bottom border-bottom-color border-bottom-left-radius border-bottom-right-radius border-bottom-style border-bottom-width border-collapse border-color border-image border-image-slice border-inline
+    border-left border-left-color border-left-style border-left-width border-radius border-right border-right-color border-right-style border-right-width border-spacing border-style border-top border-top-color border-top-left-radius border-top-right-radius border-top-style border-top-width border-width bottom box-decoration-break box-shadow box-sizing
+    break-after break-before break-inside caption-side caret-color clear clip clip-path color color-scheme column-count column-fill column-gap column-rule column-span column-width columns contain container container-name container-type content content-visibility counter-increment counter-reset cursor direction display empty-cells fill filter flex flex-basis
+    flex-direction flex-flow flex-grow flex-shrink flex-wrap float font font-display font-family font-feature-settings font-kerning font-size font-size-adjust font-stretch font-style font-variant font-variant-numeric font-variation-settings font-weight gap grid grid-area grid-auto-columns grid-auto-flow grid-auto-rows grid-column grid-column-end grid-column-gap
+    grid-column-start grid-gap grid-row grid-row-end grid-row-gap grid-row-start grid-template grid-template-areas grid-template-columns grid-template-rows height hyphens image-rendering inline-size inset inset-block inset-inline isolation justify-content justify-items justify-self left letter-spacing line-break line-clamp line-height list-style list-style-image
+    list-style-position list-style-type margin margin-block margin-bottom margin-inline margin-left margin-right margin-top mask mask-image mask-position mask-repeat mask-size max-block-size max-height max-inline-size max-width min-block-size min-height min-inline-size min-width mix-blend-mode object-fit object-position offset opacity order orphans outline
+    outline-color outline-offset outline-style outline-width overflow overflow-anchor overflow-wrap overflow-x overflow-y overscroll-behavior padding padding-block padding-bottom padding-inline padding-left padding-right padding-top page-break-after page-break-before page-break-inside perspective perspective-origin place-content place-items place-self
+    pointer-events position quotes resize right rotate row-gap scale scroll-behavior scroll-margin scroll-padding scroll-snap-align scroll-snap-type scrollbar-color scrollbar-gutter scrollbar-width shape-outside src stroke stroke-width tab-size table-layout text-align text-align-last text-combine-upright text-decoration text-decoration-color
+    text-decoration-line text-decoration-style text-decoration-thickness text-emphasis text-indent text-overflow text-rendering text-shadow text-transform text-underline-offset text-wrap top touch-action transform transform-origin transform-style transition transition-delay transition-duration transition-property transition-timing-function translate unicode-bidi
+    unicode-range user-select vertical-align view-transition-name visibility white-space widows width will-change word-break word-spacing word-wrap writing-mode z-index zoom""" },
+  { style = "tag", words = "a abbr address article aside audio b blockquote body button canvas caption cite code dd details dialog div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hr html i iframe img input kbd label legend li link main mark nav ol optgroup option p picture pre section select span strong sub summary sup svg table tbody td textarea tfoot th thead time tr u ul video" },
+  { style = "constant", words = """
+    absolute auto baseline block bold bolder both border-box break-word capitalize center circle clip collapse column column-reverse contain content-box cover currentColor dashed default disc dotted double ease ease-in ease-in-out ease-out ellipsis end fixed flex-end flex-start forwards grab hidden inherit initial inline inline-block inline-flex inline-grid
+    inside italic justify landscape large lighter linear lowercase max-content medium min-content monospace move no-repeat none normal not-allowed nowrap oblique outside pointer portrait pre-line pre-wrap relative repeat repeat-x repeat-y revert ridge row row-reverse sans-serif scroll serif small smaller solid space-around space-between space-evenly square
+    start static sticky stretch system-ui text thin thick transparent underline unset uppercase visible wait wrap x-large x-small aqua black blue brown coral crimson cyan darkblue darkgray darkgreen darkred fuchsia gold gray green grey indigo ivory khaki lavender lightblue lightgray lightgreen lime magenta maroon navy olive orange orchid pink plum purple
+    rebeccapurple red salmon silver skyblue tan teal tomato turquoise violet white yellow and not only screen print from to""" },
+  { style = "builtin", words = "attr blur brightness calc clamp color-mix conic-gradient contrast counter cubic-bezier drop-shadow env fit-content format grayscale hsl hsla hwb lab lch light-dark linear-gradient local max min minmax oklab oklch opacity polygon radial-gradient repeat repeating-linear-gradient rgb rgba rotateX rotateY rotateZ saturate scaleX scaleY sepia skew steps translateX translateY translateZ translate3d url var" },
+]
+symbols = [
+  { pattern = '^\s*@(?:media|keyframes|supports|container|layer)\b\s*([^{]*)', kind = "section" },
+  { pattern = '^\s*([.#\w\[*:&][^{};]*?)\s*\{', kind = "class" },
+]

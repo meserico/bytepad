@@ -1,0 +1,15 @@
+id = "purebasic"
+name = "PureBasic"
+extends = "_basic"
+extensions = "pb pbi"
+line_comments = ";"
+strings = [{ open = '~"', close = '"', escape = '\' }, { open = '"', close = '"' }, { open = "'", close = "'", style = "character" }]
+numbers.prefixes = "$ %"
+rules = [{ pattern = '#\w+\$?', style = "constant" }, { pattern = '^\s*!.*', style = "preprocessor" }, { pattern = '^\s*(Procedure(?:C|DLL|CDLL)?)(?:\.\w+)?\s+(\w+)', styles = ["keyword", "function"] }]
+fold.line_open = ['^\s*(?:Procedure\w*|Structure|Enumeration|Interface|Module|DeclareModule|Macro|DataSection|If|Else|ElseIf|For|ForEach|While|Repeat|Select|With|Import|CompilerIf|CompilerSelect)\b', '^\s*;\{']
+fold.line_close = ['^\s*(?:End(?:Procedure|Structure|Enumeration|Interface|Module|DeclareModule|Macro|DataSection|If|Select|With|Import)|Else|ElseIf|Next|Wend|Until|ForEver|CompilerEndIf|CompilerEndSelect)\b', '^\s*;\}']
+keywords = [
+  { style = "keyword", words = "Align And Array As Break CallDebugger Case CompilerCase CompilerDefault CompilerElse CompilerElseIf CompilerEndIf CompilerEndSelect CompilerError CompilerIf CompilerSelect Continue Data DataSection Debug Declare DeclareC DeclareDLL DeclareModule Default Define Dim DisableASM DisableDebugger DisableExplicit Else ElseIf EnableASM EnableDebugger EnableExplicit End EndDataSection EndDeclareModule EndEnumeration EndIf EndImport EndInterface EndMacro EndModule EndProcedure EndSelect EndStructure EndWith Enumeration Extends FakeReturn For ForEach ForEver Global Gosub Goto If Import ImportC IncludeBinary IncludeFile IncludePath Interface List Macro Map Module NewList NewMap Next Not Or Procedure ProcedureC ProcedureDLL ProcedureReturn Protected Prototype ReDim Read Repeat Restore Return Runtime Select Shared Static Step Structure Swap Threaded To UndefineMacro Until UnuseModule UseModule Wend While With XIncludeFile XOr" },
+  { style = "builtin", words = "AddElement AddGadgetItem Asc Bin ButtonGadget Chr ClearList CloseFile CloseWindow CountString CreateFile CreateImage Delay DeleteElement Eof EventGadget FileSize FindString FirstElement FormatDate Hex InitSprite InputRequester Left Len ListSize LoadImage MessageRequester Mid NextElement OpenConsole OpenFile OpenWindow PeekS Print PrintN Random ReadFile ReadString ReplaceString Right RunProgram SetGadgetText Str StrF StringGadget StringField Trim UCase Val WaitWindowEvent WriteString WriteStringN" },
+]
+symbols = [{ pattern = '^\s*Procedure(?:C|DLL|CDLL)?(?:\.\w+)?\s+(\w+)' }, { pattern = '^\s*(?:Structure|Interface|Module)\s+(\w+)', kind = "class" }]

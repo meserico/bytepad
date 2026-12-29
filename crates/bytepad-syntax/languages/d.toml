@@ -1,0 +1,21 @@
+id = "d"
+name = "D"
+extends = "_clike"
+extensions = "d di"
+case_styles = true
+hints = ['^\s*(?:module|import|//|/\*|/\+)']
+doc_comments = "///"
+block_comments = [{ open = "/*", close = "*/" }, { open = "/**", close = "*/", style = "doc_comment" }, { open = "/+", close = "+/", nested = true }]
+strings = [{ open = "`", close = "`", multiline = true }, { open = 'r"', close = '"', multiline = true }, { open = 'q{', close = "}", nested = true, multiline = true }, { open = '"', close = '"', escape = '\', multiline = true }, { open = "'", close = "'", escape = '\', style = "character" }]
+rules = [{ pattern = '@\w+', style = "attribute" }, { pattern = '^#!.*', style = "comment" }]
+keywords = [
+  { style = "keyword", next = "type", words = "class struct interface union enum new template" },
+  { style = "keyword", words = "abstract alias align asm assert auto body break case cast catch const continue debug default delegate delete deprecated do else export extern final finally for foreach foreach_reverse function goto if immutable import in inout invariant is lazy macro mixin module nothrow out override package pragma private protected public pure ref return scope shared static super switch synchronized this throw try typeid typeof unittest version while with __FILE__ __LINE__ __gshared __traits" },
+  { style = "type", words = "bool byte cdouble cfloat char creal dchar double dstring float idouble ifloat int ireal long ptrdiff_t real short size_t string ubyte uint ulong ushort void wchar wstring Object Exception Error Throwable" },
+  { style = "constant", words = "true false null" },
+  { style = "builtin", words = "writeln write writefln writef readln format to map filter reduce each iota std core" },
+]
+symbols = [
+  { pattern = '^\s*(?:\w+\s+)*(?:class|struct|interface|union|enum|template)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*[A-Za-z_][\w\s*!()\[\]]*?\b(\w+)\s*\([^;]*$' },
+]

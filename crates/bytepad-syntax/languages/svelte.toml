@@ -1,0 +1,7 @@
+id = "svelte"
+name = "Svelte"
+extends = "html"
+extensions = "svelte"
+embedded = [
+  { open = '\{(?:[#/:@][a-z]+)?', close = "}", language = "javascript", balanced = true, style = "operator" },
+]

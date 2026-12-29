@@ -1,0 +1,4 @@
+id = "sqlite"
+name = "SQLite"
+extends = "_sql"
+keywords = [{ style = "keyword", words = "abort autoincrement attach conflict detach fail glob indexed isnull notnull pragma query raise reindex temp vacuum" }, { style = "builtin", words = "changes date datetime glob group_concat hex ifnull instr json_each json_extract julianday last_insert_rowid printf quote random randomblob replace strftime total typeof unicode zeroblob" }]

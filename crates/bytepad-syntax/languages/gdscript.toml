@@ -1,0 +1,18 @@
+id = "gdscript"
+name = "GDScript"
+extends = "_hash"
+extensions = "gd"
+case_styles = true
+fold.indentation = true
+fold.pairs = []
+strings = [{ open = '"""', close = '"""', escape = '\', multiline = true }, { open = "'''", close = "'''", escape = '\', multiline = true }, { open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\' }]
+rules = [{ pattern = '@\w+', style = "attribute" }, { pattern = '\$(?:"[^"]*"|[\w/%]+)', style = "variable" }, { pattern = '&"[^"]*"', style = "constant" }]
+keywords = [
+  { style = "keyword", next = "function", words = "func signal" },
+  { style = "keyword", next = "type", words = "class class_name extends enum" },
+  { style = "keyword", words = "and as assert await break breakpoint const continue elif else export for if in is master match namespace not onready or pass preload puppet remote return self set get setget static super tool trait var when while yield" },
+  { style = "type", words = "bool int float void String StringName NodePath Vector2 Vector2i Vector3 Vector3i Vector4 Rect2 Transform2D Transform3D Basis Quaternion Plane AABB Color RID Object Callable Signal Dictionary Array PackedByteArray PackedStringArray Variant Node Node2D Node3D Control Resource RefCounted Sprite2D Area2D CharacterBody2D CharacterBody3D RigidBody2D Timer Camera2D Camera3D" },
+  { style = "constant", words = "true false null PI TAU INF NAN" },
+  { style = "builtin", words = "abs ceil clamp cos deg_to_rad floor get_node instance_from_id is_instance_valid lerp load max min move_toward print print_debug printerr push_error push_warning rad_to_deg randf randi randf_range randi_range range round sign sin snapped sqrt str queue_free _ready _process _physics_process _input _init emit connect" },
+]
+symbols = [{ pattern = '^\s*class(?:_name)?\s+(\w+)', kind = "class" }, { pattern = '^\s*(?:static\s+)?func\s+(\w+)' }]

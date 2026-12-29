@@ -1,0 +1,17 @@
+id = "inno"
+name = "Inno Setup"
+extends = "_config"
+extensions = "iss isl"
+case_sensitive = false
+line_comments = "; //"
+strings = [{ open = '"', close = '"', doubled = true, inner = [{ pattern = '\{[^}]*\}', style = "variable" }] }, { open = "'", close = "'", doubled = true }]
+rules = [{ pattern = '^\s*#\w+', style = "preprocessor" }, { pattern = '\{[a-z#][^}]*\}', style = "variable" }, { pattern = '\b(\w+):', styles = ["attribute"], lookahead = true }]
+fold.pairs = [{ open = "begin case try", close = "end" }]
+keywords = [
+  { style = "keyword", next = "function", words = "procedure function" },
+  { style = "keyword", words = "and begin case const do else end except finally for if not of or repeat then to try until var while with" },
+  { style = "attribute", words = "AppId AppName AppPublisher AppPublisherURL AppVerName AppVersion ArchitecturesAllowed ArchitecturesInstallIn64BitMode Compression DefaultDirName DefaultGroupName DisableDirPage DisableProgramGroupPage LicenseFile OutputBaseFilename OutputDir PrivilegesRequired SetupIconFile SolidCompression SourceDir UninstallDisplayIcon WizardStyle Name Source DestDir DestName Filename Parameters WorkingDir Flags Tasks Components Check Description GroupDescription MessagesFile Root Subkey ValueType ValueName ValueData StatusMsg Types" },
+  { style = "constant", words = "true false yes no ignoreversion recursesubdirs createallsubdirs unchecked nowait postinstall skipifsilent uninsdeletekey admin lowest lzma lzma2 zip modern classic HKLM HKCU HKCR HKLM64" },
+  { style = "type", words = "boolean integer string cardinal TObject TWizardPage" },
+]
+symbols = [{ pattern = '^\s*(?:procedure|function)\s+(\w+)' }]

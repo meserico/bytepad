@@ -1,0 +1,9 @@
+id = "just"
+name = "Just"
+extends = "bash"
+extensions = "just justfile"
+filenames = "justfile .justfile"
+first_line = ['^#!.*\bjust\b']
+rules = [{ pattern = '^(@?[A-Za-z_][\w-]*)(?:\s+[^:=]*)?:(?:[^=]|$)', styles = ["function"], lookahead = true }, { pattern = '^([A-Za-z_][\w-]*)\s*:=', styles = ["variable"], lookahead = true }, { pattern = '\{\{.*?\}\}', style = "variable" }, { pattern = '^\[[^\]]*\]', style = "attribute" }]
+keywords = [{ style = "keyword", words = "alias export import mod set" }, { style = "builtin", words = "arch os os_family env_var env_var_or_default justfile justfile_directory invocation_directory parent_directory uuid" }]
+symbols = [{ pattern = '^@?([A-Za-z_][\w-]*)(?:\s+[^:=]*)?:(?:[^=]|$)' }]

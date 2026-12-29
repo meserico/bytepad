@@ -1,0 +1,10 @@
+id = "llvm"
+name = "LLVM IR"
+extensions = "ll"
+line_comments = ";"
+operators = "= , * ( ) [ ] { } < >"
+strings = [{ open = 'c"', close = '"' }, { open = '"', close = '"' }]
+rules = [{ pattern = '%[\w.$-]+|%"[^"]*"', style = "variable" }, { pattern = '@[\w.$-]+|@"[^"]*"', style = "function" }, { pattern = '[!#][\w.]+', style = "attribute" }, { pattern = '\bi\d+\b', style = "type" }, { pattern = '^[\w.$-]+:', style = "label" }]
+fold.pairs = [{ open = "{", close = "}" }]
+keywords = [{ style = "keyword", words = "add addrspacecast alloca and ashr atomicrmw attributes bitcast br call callbr catchpad catchret catchswitch cmpxchg constant datalayout declare define extractelement extractvalue fadd fcmp fdiv fence fmul fneg fpext fptosi fptoui fptrunc freeze frem fsub getelementptr global icmp indirectbr insertelement insertvalue inttoptr invoke landingpad load lshr mul or phi ptrtoint resume ret sdiv select sext shl shufflevector sitofp source_filename srem store sub switch target triple trunc type udiv uitofp unreachable urem va_arg xor zext" }, { style = "keyword2", words = "acquire align alwaysinline any appending atomic ccc comdat common dso_local eq exact external fastcc hidden immarg inbounds internal linkonce_odr local_unnamed_addr monotonic ne noalias nocapture noinline nonnull noundef nounwind nsw nuw oeq ogt olt one personality private readnone readonly release returned section seq_cst sge sgt signext sle slt tail thread_local to uge ugt ule ult unnamed_addr uwtable volatile weak writeonly zeroext" }, { style = "type", words = "double float half label metadata opaque ptr token void x" }, { style = "constant", words = "true false null undef poison none zeroinitializer" }]
+symbols = [{ pattern = '^define\b[^@]*@([\w.$-]+)' }]

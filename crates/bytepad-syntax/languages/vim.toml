@@ -1,0 +1,16 @@
+id = "vim"
+name = "Vim script"
+extensions = "vim vimrc nvim"
+filenames = ".vimrc _vimrc .gvimrc .ideavimrc"
+calls = true
+word_chars = "#:"
+line_comment_position = "line_start"
+line_comments = '"'
+operators = "+ - * / = < > ! & | ? . , ( ) [ ] { } % ~"
+strings = [{ open = "'", close = "'", doubled = true }]
+rules = [{ pattern = '^\s*".*', style = "comment" }, { pattern = '"(?:[^"\\]|\\.)*"', style = "string" }, { pattern = '\s("[^"]*)$', styles = ["comment"] }, { pattern = '&(?:[gl]:)?\w+', style = "variable" }, { pattern = '\b[abglstvw]:[\w#]+', style = "variable" }, { pattern = '<[A-Za-z][\w-]*>', style = "constant" }]
+fold.pairs = []
+fold.line_open = ['^\s*(?:function|if|for|while|try|def|augroup\s+(?:[^E\s]|E[^N]))', '^\s*(?:else|elseif|catch|finally)\b']
+fold.line_close = ['^\s*(?:endfunction|endfunc|endf|endif|endfor|endwhile|endtry|enddef|augroup\s+END)\b', '^\s*(?:else|elseif|catch|finally)\b']
+keywords = [{ style = "keyword", words = "abort augroup autocmd break call catch command const continue def delfunction dict echo echoerr echom echomsg else elseif enddef endfor endfunc endfunction endif endtry endwhile execute finally finish for func function if in lcd let lockvar normal range return runtime set setlocal silent source syntax throw try unlet vim9script while" }, { style = "keyword2", words = "abbreviate bnext bprevious buffer cabbrev cmap cnoremap colorscheme edit filetype highlight hi imap inoremap leader map match nmap nnoremap noremap nunmap omap onoremap plug redraw split tabnew tnoremap unmap vmap vnoremap vsplit wincmd xmap xnoremap" }, { style = "builtin", words = "add append bufname bufnr col copy count cursor empty escape eval exists expand extend filereadable filter fnamemodify function get getbufvar getcwd getline getreg glob has has_key index input insert isdirectory items join json_decode json_encode keys len line map match matchstr max min mode nr2char printf readfile remove repeat reverse search setline setreg shellescape sort split strftime stridx string strlen substitute synIDattr system tolower toupper trim type values virtcol visualmode winnr writefile" }, { style = "attribute", words = "autoindent background clipboard cursorline encoding expandtab hidden hlsearch ignorecase incsearch laststatus mouse nocompatible noswapfile nowrap number relativenumber ruler scrolloff shiftwidth showcmd showmatch smartcase smartindent softtabstop splitbelow splitright tabstop termguicolors undofile updatetime wildmenu wrap" }]
+symbols = [{ pattern = '^\s*(?:function|def)!?\s+([\w:#.<>]+)' }]

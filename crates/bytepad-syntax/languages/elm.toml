@@ -1,0 +1,7 @@
+id = "elm"
+name = "Elm"
+extends = "haskell"
+extensions = "elm"
+rules = [{ pattern = '^([a-z]\w*)\s*:', styles = ["function"], lookahead = true }]
+keywords = [{ style = "keyword", words = "alias port exposing effect" }, { style = "type", words = "Array Cmd Color Dict Html List Msg Model Never Program Result Sub Task" }, { style = "constant", words = "Ok Err" }, { style = "builtin", words = "Debug Browser text div button toString identity always never" }]
+symbols = [{ pattern = '^type\s+(?:alias\s+)?(\w+)', kind = "class" }]

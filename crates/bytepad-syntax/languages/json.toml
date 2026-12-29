@@ -1,0 +1,10 @@
+id = "json"
+name = "JSON"
+extensions = "json webmanifest geojson topojson ipynb har jsonl ndjson avsc"
+filenames = ".prettierrc .eslintrc .babelrc composer.lock .swcrc"
+operators = "{ } [ ] : ,"
+fold.pairs = [{ open = "{ [", close = "} ]" }]
+strings = [{ open = '"', close = '"', escape = '\' }]
+keywords = [{ style = "constant", words = "true false null" }]
+rules = [{ pattern = '("(?:[^"\\]|\\.)*")\s*:', styles = ["attribute"], lookahead = true }]
+symbols = [{ pattern = '^\s{1,4}"([^"]+)"\s*:\s*[\[{]', kind = "section" }]

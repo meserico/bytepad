@@ -1,0 +1,11 @@
+id = "tsql"
+name = "T-SQL"
+extends = "_sql"
+extensions = "tsql"
+strings = [{ open = "N'", close = "'", doubled = true, multiline = true }, { open = "'", close = "'", doubled = true, multiline = true }, { open = "[", close = "]", style = "variable" }, { open = '"', close = '"', doubled = true, style = "variable" }]
+rules = [{ pattern = '@@\w+', style = "builtin" }, { pattern = '@\w+', style = "variable" }, { pattern = '\B##?\w+', style = "variable" }, { pattern = '\bbegin\s+(?:tran|transaction)\b', style = "keyword" }]
+keywords = [
+  { style = "keyword", words = "apply backup bulk catch checkpoint clustered contains cross disable enable encryption freetext holdlock identity_insert inserted kill merge nocount nocheck nolock nonclustered openquery openrowset option output pivot print proc raiserror reconfigure rowcount rowlock save schemabinding statistics throw tran try unpivot updlock waitfor xact_abort" },
+  { style = "type", words = "datetime2 datetimeoffset geography geometry hierarchyid image ntext rowversion smalldatetime smallmoney sql_variant sysname uniqueidentifier" },
+  { style = "builtin", words = "charindex checksum choose datalength dateadd datediff datename datepart day db_id db_name error_message error_number format getdate getutcdate iif isdate isnull isnumeric json_query json_value left len month newid newsequentialid object_id openjson parsename patindex quotename replicate reverse scope_identity space str string_agg string_split stuff sysdatetime sysutcdatetime try_cast try_convert year" },
+]

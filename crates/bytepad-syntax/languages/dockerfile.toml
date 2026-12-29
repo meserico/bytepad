@@ -1,0 +1,10 @@
+id = "dockerfile"
+name = "Dockerfile"
+extends = "bash"
+extensions = "dockerfile containerfile"
+filenames = "dockerfile dockerfile.* containerfile"
+first_line = ['^#\s*syntax=docker/']
+case_sensitive = false
+rules = [{ pattern = '^#\s*(?:syntax|escape|check)=.*', style = "preprocessor" }, { pattern = '^\s*(from)\s+(?:--\S+\s+)?(\S+)(?:\s+(as)\s+(\S+))?', styles = ["keyword", "string", "keyword", "label"] }, { pattern = '^\s*(?:onbuild\s+)?(?:add|arg|cmd|copy|entrypoint|env|expose|healthcheck|label|maintainer|onbuild|run|shell|stopsignal|user|volume|workdir)\b', style = "keyword" }]
+keywords = [{ style = "keyword", words = "ADD ARG AS CMD COPY ENTRYPOINT ENV EXPOSE FROM HEALTHCHECK LABEL MAINTAINER ONBUILD RUN SHELL STOPSIGNAL USER VOLUME WORKDIR" }]
+symbols = [{ pattern = '^\s*from\s+(\S+(?:\s+as\s+\S+)?)', kind = "section" }]

@@ -1,0 +1,6 @@
+id = "emacs-lisp"
+name = "Emacs Lisp"
+extends = "lisp"
+extensions = "el emacs"
+filenames = ".emacs"
+keywords = [{ style = "keyword", next = "function", words = "defalias defsubst define-minor-mode define-derived-mode cl-defun cl-defmacro cl-defmethod" }, { style = "keyword", next = "variable", words = "defcustom defface defgroup" }, { style = "keyword", words = "condition-case dolist if-let interactive pcase provide require save-excursion save-restriction when-let while with-current-buffer with-eval-after-load use-package" }, { style = "builtin", words = "add-hook add-to-list buffer-name buffer-string concat current-buffer define-key forward-char forward-line goto-char insert kbd mapconcat message point point-max point-min re-search-forward setq-default global-set-key" }]

@@ -1,0 +1,14 @@
+id = "prolog"
+name = "Prolog"
+extends = "_hash"
+extensions = "pro pl prolog plg"
+first_line = ['^#!.*\bswipl\b']
+hints = ['^\s*(?::-|%)']
+line_comments = "%"
+member_access = ""
+operators = "+ - * / = < > : ; , . ( ) [ ] { } | \\ ^ ! ?"
+block_comments = [{ open = "/*", close = "*/" }]
+strings = [{ open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\', doubled = true, style = "constant" }, { open = "`", close = "`", escape = '\' }]
+rules = [{ pattern = "\\b0'(?:\\\\.|.)", style = "character" }, { pattern = '\b[A-Z_]\w*', style = "variable" }, { pattern = ':-|-->|\?-', style = "keyword" }]
+keywords = [{ style = "keyword", words = "is mod rem xor dynamic discontiguous module use_module initialization multifile table ensure_loaded" }, { style = "constant", words = "true false fail" }, { style = "builtin", words = "abolish append arg assert asserta assertz atom atom_chars atom_codes atom_concat atom_length atom_number atomic bagof between call catch char_code clause compare compound copy_term findall flatten forall format functor get_char ground halt integer last length list_to_set listing maplist member memberchk msort nb_getval nb_setval nl nonvar nth0 nth1 number number_codes once op print put_char read retract retractall reverse select setof sort sort string_chars string_concat sub_atom sum_list tab throw var write writeln write_canonical writeq" }]
+symbols = [{ pattern = '^([a-z]\w*)\s*(?:\(.*\)\s*)?(?::-|-->)' }]

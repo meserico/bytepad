@@ -1,0 +1,28 @@
+id = "scala"
+name = "Scala"
+extends = "_clike"
+extensions = "scala sc sbt"
+case_styles = true
+block_comments = [{ open = "/*", close = "*/", nested = true }, { open = "/**", close = "*/", style = "doc_comment" }]
+strings = [
+  { open = '\b(?:s|f|raw|\w+)"""', close = '"""', pattern = true, multiline = true, interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = '\b(?:s|f|raw|\w+)"', close = '"', pattern = true, escape = '\', interpolation = [{ open = "${", close = "}" }], inner = [{ pattern = '\$[A-Za-z_]\w*', style = "variable" }] },
+  { open = '"""', close = '"""', multiline = true },
+  { open = '"', close = '"', escape = '\' },
+]
+rules = [
+  { pattern = '''('(?:[^'\\]|\\u[0-9a-fA-F]{4}|\\.)')''', style = "character" },
+  { pattern = '@[A-Za-z_]\w*', style = "attribute" },
+]
+keywords = [
+  { style = "keyword", next = "function", words = "def" },
+  { style = "keyword", next = "type", words = "class object trait type extends with new enum" },
+  { style = "keyword", words = "abstract case catch derives do else end export extension final finally for forSome given if implicit import infix inline lazy match opaque open override package private protected return sealed super then this throw transparent try using val var while yield" },
+  { style = "type", words = "Any AnyRef AnyVal Array BigDecimal BigInt Boolean Byte Char Double Either Float Function Future Int Iterable Iterator Left List Long Map Nothing Option Ordering Right Seq Set Short Some String StringBuilder Stream Try Success Failure Tuple Unit Vector" },
+  { style = "constant", words = "true false null None Nil" },
+  { style = "builtin", words = "println print require assert assume implicitly summon identity locally" },
+]
+symbols = [
+  { pattern = '^\s*(?:[a-z]+\s+)*(?:class|object|trait|enum)\s+(\w+)', kind = "class" },
+  { pattern = '^\s*(?:[a-z]+(?:\[\w+\])?\s+)*def\s+([^\s(\[:=]+)' },
+]

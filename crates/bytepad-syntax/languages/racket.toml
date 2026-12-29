@@ -1,0 +1,8 @@
+id = "racket"
+name = "Racket"
+extends = "scheme"
+extensions = "rkt rktl rktd scrbl"
+first_line = ['^#lang\s+']
+block_comments = [{ open = "#|", close = "|#", nested = true }]
+rules = [{ pattern = '^#lang\s+.*', style = "preprocessor" }, { pattern = '#:[\w-]+', style = "attribute" }, { pattern = '#(?:rx|px)"(?:[^"\\]|\\.)*"', style = "regex" }]
+keywords = [{ style = "keyword", words = "all-defined-out class class* contract-out define/contract define/match define/private define/public except-in for for* for/fold for/hash for/list for/sum for/vector inherit init interface let/cc local match match-define match-lambda module module+ new only-in override prefix-in provide require send struct super-new struct-out this with-handlers λ" }, { style = "builtin", words = "add1 sub1 build-list curry displayln empty empty? eprintf first format hash hash-ref hash-set hash-set! in-list in-range make-hash printf raise raise-argument-error range rest second string-join string-split third void" }]

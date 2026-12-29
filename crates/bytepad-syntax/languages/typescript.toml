@@ -1,0 +1,12 @@
+id = "typescript"
+name = "TypeScript"
+extends = "javascript"
+extensions = "ts mts cts"
+keywords = [
+  { style = "keyword", next = "type", words = "interface enum type namespace implements" },
+  { style = "keyword", words = "abstract accessor asserts declare infer is keyof module out override private protected public readonly satisfies unique global" },
+  { style = "type", words = "any bigint boolean never number object string symbol unknown Awaited ConstructorParameters Exclude Extract InstanceType NonNullable Omit Parameters Partial Pick Readonly ReadonlyArray Record Required ReturnType" },
+]
+symbols = [
+  { pattern = '^\s*(?:export\s+)?(?:declare\s+)?(?:const\s+)?(?:interface|enum|namespace|type)\s+([\w$]+)', kind = "class" },
+]

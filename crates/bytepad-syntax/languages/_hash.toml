@@ -1,0 +1,9 @@
+id = "_hash"
+name = "Script base"
+calls = true
+member_access = "."
+line_comments = "#"
+operators = "+ - * / % = < > ! & | ^ ~ ? : ; , . ( ) [ ] { } @"
+strings = [{ open = '"', close = '"', escape = '\' }, { open = "'", close = "'", escape = '\' }]
+auto_close = [{ open = "(", close = ")" }, { open = "[", close = "]" }, { open = "{", close = "}" }, { open = '"', close = '"' }, { open = "'", close = "'" }]
+fold.pairs = [{ open = "{ [ (", close = "} ] )" }]

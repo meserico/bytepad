@@ -1,0 +1,17 @@
+id = "haskell"
+name = "Haskell"
+extends = "_ml"
+extensions = "hs lhs hsc hs-boot"
+fold.indentation = true
+line_comments = "--"
+block_comments = [{ open = "{-", close = "-}", nested = true }]
+strings = [{ open = '"', close = '"', escape = '\' }]
+rules = [{ pattern = '\{-#.*?#-\}', style = "preprocessor" }, { pattern = '^#\w+.*', style = "preprocessor" }, { pattern = '''^([a-z_][\w']*)\s*::''', styles = ["function"], lookahead = true }, { pattern = '`[^`\s]+`', style = "operator" }]
+word_chars = "'"
+keywords = [
+  { style = "keyword", words = "as case class data default deriving do else family forall foreign hiding if import in infix infixl infixr instance let mdo module newtype of pattern proc qualified rec role stock anyclass then type via where" },
+  { style = "type", words = "Bool Char Double Either Float Functor Applicative Monad Foldable Traversable IO Int Integer Map Maybe Monoid Ord Eq Show Read Enum Bounded Num Ordering Rational Semigroup Set String Text Word" },
+  { style = "constant", words = "True False Nothing Just Left Right LT GT EQ otherwise undefined" },
+  { style = "builtin", words = "abs all and any break ceiling concat concatMap const curry div drop dropWhile either elem error even filter flip floor fmap foldl foldr foldl' forM forM_ fromIntegral fst gcd getContents getLine head id init interact iterate last lcm length lines lookup map mapM mapM_ max maybe maximum mconcat mempty min minimum mod negate not notElem null odd or print product pure putStr putStrLn quot read readFile rem repeat replicate return reverse round scanl seq sequence show snd span splitAt sqrt subtract succ sum tail take takeWhile traverse truncate uncurry unless unlines until unwords unzip when words writeFile zip zipWith" },
+]
+symbols = [{ pattern = '^(?:data|newtype|type|class|instance)\s+(.+?)\s*(?:=|where|$)', kind = "class" }, { pattern = '''^([a-z_][\w']*)\s*::''' }]

@@ -1,0 +1,12 @@
+id = "less"
+name = "Less"
+extends = "css"
+extensions = "less"
+line_comments = "//"
+rules = [
+  { pattern = '@\{[\w-]+\}', style = "escape" },
+  { pattern = '@(?:media|import|keyframes|supports|charset|font-face|namespace|page|layer|container|plugin)\b', style = "preprocessor" },
+  { pattern = '@@?[\w-]+', style = "variable" },
+  { pattern = '&(?:[\w-]+)?', style = "keyword2" },
+]
+keywords = [{ style = "builtin", words = "darken lighten fade fadein fadeout spin mix saturate desaturate percentage unit e escape when and iscolor isnumber isstring extract length" }]

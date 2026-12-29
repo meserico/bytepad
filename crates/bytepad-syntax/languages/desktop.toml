@@ -1,0 +1,5 @@
+id = "desktop"
+name = "Desktop entry"
+extends = "_config"
+extensions = "desktop directory"
+keywords = [{ style = "constant", words = "true false Application Link Directory" }, { style = "attribute", words = "Type Name GenericName Comment Icon Exec TryExec Path Terminal Actions MimeType Categories Keywords StartupNotify StartupWMClass NoDisplay Hidden OnlyShowIn NotShowIn URL Version" }]
