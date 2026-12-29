@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key><string>BytePad</string>
-  <key>CFBundleIdentifier</key><string>io.github.meserico.bytepad</string>
+  <key>CFBundleIdentifier</key><string>com.meserico.bytepad</string>
   <key>CFBundleExecutable</key><string>bytepad</string>
   <key>CFBundleIconFile</key><string>BytePad</string>
   <key>CFBundlePackageType</key><string>APPL</string>

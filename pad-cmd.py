@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -8,20 +9,21 @@ import re
 import shutil
 import subprocess
 import sys
-import tarfile
 import time
-import zipfile
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "Cargo.toml"
-TARGET = ROOT / "target"
+TARGET = Path(os.environ.get("PAD_TARGET", ROOT / "target"))
 ARTIFACTS = ROOT / "artifacts"
 PACKAGING = ROOT / "packaging"
 PLUGINS = ROOT / "plugins"
 
 APP_NAME = "BytePad"
 EXECUTABLE = "bytepad"
+APP_ID = "com.meserico.bytepad"
+REPOSITORY = "meserico/bytepad"
 WASM_TARGET = "wasm32-unknown-unknown"
 RELEASE_WORKFLOW = "release.yml"
 CHECKSUMS = "SHA256SUMS"
@@ -31,11 +33,13 @@ ARCHITECTURES = {
     "macos": {"arm64": "aarch64-apple-darwin", "x86_64": "x86_64-apple-darwin"},
     "windows": {"x86_64": "x86_64-pc-windows-msvc", "arm64": "aarch64-pc-windows-msvc"},
 }
-PACKAGE_SUFFIXES = {"linux": ".tar.gz", "macos": ".dmg", "windows": ".zip"}
-RELEASE_PACKAGES = (("linux", "x86_64"), ("macos", "arm64"), ("macos", "x86_64"), ("windows", "x86_64"))
+PACKAGE_SUFFIXES = {"macos": ".dmg", "windows": "-setup.exe"}
+RELEASE_PACKAGES = (("linux", "x86_64"), ("linux", "aarch64"), ("macos", "arm64"), ("macos", "x86_64"), ("windows", "x86_64"))
 
 
 def package_name(version, system, architecture):
+    if system == "linux":
+        return f"{APP_NAME}-{version}-{architecture}.AppImage"
     return f"{APP_NAME}-{version}-{system}-{architecture}{PACKAGE_SUFFIXES[system]}"
 
 
@@ -79,11 +83,11 @@ class Shell:
     def __init__(self, console):
         self.console = console
 
-    def run(self, command, capture=False, environment=None):
+    def run(self, command, capture=False, environment=None, cwd=ROOT):
         command = [str(part) for part in command]
         self.console.info(f"$ {' '.join(command)}")
         self.require(command[0])
-        result = subprocess.run(command, cwd=ROOT, text=True, capture_output=capture,
+        result = subprocess.run(command, cwd=cwd, text=True, capture_output=capture,
                                 env={**os.environ, **(environment or {})})
         if result.returncode != 0:
             if capture:
@@ -233,26 +237,36 @@ class Packager:
             shutil.copy(source, licenses)
 
     def package_linux(self, binary, version, staging, package):
-        shutil.copy2(binary, staging / EXECUTABLE)
-        for name in ("bytepad.desktop", "bytepad.svg", "install.sh"):
-            shutil.copy2(PACKAGING / "linux" / name, staging)
-        self.documents(staging)
-        with tarfile.open(package, "w:gz") as archive:
-            archive.add(staging, arcname=APP_NAME, filter=self.anonymous)
-
-    @staticmethod
-    def anonymous(entry):
-        entry.uid = entry.gid = 0
-        entry.uname = entry.gname = "root"
-        entry.mode = 0o755 if entry.isdir() or entry.mode & 0o100 else 0o644
-        return entry
+        AppImage(self.shell, self.console).build(binary, version, staging, package)
 
     def package_windows(self, binary, version, staging, package):
         shutil.copy2(binary, staging / f"{APP_NAME}.exe")
         self.documents(staging)
-        with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
-            for path in sorted(staging.rglob("*")):
-                archive.write(path, path.relative_to(staging.parent))
+        self.installer(version, staging, package)
+
+    def installer(self, version, files, package):
+        found = shutil.which("makensis") or Path(os.environ.get("ProgramFiles(x86)", "")) / "NSIS" / "makensis.exe"
+        if not Path(found).is_file():
+            self.console.fail("makensis is not installed: run 'choco install nsis'")
+        self.shell.run([found, "-V2", "-INPUTCHARSET", "UTF8", f"-DVERSION={version}", f"-DNUMERIC={version.split('-')[0]}",
+                        f"-DSRCDIR={files}", f"-DOUTFILE={package}", f"-DICON={PACKAGING / 'icon.ico'}",
+                        PACKAGING / "windows" / "bytepad.nsi"])
+
+    def test_installer(self, package):
+        folder = Path(os.environ["ProgramFiles"]) / APP_NAME
+        if folder.exists():
+            self.console.fail(f"{folder} exists: uninstall {APP_NAME} first")
+        program = folder / f"{APP_NAME}.exe"
+        self.shell.run([package, "/S"])
+        self.shell.run([program, "--version"])
+        self.shell.run([folder / "Uninstall.exe", "/S"])
+        for _ in range(30):
+            if not folder.exists():
+                break
+            time.sleep(1)
+        if folder.exists():
+            self.console.fail(f"{folder} was not removed")
+        self.console.info("installed, started and uninstalled")
 
     def package_macos(self, binary, version, staging, package):
         contents = staging / f"{APP_NAME}.app" / "Contents"
@@ -284,6 +298,140 @@ class Packager:
                 lines.append(f"{hashlib.file_digest(handle, 'sha256').hexdigest()}  {path.name}\n")
         (ARTIFACTS / CHECKSUMS).write_text("".join(lines), encoding="utf-8", newline="\n")
         self.console.info("".join(lines).strip().replace("\n", "\n    "))
+
+
+class AppImage:
+    SOURCES = PACKAGING / "linux"
+    TOOL = "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-{arch}.AppImage"
+    TOOL_SHA256 = {
+        "x86_64": "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0",
+        "aarch64": "f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158",
+    }
+    RUNTIME_LIBRARIES = ("libXcursor.so.1", "libXi.so.6", "libXrandr.so.2",
+                         "libXrender.so.1", "libwayland-cursor.so.0", "libwayland-egl.so.1")
+    KEYBOARD_LIBRARIES = ("libxkbcommon.so.0", "libxkbcommon-x11.so.0")
+    SYSTEM_LIBRARIES = re.compile(
+        r"^(ld-linux.*|lib(c|m|dl|rt|pthread|resolv|util|stdc\+\+|gcc_s|GL|EGL|GLX|GLdispatch|OpenGL|drm|gbm|X11|X11-xcb|xcb"
+        r"|wayland-client|fontconfig|freetype|harfbuzz|expat|uuid|z))\.so")
+    APP_RUN = f"""#!/bin/sh
+here="$(dirname "$(readlink -f "$0")")"
+found=$(PATH="$PATH:/sbin:/usr/sbin" ldconfig -p 2>/dev/null | grep -E '64' | grep -oE 'libxkbcommon(-x11)?\\.so\\.0' | sort -u | wc -l)
+if [ "$found" -ne 2 ]; then
+    export BYTEPAD_HOST_LIBRARY_PATH="${{LD_LIBRARY_PATH:-}}"
+    export LD_LIBRARY_PATH="$here/usr/lib/keyboard${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"
+fi
+exec "$here/usr/bin/{EXECUTABLE}" "$@"
+"""
+
+    def __init__(self, shell, console):
+        self.shell = shell
+        self.console = console
+
+    @staticmethod
+    def install(source, target, mode=0o644):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        target.chmod(mode)
+
+    def find_library(self, name):
+        listing = self.shell.run([shutil.which("ldconfig") or "/sbin/ldconfig", "-p"], capture=True)
+        wanted = {"x86_64": "x86-64", "aarch64": "AArch64"}[platform.machine()]
+        for line in listing.splitlines():
+            fields = line.split()
+            if fields and fields[0] == name and wanted in line:
+                return Path(fields[-1]).resolve()
+        self.console.fail(f"{name} is not installed on this machine")
+
+    def bundle_libraries(self, names, folder):
+        def needed(path):
+            return self.shell.run(["patchelf", "--print-needed", path], capture=True).split()
+
+        queue = list(names)
+        while queue:
+            name = queue.pop()
+            target = folder / name
+            if self.SYSTEM_LIBRARIES.match(name) or target.exists():
+                continue
+            self.install(self.find_library(name), target)
+            self.shell.run(["patchelf", "--set-rpath", "$ORIGIN", target])
+            queue += needed(target)
+
+    def tool(self, architecture):
+        path = TARGET / f"appimagetool-1.9.1-{architecture}"
+        if not path.exists():
+            self.console.info("Downloading appimagetool")
+            with urllib.request.urlopen(self.TOOL.format(arch=architecture)) as response:
+                path.write_bytes(response.read())
+        if hashlib.sha256(path.read_bytes()).hexdigest() != self.TOOL_SHA256[architecture]:
+            path.unlink()
+            self.console.fail("appimagetool has an unexpected checksum")
+        path.chmod(0o755)
+        return path
+
+    def build(self, binary, version, app, package):
+        architecture = platform.machine()
+        share = app / "usr" / "share"
+        program = app / "usr" / "bin" / EXECUTABLE
+        self.install(binary, program, 0o755)
+        self.bundle_libraries(self.RUNTIME_LIBRARIES, app / "usr" / "lib")
+        self.bundle_libraries(self.KEYBOARD_LIBRARIES, app / "usr" / "lib" / "keyboard")
+        self.shell.run(["patchelf", "--set-rpath", "$ORIGIN/../lib", program])
+        desktop = self.SOURCES / f"{APP_ID}.desktop"
+        for target in (app, share / "applications"):
+            self.install(desktop, target / desktop.name)
+        metainfo = share / "metainfo" / f"{APP_ID}.appdata.xml"
+        metainfo.parent.mkdir(parents=True)
+        text = (self.SOURCES / f"{APP_ID}.metainfo.xml").read_text(encoding="utf-8")
+        text = text.replace("@VERSION@", version).replace("@DATE@", datetime.date.today().isoformat())
+        metainfo.write_text(text, encoding="utf-8")
+        icons = share / "icons" / "hicolor"
+        for icon in sorted((self.SOURCES / "icons").glob("*.png")):
+            self.install(icon, icons / f"{icon.stem}x{icon.stem}" / "apps" / f"{APP_ID}.png")
+        self.install(self.SOURCES / f"{APP_ID}.svg", icons / "scalable" / "apps" / f"{APP_ID}.svg")
+        for name in (f"{APP_ID}.png", ".DirIcon"):
+            self.install(self.SOURCES / "icons" / "256.png", app / name)
+        for source in (ROOT / "crates" / "bytepad" / "assets" / "fonts").glob("*.txt"):
+            self.install(source, share / "doc" / EXECUTABLE / source.name)
+        (app / "AppRun").write_text(self.APP_RUN, encoding="utf-8")
+        (app / "AppRun").chmod(0o755)
+        self.shell.run(["desktop-file-validate", desktop])
+        self.shell.run(["appstreamcli", "validate", "--no-net", metainfo])
+        owner, name = REPOSITORY.split("/")
+        update = f"gh-releases-zsync|{owner}|{name}|latest|{APP_NAME}-*-{architecture}.AppImage.zsync"
+        self.shell.require("zsyncmake")
+        self.shell.run([self.tool(architecture), "--no-appstream", "-u", update, app, package], cwd=ARTIFACTS,
+                       environment={"ARCH": architecture, "APPIMAGE_EXTRACT_AND_RUN": "1"})
+        if not package.with_name(f"{package.name}.zsync").is_file():
+            self.console.fail(f"{package.name}.zsync was not written")
+
+
+class Container:
+    def __init__(self, shell, console):
+        self.shell = shell
+        self.console = console
+        self.engine = next((name for name in ("podman", "docker") if shutil.which(name)), None)
+
+    def run(self, purpose, options, command):
+        if self.engine is None:
+            self.console.fail("podman or docker is needed")
+        image = f"{EXECUTABLE}-{purpose}"
+        recipe = PACKAGING / "linux" / f"{purpose}.Containerfile"
+        self.console.step(f"Preparing the {purpose} container")
+        self.shell.run([self.engine, "build", "-q", "-t", image, "-f", recipe, PACKAGING / "linux"])
+        user = ["--user", f"{os.getuid()}:{os.getgid()}"] if self.engine == "docker" else []
+        self.shell.run([self.engine, "run", "--rm", "--security-opt", "label=disable", *user, *options, image, *command])
+
+    def package(self):
+        cache = TARGET / "container"
+        (cache / "registry").mkdir(parents=True, exist_ok=True)
+        self.run("build", ["-v", f"{ROOT}:{ROOT}", "-w", ROOT, "-v", f"{cache / 'registry'}:/cargo/registry",
+                           "-e", f"PAD_TARGET={cache}", "-e", f"CARGO_TARGET_DIR={cache}"],
+                 ["python3", ROOT / "pad-cmd.py", "package", "--native"])
+
+    def smoke_test(self, package):
+        self.run("test", ["--network", "none", "-v", f"{package}:/app.AppImage:ro", "-v", f"{ARTIFACTS}:/out",
+                          "-v", f"{PACKAGING / 'linux' / 'smoke-test.sh'}:/smoke-test.sh:ro"], ["bash", "/smoke-test.sh"])
+        self.console.info("artifacts/smoke-test.png shows the window")
 
 
 class Git:
@@ -346,6 +494,7 @@ class GitHubRelease:
             self.console.fail(f"release {tag} is already public: {release['url']}")
         assets = {asset["name"]: asset["size"] for asset in release["assets"]}
         expected = [package_name(version, *package) for package in RELEASE_PACKAGES] + [CHECKSUMS]
+        expected += [f"{name}.zsync" for name in expected if name.endswith(".AppImage")]
         missing = [name for name in expected if name not in assets]
         if missing:
             self.console.fail(f"the draft release misses {', '.join(missing)}")
@@ -399,6 +548,9 @@ class PadCommand:
                                "(GitHub then builds the packages and drafts the release)")
         package = commands.add_parser("package", help="build the package for this system")
         package.add_argument("--arch", help="architecture (default: this machine)")
+        package.add_argument("--native", action="store_true",
+                             help="on Linux, build on this system instead of in the Ubuntu 22.04 container")
+        commands.add_parser("smoke-test", help="try the built package: AppImage in a container without network, or a silent Windows installation")
         commands.add_parser("checksums", help=f"write {CHECKSUMS} for the built packages")
         release = commands.add_parser("release", help="wait for the packages of the current version and publish the drafted release")
         release.add_argument("--notes", dest="notes_file", help="release notes file (default: generated from commits)")
@@ -411,7 +563,7 @@ class PadCommand:
         if arguments.command is None:
             return self.menu()
         self.console.automatic = getattr(arguments, "force", False)
-        return getattr(self, f"command_{arguments.command}")(arguments)
+        return getattr(self, f"command_{arguments.command.replace('-', '_')}")(arguments)
 
     def menu(self):
         print(f"{APP_NAME} {self.version.current()}")
@@ -420,13 +572,20 @@ class PadCommand:
             ("Build, debug", self.cargo.build),
             ("Build, release", lambda: self.cargo.build(release=True)),
             ("Lint and test", self.check),
-            ("Package for this system", lambda: self.packager.build(self.version.current())),
+            ("Package for this system", lambda: self.package(None, False)),
             ("Change the version", self.interactive_bump),
             ("Publish the drafted GitHub release", lambda: self.release.publish(self.version.current(), None, False)),
             ("Free disk space", lambda: self.cargo.clean(False)),
             ("Quit", lambda: None),
         ]
         actions[self.console.choose("Choice", [label for label, _ in actions])][1]()
+
+    def package(self, architecture, native):
+        if self.packager.system != "linux" or native:
+            return self.packager.build(self.version.current(), architecture)
+        if architecture not in (None, self.packager.native_architecture()):
+            self.console.fail("an AppImage is built on a machine of its own architecture")
+        Container(self.shell, self.console).package()
 
     def check(self):
         self.cargo.lint()
@@ -486,7 +645,18 @@ class PadCommand:
         self.apply_version(arguments.explicit or self.version.bumped(arguments.part), arguments.git, arguments.push)
 
     def command_package(self, arguments):
-        self.packager.build(self.version.current(), arguments.arch)
+        self.package(arguments.arch, arguments.native)
+
+    def command_smoke_test(self, arguments):
+        package = ARTIFACTS / package_name(self.version.current(), self.packager.system, self.packager.native_architecture())
+        if not package.is_file():
+            self.console.fail(f"{package.relative_to(ROOT)} is missing: build it with 'pad-cmd.py package'")
+        if self.packager.system == "linux":
+            Container(self.shell, self.console).smoke_test(package)
+        elif self.packager.system == "windows":
+            self.packager.test_installer(package)
+        else:
+            self.console.fail("there is no smoke test for this system")
 
     def command_checksums(self, arguments):
         self.packager.checksums()

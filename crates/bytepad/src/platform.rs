@@ -117,3 +117,25 @@ mod tests {
         assert_eq!(quote("$(id)"), "'$(id)'");
     }
 }
+
+pub fn executable() -> std::io::Result<std::path::PathBuf> {
+    match std::env::var_os("APPIMAGE") {
+        Some(image) if cfg!(target_os = "linux") => Ok(image.into()),
+        _ => std::env::current_exe(),
+    }
+}
+
+pub fn restore_library_path() {
+    let Some(original) = std::env::var_os("BYTEPAD_HOST_LIBRARY_PATH") else {
+        return;
+    };
+    // SAFETY: called first in `main`, before any other thread exists.
+    unsafe {
+        std::env::remove_var("BYTEPAD_HOST_LIBRARY_PATH");
+        if original.is_empty() {
+            std::env::remove_var("LD_LIBRARY_PATH");
+        } else {
+            std::env::set_var("LD_LIBRARY_PATH", original);
+        }
+    }
+}

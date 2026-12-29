@@ -32,7 +32,15 @@ On Windows use `python pad-cmd.py`.
 
 ## Packages and releases
 
-`./pad-cmd.py package` builds the package for the current system: a `.tar.gz` with an install script on Linux, a `.dmg` on macOS, a portable `.zip` on Windows.
+`./pad-cmd.py package` builds the package for the current system, and `./pad-cmd.py smoke-test` tries it.
+
+| System | Package | Needs |
+| --- | --- | --- |
+| Linux x86_64 and aarch64 | AppImage with its `.zsync` file, for systems with glibc 2.35 or later | podman or docker |
+| Windows x64 | Installer | NSIS (`choco install nsis`) |
+| macOS Apple silicon and Intel | `.dmg` | Xcode command line tools |
+
+On Linux make the AppImage executable and open it: `chmod +x BytePad-*.AppImage`.
 
 ```sh
 ./pad-cmd.py bump minor --push   # new version, commit, tag and push

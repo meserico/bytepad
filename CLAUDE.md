@@ -40,6 +40,7 @@ Builds, tests, packages and releases always go through `pad-cmd.py`, locally and
 ./pad-cmd.py check
 ./pad-cmd.py plugin text-tools
 ./pad-cmd.py package
+./pad-cmd.py smoke-test
 ./pad-cmd.py clean [--all]
 ```
 

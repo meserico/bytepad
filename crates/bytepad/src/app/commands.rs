@@ -1007,7 +1007,7 @@ impl App {
             return;
         };
         let id = open.doc.id();
-        let started = std::env::current_exe()
+        let started = crate::platform::executable()
             .and_then(|exe| std::process::Command::new(exe).arg("--new-window").arg(path).spawn());
         match started {
             Ok(_) if close => self.remove_document(id),

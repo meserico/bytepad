@@ -18,6 +18,7 @@ use eframe::egui::{ViewportBuilder, vec2};
 use settings::{Paths, Settings};
 
 fn main() -> eframe::Result {
+    platform::restore_library_path();
     bytepad_i18n::select_system();
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let arguments = cli::parse(raw.clone());
@@ -47,7 +48,7 @@ fn main() -> eframe::Result {
         viewport: ui::window::viewport(
             ViewportBuilder::default()
                 .with_title("BytePad")
-                .with_app_id("bytepad")
+                .with_app_id("com.meserico.bytepad")
                 .with_icon(ui::logo::icon())
                 .with_inner_size(vec2(1180.0, 760.0))
                 .with_min_inner_size(vec2(520.0, 340.0)),

@@ -37,6 +37,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-22.04, arch: x86_64 }
+          - { os: ubuntu-22.04-arm, arch: aarch64 }
           - { os: windows-latest, arch: x86_64 }
           - { os: macos-latest, arch: arm64 }
           - { os: macos-latest, arch: x86_64 }
@@ -47,11 +48,21 @@ jobs:
         with:
           python-version: "3.13"
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends patchelf desktop-file-utils appstream zsync file \
+            libxkbcommon-dev libwayland-dev libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libxrender1 libwayland-cursor0 libwayland-egl1
+      - if: runner.os == 'Windows'
+        run: choco install nsis -y --no-progress
       - run: rustup toolchain install stable --profile minimal -t wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
       - if: "!(runner.os == 'macOS' && matrix.arch == 'x86_64')"
         run: python pad-cmd.py test
-      - run: python pad-cmd.py package --arch ${{ matrix.arch }}
+      - run: python pad-cmd.py package --native --arch ${{ matrix.arch }}
+      - if: runner.os != 'macOS'
+        run: python pad-cmd.py smoke-test
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ runner.os }}-${{ matrix.arch }}

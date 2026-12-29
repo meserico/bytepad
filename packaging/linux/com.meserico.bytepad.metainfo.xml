@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.meserico.bytepad</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>BytePad</name>
+  <summary>Fast text and source code editor</summary>
+  <developer id="com.meserico">
+    <name>meserico</name>
+  </developer>
+  <description>
+    <p>BytePad is a fast, lightweight text and source code editor for Linux, Windows and macOS.</p>
+    <ul>
+      <li>Syntax highlighting, folding and completion for more than 180 languages, plus your own</li>
+      <li>Several cursors, column editing, macros and powerful search in files</li>
+      <li>Sandboxed plugins that work on every system</li>
+      <li>Interface in 38 languages, with light and dark themes</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.meserico.bytepad.desktop</launchable>
+  <url type="homepage">https://github.com/meserico/bytepad</url>
+  <url type="bugtracker">https://github.com/meserico/bytepad/issues</url>
+  <categories>
+    <category>Utility</category>
+    <category>TextEditor</category>
+  </categories>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Editing source code</caption>
+      <image>https://raw.githubusercontent.com/meserico/bytepad/main/docs/screenshots/main.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
