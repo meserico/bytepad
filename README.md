@@ -58,10 +58,6 @@ On Linux make the AppImage executable and open it: `chmod +x BytePad-*.AppImage`
 
 The `vX.Y.Z` tag makes GitHub Actions (`.github/workflows/release.yml`) test and build every package, write their checksums and draft a release. Nothing is public until `release` confirms it.
 
-The workflow signs the macOS packages with the Developer ID certificate and has Apple notarize them. It reads the organization secrets `APPLE_CERTIFICATE_P12`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID` and `APPLE_BYTEPAD_PASSWORD`, and fails without them. On a Mac, `package` does the same when the keychain has the certificate and `APPLE_ID` and `APPLE_PASSWORD` are set; otherwise the app is signed for that Mac only. `BYTEPAD_TEAM_ID` chooses among several certificates.
-
-The Windows installer is not signed: the first start asks for a confirmation.
-
 ## Known limits
 
 - Interface text in Arabic, Hebrew and Persian reads correctly, but the window layout is not mirrored and the editor area shows right-to-left words in logical order.
