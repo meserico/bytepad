@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -199,6 +200,65 @@ class Cargo:
         self.console.info(f"{megabytes(max(0, shutil.disk_usage(ROOT).free - before))} freed")
 
 
+class AppleSigning:
+    IDENTITY = re.compile(r'"(Developer ID Application: [^"]+ \(([A-Z0-9]{10})\))"')
+    AD_HOC = "-"
+
+    def __init__(self, shell, console):
+        self.shell = shell
+        self.console = console
+        self.required = os.environ.get("CI") == "true"
+        self.identity, self.team = self.find_identity()
+
+    def find_identity(self):
+        listing = self.shell.run(["security", "find-identity", "-v", "-p", "codesigning"], capture=True)
+        found = sorted(set(self.IDENTITY.findall(listing)))
+        wanted = os.environ.get("BYTEPAD_TEAM_ID")
+        if wanted:
+            found = [entry for entry in found if entry[1] == wanted]
+        if len(found) > 1:
+            self.console.fail("several Developer ID certificates in the keychain: choose one with BYTEPAD_TEAM_ID")
+        if found:
+            return found[0]
+        if self.required or wanted:
+            self.console.fail("no Developer ID Application certificate in the keychain")
+        self.console.info("no Developer ID certificate: the app is signed for this Mac only")
+        return self.AD_HOC, None
+
+    def sign_app(self, app):
+        timestamp = "--timestamp" if self.team else "--timestamp=none"
+        self.shell.run(["codesign", "--force", timestamp, "--options", "runtime", "--sign", self.identity, app])
+        self.shell.run(["codesign", "--verify", "--deep", "--strict", app])
+
+    def finish(self, package):
+        if self.team is None:
+            return
+        self.shell.run(["codesign", "--force", "--timestamp", "--sign", self.identity, package])
+        account, password = os.environ.get("APPLE_ID"), os.environ.get("APPLE_PASSWORD")
+        if account and password:
+            self.notarize(package, ["--apple-id", account, "--password", password, "--team-id", self.team])
+        elif self.required:
+            self.console.fail("APPLE_ID or APPLE_PASSWORD is empty")
+        else:
+            self.console.info("APPLE_ID and APPLE_PASSWORD are not set: the package is not notarized")
+
+    def notarize(self, package, credentials):
+        self.console.step(f"Notarizing {package.name}")
+        result = self.notary("submit", package, "--wait", "--timeout", "45m", "--output-format", "json", *credentials)
+        try:
+            answer = json.loads(result.stdout)
+        except json.JSONDecodeError:
+            self.console.fail(f"notarytool failed: {(result.stderr or result.stdout).strip()}")
+        if answer.get("status") != "Accepted":
+            details = self.notary("log", answer["id"], *credentials).stdout if "id" in answer else ""
+            self.console.fail(f"notarization {answer.get('status', 'failed')}: {answer.get('message', '')}\n{details}")
+        self.shell.run(["xcrun", "stapler", "staple", package])
+
+    @staticmethod
+    def notary(*arguments):
+        return subprocess.run(["xcrun", "notarytool", *map(str, arguments)], capture_output=True, text=True)
+
+
 class Packager:
     def __init__(self, shell, console, cargo):
         self.shell = shell
@@ -293,10 +353,36 @@ class Packager:
                 pixels = str(size * scale)
                 self.shell.run(["sips", "-z", pixels, pixels, PACKAGING / "icon.png", "--out", iconset / name], capture=True)
         self.shell.run(["iconutil", "-c", "icns", iconset, "-o", contents / "Resources" / f"{APP_NAME}.icns"])
-        self.shell.run(["codesign", "--force", "--sign", "-", staging / f"{APP_NAME}.app"])
+        signing = AppleSigning(self.shell, self.console)
+        signing.sign_app(staging / f"{APP_NAME}.app")
         self.documents(staging)
         (staging / "Applications").symlink_to("/Applications")
         self.shell.run(["hdiutil", "create", "-volname", APP_NAME, "-srcfolder", staging, "-format", "UDZO", "-ov", package])
+        signing.finish(package)
+
+    def test_disk_image(self, package):
+        signed = os.environ.get("CI") == "true"
+        if signed:
+            self.shell.run(["xcrun", "stapler", "validate", package])
+        with tempfile.TemporaryDirectory() as folder:
+            volume, app = Path(folder) / "volume", Path(folder) / f"{APP_NAME}.app"
+            self.shell.run(["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", volume, package])
+            try:
+                self.shell.run(["ditto", volume / app.name, app])
+            finally:
+                self.shell.run(["hdiutil", "detach", "-force", volume])
+            if signed:
+                self.shell.run(["codesign", "--verify", "--deep", "--strict", "--check-notarization", "-R=notarized", app])
+            program = app / "Contents" / "MacOS" / EXECUTABLE
+            self.shell.run([program, "--version"])
+            window = subprocess.Popen([program])
+            time.sleep(10)
+            if window.poll() is not None:
+                self.console.fail(f"{APP_NAME} closed by itself with code {window.returncode}")
+            self.shell.succeeds(["screencapture", "-x", ARTIFACTS / "smoke-test.png"])
+            window.terminate()
+            window.wait()
+        self.console.info("mounted, copied and started; artifacts/smoke-test.png shows the screen")
 
     def checksums(self):
         packages = sorted(path for path in ARTIFACTS.glob(f"{APP_NAME}-*") if path.is_file())
@@ -561,7 +647,8 @@ class PadCommand:
         package.add_argument("--arch", help="architecture (default: this machine)")
         package.add_argument("--native", action="store_true",
                              help="on Linux, build on this system instead of in the Ubuntu 22.04 container")
-        commands.add_parser("smoke-test", help="try the built package: AppImage in a container without network, or a silent Windows installation")
+        smoke = commands.add_parser("smoke-test", help="try the built package: AppImage in a container without network, silent Windows installation, or app from the macOS image")
+        smoke.add_argument("--arch", help="architecture of the package (default: this machine)")
         commands.add_parser("checksums", help=f"write {CHECKSUMS} for the built packages")
         release = commands.add_parser("release", help="wait for the packages of the current version and publish the drafted release")
         release.add_argument("--notes", dest="notes_file", help="release notes file (default: generated from commits)")
@@ -662,7 +749,8 @@ class PadCommand:
         self.package(arguments.arch, arguments.native)
 
     def command_smoke_test(self, arguments):
-        package = ARTIFACTS / package_name(self.version.current(), self.packager.system, self.packager.native_architecture())
+        architecture = arguments.arch or self.packager.native_architecture()
+        package = ARTIFACTS / package_name(self.version.current(), self.packager.system, architecture)
         if not package.is_file():
             self.console.fail(f"{package.relative_to(ROOT)} is missing: build it with 'pad-cmd.py package'")
         if self.packager.system == "linux":
@@ -670,7 +758,7 @@ class PadCommand:
         elif self.packager.system == "windows":
             self.packager.test_installer(package)
         else:
-            self.console.fail("there is no smoke test for this system")
+            self.packager.test_disk_image(package)
 
     def command_checksums(self, arguments):
         self.packager.checksums()

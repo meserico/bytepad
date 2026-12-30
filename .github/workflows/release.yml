@@ -56,18 +56,46 @@ jobs:
       - if: runner.os == 'Windows'
         run: choco install nsis -y --no-progress
       - run: rustup toolchain install stable --profile minimal -t wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           key: ${{ matrix.arch }}
       - if: "!(runner.os == 'macOS' && matrix.arch == 'x86_64')"
         run: python pad-cmd.py test
-      - run: python pad-cmd.py package --native --arch ${{ matrix.arch }}
+      - name: Import the signing certificate
+        if: runner.os == 'macOS'
+        env:
+          CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$CERTIFICATE_P12" ]; then
+            echo "::error::APPLE_CERTIFICATE_P12 is empty"
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          password="$(uuidgen)"
+          printf %s "$CERTIFICATE_P12" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+      - name: Package for macOS, signed and notarized
+        if: runner.os == 'macOS'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_BYTEPAD_PASSWORD }}
+        run: python pad-cmd.py package --native --arch ${{ matrix.arch }}
       - if: runner.os != 'macOS'
-        run: python pad-cmd.py smoke-test
+        run: python pad-cmd.py package --native --arch ${{ matrix.arch }}
+      - run: python pad-cmd.py smoke-test --arch ${{ matrix.arch }}
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ runner.os }}-${{ matrix.arch }}
-          path: artifacts/BytePad-*
+          path: |
+            artifacts/BytePad-*
+            artifacts/smoke-test.png
           if-no-files-found: error
 
   release:
