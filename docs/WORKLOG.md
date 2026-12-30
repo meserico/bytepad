@@ -13,6 +13,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
 
 ### Known gaps
+- [ ] Window position on Wayland: the protocol does not allow it.
 - [ ] Have native speakers review the translations.
 - [ ] Mirror the window layout for right-to-left languages and order right-to-left text in the editor area.
 - [ ] Shadow on X11: it depends on the window manager.
@@ -26,6 +27,12 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 ## Done
 ### 2026-12-30
+**The window comes back where it was (user request, after 0.1.0)**
+- Size, position and the maximized or full screen state are kept in `window.ron` in the data folder, written on exit and at most 5 seconds after a change. Uses the `persistence` feature of `eframe`, which also handles monitors that are gone. A second window started with `--new-window` opens there too but does not change what is kept.
+- The interface scale is now set before the window is created, otherwise the window would shrink or grow at every start. A window closed while minimized keeps its last real place.
+- On Wayland programs can neither read nor choose their position: only size and state come back, the desktop decides the place.
+- Tried on virtual screens: X11 at 100% and 150% scale (moved, resized, closed, reopened twice) and Wayland (size, maximized). Not tried on Windows and macOS.
+
 **First release, 0.1.0**
 - Asked for by the user. Tag `v0.1.0`, packages built by the release workflow, published with `pad-cmd.py release`. The website has a button for every package, and `pad-cmd.py release` publishes it again so that the links follow the version.
 - GitHub had no free Mac for a while and cancelled the macOS jobs after 15 minutes in the queue. `gh run rerun <id> --failed` is enough: no new tag is needed.

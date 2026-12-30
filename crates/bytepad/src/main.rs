@@ -56,11 +56,14 @@ fn main() -> eframe::Result {
                 .with_inner_size(vec2(1180.0, 760.0))
                 .with_min_inner_size(vec2(520.0, 340.0)),
         ),
+        persist_window: persist,
+        persistence_path: Some(paths.window()),
         ..Default::default()
     };
-    eframe::run_native(
+    eframe::run_native_ext(
         "BytePad",
         options,
+        Some(ui::window::context(settings.zoom())),
         Box::new(move |creation| {
             let launch = app::Launch {
                 files: arguments.files,
@@ -69,6 +72,7 @@ fn main() -> eframe::Result {
                 language: arguments.language,
             };
             let mut app = app::App::new(&creation.egui_ctx, paths.clone(), launch);
+            app.placement = ui::window::Placement::restored(creation.storage);
             app.shadow = shadow::Shadow::new(creation);
             if persist {
                 let _ = instance::listen(&paths.data, app.jobs.outbox());

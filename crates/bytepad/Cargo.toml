@@ -15,7 +15,7 @@ bytepad-i18n.workspace = true
 bytepad-plugin.workspace = true
 bytepad-plugin-runtime.workspace = true
 bytepad-syntax.workspace = true
-eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "glow", "links", "system_fonts", "wayland", "x11"] }
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "glow", "links", "persistence", "system_fonts", "wayland", "x11"] }
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true

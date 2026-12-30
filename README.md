@@ -16,7 +16,7 @@ BytePad is developed with [Claude](https://claude.com/claude-code), the AI model
 - Multiple carets, column editing, macros, bookmarks, change history, split view, document map
 - Find and replace with regular expressions, in the document, in all open documents or in whole folders
 - More than 50 text encodings, all line ending styles
-- Unsaved work is kept between sessions
+- Unsaved work, window size and position are kept between sessions
 - Light and dark themes with a style configurator, configurable shortcuts and a command palette
 - 30 included [plugins](docs/PLUGINS.md), off until you want them: compare, XML, JSON, CSV, SQL, snippets and more
 - Your own plugins in a single file for every platform, sandboxed and with explicit permissions

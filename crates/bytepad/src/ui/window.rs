@@ -1,9 +1,11 @@
 use super::theme::WINDOW_RADIUS;
 use crate::{app::App, shadow::Appearance};
+use eframe::Storage;
 use eframe::egui::{
     self, CornerRadius, CursorIcon, Rect, ResizeDirection, Sense, Stroke, StrokeKind, Ui, UiBuilder, ViewportBuilder,
     ViewportCommand, pos2,
 };
+use std::num::NonZeroUsize;
 
 const EDGE: f32 = 5.0;
 const CORNER: f32 = 14.0;
@@ -18,6 +20,44 @@ pub fn viewport(builder: ViewportBuilder) -> ViewportBuilder {
             .with_transparent(true)
     } else {
         builder.with_decorations(false).with_transparent(true)
+    }
+}
+
+pub fn context(zoom: f32) -> egui::Context {
+    let ctx = egui::Context::default();
+    ctx.set_embed_viewports(false);
+    ctx.options_mut(|options| {
+        options.max_passes = NonZeroUsize::MIN.saturating_add(1);
+        options.zoom_factor = zoom;
+    });
+    ctx
+}
+
+#[derive(Default)]
+pub struct Placement {
+    pub minimized: bool,
+    saved: Option<String>,
+}
+
+impl Placement {
+    const KEY: &str = "window";
+
+    pub fn restored(storage: Option<&dyn Storage>) -> Self {
+        Self {
+            minimized: false,
+            saved: storage.and_then(|s| s.get_string(Self::KEY)),
+        }
+    }
+
+    pub fn save(&mut self, storage: &mut dyn Storage) {
+        if !self.minimized {
+            self.saved = storage.get_string(Self::KEY);
+            return;
+        }
+        match &self.saved {
+            Some(place) => storage.set_string(Self::KEY, place.clone()),
+            None => storage.remove_string(Self::KEY),
+        }
     }
 }
 
@@ -134,5 +174,51 @@ fn edges(ui: &Ui, rect: Rect) {
         if response.contains_pointer() && ui.input(|i| i.pointer.primary_pressed()) {
             ui.ctx().send_viewport_cmd(ViewportCommand::BeginResize(direction));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[derive(Default)]
+    struct Memory(HashMap<String, String>);
+
+    impl Storage for Memory {
+        fn get_string(&self, key: &str) -> Option<String> {
+            self.0.get(key).cloned()
+        }
+
+        fn set_string(&mut self, key: &str, value: String) {
+            self.0.insert(key.into(), value);
+        }
+
+        fn remove_string(&mut self, key: &str) {
+            self.0.remove(key);
+        }
+
+        fn flush(&mut self) {}
+    }
+
+    #[test]
+    fn a_minimized_window_keeps_its_last_place() {
+        let mut storage = Memory::default();
+        storage.set_string(Placement::KEY, "first".into());
+        let mut placement = Placement::restored(Some(&storage));
+        let mut close = |minimized, place: &str| {
+            placement.minimized = minimized;
+            storage.set_string(Placement::KEY, place.into());
+            placement.save(&mut storage);
+            storage.get_string(Placement::KEY)
+        };
+        assert_eq!(close(true, "hidden").as_deref(), Some("first"));
+        assert_eq!(close(false, "second").as_deref(), Some("second"));
+        assert_eq!(close(true, "hidden").as_deref(), Some("second"));
+    }
+
+    #[test]
+    fn the_first_window_opens_with_the_chosen_zoom() {
+        assert_eq!(context(1.5).zoom_factor(), 1.5);
     }
 }

@@ -112,6 +112,7 @@ pub struct App {
     pub plugins: crate::plugins::Plugins,
     pub shadow: Option<crate::shadow::Shadow>,
     pub window_title: String,
+    pub placement: ui::window::Placement,
     pub next_id: u64,
     pub untitled: u32,
     pub focus_editor: bool,
@@ -170,6 +171,7 @@ impl App {
             plugins: Default::default(),
             shadow: None,
             window_title: String::new(),
+            placement: Default::default(),
             next_id: 1,
             untitled: 0,
             focus_editor: true,
@@ -200,7 +202,7 @@ impl App {
     pub fn apply_appearance(&mut self, ctx: &egui::Context) {
         self.theme = Theme::load(&self.settings.theme, self.settings.styles.get(&self.settings.theme));
         self.theme.install(ctx);
-        ctx.set_zoom_factor(self.settings.ui_scale.clamp(0.6, 2.5));
+        ctx.set_zoom_factor(self.settings.zoom());
     }
 
     pub fn rebuild_shortcuts(&mut self) {
@@ -382,6 +384,7 @@ impl App {
     }
 
     fn handle_window(&mut self, ctx: &egui::Context) {
+        self.placement.minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
         if ctx.input(|i| i.viewport().close_requested()) && !self.exiting {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.request_exit();
@@ -676,6 +679,18 @@ impl eframe::App for App {
 
     fn clear_color(&self, _: &egui::Visuals) -> [f32; 4] {
         [0.0; 4]
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.placement.save(storage);
+    }
+
+    fn persist_egui_memory(&self) -> bool {
+        false
+    }
+
+    fn auto_save_interval(&self) -> Duration {
+        Duration::from_secs(5)
     }
 
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {

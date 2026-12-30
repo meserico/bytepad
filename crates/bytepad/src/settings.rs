@@ -222,6 +222,10 @@ impl Default for Settings {
 }
 
 impl Settings {
+    pub fn zoom(&self) -> f32 {
+        self.ui_scale.clamp(0.6, 2.5)
+    }
+
     pub fn indent_for(&self, language: &str) -> Indent {
         let mut indent = *self.indent_overrides.get(language).unwrap_or(&self.indent);
         indent.width = indent.width.clamp(1, 32);
@@ -380,6 +384,10 @@ impl Paths {
 
     pub fn session(&self) -> PathBuf {
         self.data.join("session.json")
+    }
+
+    pub fn window(&self) -> PathBuf {
+        self.data.join("window.ron")
     }
 
     pub fn snapshots(&self) -> PathBuf {
