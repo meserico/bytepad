@@ -32,6 +32,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 **BytePad did not start on Windows without a full graphics driver**
 - Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The public 0.1.0 draws in the same way. The installer pages are right and in Italian.
 - On Windows the interface is now drawn with DirectX 12 (`wgpu`), which has a software fallback in the system. Linux and macOS keep OpenGL. If the graphics cannot start, Windows shows the error.
+- Seen in the virtual machine with that build: the app starts, and position, size and maximized state come back. Two defects fixed after it: white pixels around the rounded corners, and a tiny window after closing it while minimized.
 - `pad-cmd.py smoke-test` on Windows now opens the window: before, it only ran `--version`, so the release workflow could not notice.
 
 **No more CI at every push (user request)**

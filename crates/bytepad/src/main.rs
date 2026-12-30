@@ -75,6 +75,7 @@ fn main() -> eframe::Result {
             };
             let mut app = app::App::new(&creation.egui_ctx, paths.clone(), launch);
             app.placement = ui::window::Placement::restored(creation.storage);
+            app.native = graphics::NativeWindow::new(creation);
             app.shadow = shadow::Shadow::new(creation);
             if persist {
                 let _ = instance::listen(&paths.data, app.jobs.outbox());

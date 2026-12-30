@@ -113,6 +113,7 @@ pub struct App {
     pub shadow: Option<crate::shadow::Shadow>,
     pub window_title: String,
     pub placement: ui::window::Placement,
+    pub native: crate::graphics::NativeWindow,
     pub next_id: u64,
     pub untitled: u32,
     pub focus_editor: bool,
@@ -172,6 +173,7 @@ impl App {
             shadow: None,
             window_title: String::new(),
             placement: Default::default(),
+            native: Default::default(),
             next_id: 1,
             untitled: 0,
             focus_editor: true,
@@ -690,6 +692,7 @@ impl eframe::App for App {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.placement.minimized |= self.native.is_minimized();
         self.placement.save(storage);
     }
 
