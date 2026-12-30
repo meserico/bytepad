@@ -5,12 +5,12 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Next
 
 ### Now
-- [ ] Try the DirectX build in the Windows virtual machine: start, rounded corners, window size and position (moved, maximized, closed while minimized, monitor gone). Then release it: 0.1.1 stays a draft because it does not start there.
+- [ ] Release the Windows fixes when the user agrees. 0.1.1 stays a draft because it does not start without a full graphics driver.
 - [ ] Replace the generic side picture of the Windows installer.
 - [ ] Fix what comes out of the user's local test of the app.
 
 ### To check on real computers, and catalog (only when the user asks)
-- [ ] Look at the app and at the installer pages on a real Windows desktop. So far only a silent installation, `--version` and removal were tried.
+- [ ] Use the app on a Windows computer with a real graphics card. So far it was used in a virtual machine without one.
 - [ ] Use the app on a real Mac. So far it was only started from the `.dmg` on the build machines, where the window looks right.
 - [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
 
@@ -32,7 +32,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 **BytePad did not start on Windows without a full graphics driver**
 - Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The public 0.1.0 draws in the same way. The installer pages are right and in Italian.
 - On Windows the interface is now drawn with DirectX 12 (`wgpu`), which has a software fallback in the system. Linux and macOS keep OpenGL. If the graphics cannot start, Windows shows the error.
-- Seen in the virtual machine with that build: the app starts, and position, size and maximized state come back. Two defects fixed after it: white pixels around the rounded corners, and a tiny window after closing it while minimized.
+- Seen in the virtual machine with that build: the app starts, and position, size and maximized state come back. Two defects fixed after it: white pixels around the rounded corners, and a tiny window after closing it while minimized. The next build (workflow 52733505269) passes every case there: moved, maximized, closed while minimized, monitor gone, dragged and resized with the mouse, clean corners.
 - `pad-cmd.py smoke-test` on Windows now opens the window: before, it only ran `--version`, so the release workflow could not notice.
 
 **No more CI at every push (user request)**
@@ -42,7 +42,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - Size, position and the maximized or full screen state are kept in `window.ron` in the data folder, written on exit and at most 5 seconds after a change. Uses the `persistence` feature of `eframe`, which also handles monitors that are gone. A second window started with `--new-window` opens there too but does not change what is kept.
 - The interface scale is now set before the window is created, otherwise the window would shrink or grow at every start. A window closed while minimized keeps its last real place.
 - On Wayland programs can neither read nor choose their position: only size and state come back, the desktop decides the place.
-- Tried on virtual screens: X11 at 100% and 150% scale (moved, resized, closed, reopened twice) and Wayland (size, maximized). Not tried on Windows and macOS.
+- Tried on virtual screens: X11 at 100% and 150% scale (moved, resized, closed, reopened twice) and Wayland (size, maximized). Windows: see above. Not tried on macOS.
 
 **First release, 0.1.0**
 - Asked for by the user. Tag `v0.1.0`, packages built by the release workflow, published with `pad-cmd.py release`. The website has a button for every package, and `pad-cmd.py release` publishes it again so that the links follow the version.
