@@ -9,7 +9,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 ### Before the first public release (only when the user asks)
 - [ ] Look at the app and at the installer pages on a real Windows desktop. So far only a silent installation, `--version` and removal were tried.
-- [ ] Open the `.dmg` packages on a real Mac. So far they are only built.
+- [ ] Use the app on a real Mac. So far it was only started from the `.dmg` on the build machines, where the window looks right.
 - [ ] Tag and publish the first release with `pad-cmd.py`, then set `RELEASED = True` in `site/build.py` and remove the "no released version" note from the README.
 - [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
 
@@ -18,7 +18,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - [ ] Mirror the window layout for right-to-left languages and order right-to-left text in the editor area.
 - [ ] Shadow on X11: it depends on the window manager.
 - [ ] Shadow of a window tiled to half of the screen: may cover the edge of the window next to it, not tried.
-- [ ] Packages are not signed by Apple or Microsoft.
+- [ ] The Windows installer is not signed.
 
 ### Ideas, not decided
 - Spell checker: dictionaries are large and have their own licenses.
@@ -26,6 +26,13 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - Network access or starting programs from plugins: refused for now, the sandbox is a protection.
 
 ## Done
+### 2026-12-30
+**Signed and notarized macOS packages**
+- `pad-cmd.py package` signs the app with the hardened runtime, signs the `.dmg`, has Apple notarize it and staples the ticket. No entitlements are needed: plugins are interpreted. In the workflow a missing certificate or a refusal is an error.
+- `pad-cmd.py smoke-test` works on macOS too: it mounts the image, copies the app, checks the notarization, starts the app and takes a picture of the screen.
+- Removed the unused dependency `getrandom`.
+- Release workflow 52675555597 (commit `cf61d38`, no tag, no release): all five packages pass, both `.dmg` files are accepted by Apple and the app starts from them on Apple silicon and as an Intel program.
+
 
 ### 2026-12-29
 **Every plugin looked at on screen**

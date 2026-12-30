@@ -544,7 +544,6 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "fontique",
- "getrandom",
  "interprocess",
  "jiff 0.2.46",
  "md-5",
