@@ -7,10 +7,9 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ### Now
 - [ ] Fix what comes out of the user's local test of the app.
 
-### Before the first public release (only when the user asks)
+### To check on real computers, and catalog (only when the user asks)
 - [ ] Look at the app and at the installer pages on a real Windows desktop. So far only a silent installation, `--version` and removal were tried.
 - [ ] Use the app on a real Mac. So far it was only started from the `.dmg` on the build machines, where the window looks right.
-- [ ] Tag and publish the first release with `pad-cmd.py`, then set `RELEASED = True` in `site/build.py` and remove the "no released version" note from the README.
 - [ ] Submit the x86_64 AppImage to the AppImageHub catalog. It needs a public repository, a public release and the screenshot in `docs/screenshots/main.png`.
 
 ### Known gaps
@@ -27,6 +26,9 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 ## Done
 ### 2026-12-30
+**First release, 0.1.0**
+- Asked for by the user. Tag `v0.1.0`, packages built by the release workflow, published with `pad-cmd.py release`. The website then shows the download buttons.
+
 **Signed and notarized macOS packages**
 - `pad-cmd.py package` signs the app with the hardened runtime, signs the `.dmg`, has Apple notarize it and staples the ticket. No entitlements are needed: plugins are interpreted. In the workflow a missing certificate or a refusal is an error.
 - `pad-cmd.py smoke-test` works on macOS too: it mounts the image, copies the app, checks the notarization, starts the app and takes a picture of the screen.
