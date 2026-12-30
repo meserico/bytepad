@@ -660,6 +660,14 @@ impl App {
         }
     }
 
+    fn finish(&mut self) {
+        if self.persist {
+            self.store_session();
+            self.store_settings();
+        }
+        self.shadow = None;
+    }
+
     pub fn store_automation(&mut self) {
         if let Err(error) = settings::store(&self.paths.automation(), &self.automation) {
             self.toast(Tone::Error, t!("error.settings", error = error));
@@ -693,11 +701,13 @@ impl eframe::App for App {
         Duration::from_secs(5)
     }
 
+    #[cfg(not(windows))]
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
-        if self.persist {
-            self.store_session();
-            self.store_settings();
-        }
-        self.shadow = None;
+        self.finish();
+    }
+
+    #[cfg(windows)]
+    fn on_exit(&mut self) {
+        self.finish();
     }
 }

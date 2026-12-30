@@ -5,6 +5,8 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Next
 
 ### Now
+- [ ] Try the DirectX build in the Windows virtual machine: start, rounded corners, window size and position (moved, maximized, closed while minimized, monitor gone). Then release it: 0.1.1 stays a draft because it does not start there.
+- [ ] Replace the generic side picture of the Windows installer.
 - [ ] Fix what comes out of the user's local test of the app.
 
 ### To check on real computers, and catalog (only when the user asks)
@@ -27,6 +29,11 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 ## Done
 ### 2026-12-30
+**BytePad did not start on Windows without a full graphics driver**
+- Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The public 0.1.0 draws in the same way. The installer pages are right and in Italian.
+- On Windows the interface is now drawn with DirectX 12 (`wgpu`), which has a software fallback in the system. Linux and macOS keep OpenGL. If the graphics cannot start, Windows shows the error.
+- `pad-cmd.py smoke-test` on Windows now opens the window: before, it only ran `--version`, so the release workflow could not notice.
+
 **No more CI at every push (user request)**
 - Removed the CI workflow. `pad-cmd.py check` runs locally before a push, and the release workflow still runs the tests on Linux, Windows and macOS before it builds the packages.
 

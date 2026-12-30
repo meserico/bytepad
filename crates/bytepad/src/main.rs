@@ -4,6 +4,7 @@ mod app;
 mod cli;
 mod command;
 mod editor;
+mod graphics;
 mod instance;
 mod platform;
 mod plugins;
@@ -47,7 +48,7 @@ fn main() -> eframe::Result {
         return Ok(());
     }
     let persist = !secondary && !instance::is_running(&paths.data);
-    let options = eframe::NativeOptions {
+    let mut options = eframe::NativeOptions {
         viewport: ui::window::viewport(
             ViewportBuilder::default()
                 .with_title("BytePad")
@@ -60,7 +61,8 @@ fn main() -> eframe::Result {
         persistence_path: Some(paths.window()),
         ..Default::default()
     };
-    eframe::run_native_ext(
+    graphics::configure(&mut options);
+    let result = eframe::run_native_ext(
         "BytePad",
         options,
         Some(ui::window::context(settings.zoom())),
@@ -79,7 +81,11 @@ fn main() -> eframe::Result {
             }
             Ok(Box::new(app))
         }),
-    )
+    );
+    if let Err(error) = &result {
+        graphics::report(error);
+    }
+    result
 }
 
 fn absolute(argument: &str) -> String {

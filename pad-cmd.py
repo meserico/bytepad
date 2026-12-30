@@ -329,6 +329,7 @@ class Packager:
         program = folder / f"{APP_NAME}.exe"
         self.shell.run([package, "/S"])
         self.shell.run([program, "--version"])
+        self.test_window(program)
         self.shell.run([folder / "Uninstall.exe", "/S"])
         for _ in range(30):
             if not folder.exists():
@@ -337,6 +338,22 @@ class Packager:
         if folder.exists():
             self.console.fail(f"{folder} was not removed")
         self.console.info("installed, started and uninstalled")
+
+    def test_window(self, program):
+        process = subprocess.Popen([program])
+        try:
+            query = f"(Get-Process -Id {process.pid}).MainWindowTitle"
+            for _ in range(30):
+                time.sleep(1)
+                if process.poll() is not None:
+                    self.console.fail(f"{APP_NAME} ended with code {process.returncode} instead of opening its window")
+                if APP_NAME in self.shell.run(["powershell", "-NoProfile", "-Command", query], capture=True):
+                    self.console.info("the window opens")
+                    return
+            self.console.fail(f"{APP_NAME} did not open its window")
+        finally:
+            process.kill()
+            process.wait()
 
     def package_macos(self, binary, version, staging, package):
         contents = staging / f"{APP_NAME}.app" / "Contents"
