@@ -33,7 +33,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 - Published after workflow 52737630581 passed for all five packages; the Intel Mac job needed two more runs because GitHub had no free Mac. Links and checksums are right and the website offers 0.1.2.
 
 **BytePad did not start on Windows without a full graphics driver**
-- Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The public 0.1.0 draws in the same way. The installer pages are right and in Italian.
+- Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The 0.1.0 release, since deleted, draws in the same way. The installer pages are right and in Italian.
 - On Windows the interface is now drawn with DirectX 12 (`wgpu`), which has a software fallback in the system. Linux and macOS keep OpenGL. If the graphics cannot start, Windows shows the error.
 - Seen in the virtual machine with that build: the app starts, and position, size and maximized state come back. Two defects fixed after it: white pixels around the rounded corners, and a tiny window after closing it while minimized. The next build (workflow 52733505269) passes every case there: moved, maximized, closed while minimized, monitor gone, dragged and resized with the mouse, clean corners.
 - `pad-cmd.py smoke-test` on Windows now opens the window: before, it only ran `--version`, so the release workflow could not notice.
@@ -49,6 +49,7 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 **First release, 0.1.0**
 - Asked for by the user. Tag `v0.1.0`, packages built by the release workflow, published with `pad-cmd.py release`. The website has a button for every package, and `pad-cmd.py release` publishes it again so that the links follow the version.
+- The user had the 0.1.0 release deleted on 2026-12-30, after 0.1.2 replaced it. The tag `v0.1.0` stays.
 - GitHub had no free Mac for a while and cancelled the macOS jobs after 15 minutes in the queue. `gh run rerun <id> --failed` is enough: no new tag is needed.
 - Checked after publishing: every link answers, the checksums match, the x86_64 AppImage starts.
 
