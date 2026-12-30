@@ -632,7 +632,7 @@ class PadCommand:
         test.add_argument("-p", "--package", help="only one crate")
         commands.add_parser("lint", help="check the format and run clippy")
         commands.add_parser("format", help="format the code")
-        commands.add_parser("check", help="lint and test, exactly what CI runs")
+        commands.add_parser("check", help="format, lints and tests")
         commands.add_parser("plugins", help="build the plugins shipped with the app")
         commands.add_parser("site", help="build the website in site/_site")
         clean = commands.add_parser("clean", help="free disk space: packages and incremental files")

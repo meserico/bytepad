@@ -32,7 +32,7 @@ Everything goes through `pad-cmd.py`. Run it without arguments for a menu, or wi
 | `./pad-cmd.py run [files]` | Builds and starts the app |
 | `./pad-cmd.py build [--release]` | Debug or release build |
 | `./pad-cmd.py test [name]` | Runs the tests |
-| `./pad-cmd.py check` | Format, lints and tests, exactly like CI |
+| `./pad-cmd.py check` | Format, lints and tests: run it before every push |
 | `./pad-cmd.py plugins` | Builds the plugins shipped with the app |
 | `./pad-cmd.py site` | Builds the website in `site/_site` |
 | `./pad-cmd.py clean [--all]` | Frees disk space |

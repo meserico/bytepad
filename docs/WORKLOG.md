@@ -27,6 +27,9 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 ## Done
 ### 2026-12-30
+**No more CI at every push (user request)**
+- Removed the CI workflow. `pad-cmd.py check` runs locally before a push, and the release workflow still runs the tests on Linux, Windows and macOS before it builds the packages.
+
 **The window comes back where it was (user request, after 0.1.0)**
 - Size, position and the maximized or full screen state are kept in `window.ron` in the data folder, written on exit and at most 5 seconds after a change. Uses the `persistence` feature of `eframe`, which also handles monitors that are gone. A second window started with `--new-window` opens there too but does not change what is kept.
 - The interface scale is now set before the window is created, otherwise the window would shrink or grow at every start. A window closed while minimized keeps its last real place.
