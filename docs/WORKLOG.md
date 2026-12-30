@@ -29,7 +29,8 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Done
 ### 2026-12-30
 **Release 0.1.2**
-- Asked for by the user. It takes the place of 0.1.1, which was tagged but never published because it did not start on Windows without a full graphics driver.
+- Asked for by the user. It takes the place of 0.1.1, which was tagged but never published because it did not start on Windows without a full graphics driver. Its draft is deleted, the tag stays.
+- Published after workflow 52737630581 passed for all five packages; the Intel Mac job needed two more runs because GitHub had no free Mac. Links and checksums are right and the website offers 0.1.2.
 
 **BytePad did not start on Windows without a full graphics driver**
 - Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The public 0.1.0 draws in the same way. The installer pages are right and in Italian.
