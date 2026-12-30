@@ -109,8 +109,8 @@ figcaption{margin-top:18px;font-weight:500}
 .systems li{background:var(--white);border-radius:20px;padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;align-items:flex-start}
 .systems h3{font-size:32px}
 .systems p{margin:8px 0 24px}
-.systems .button,.soon{margin-top:auto}
-.soon{font-weight:600;padding:9px 18px;border-radius:99px;background:var(--pale)}
+.files{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.files .button{padding:10px 20px}
 .status{background:var(--ink);color:var(--white);border-radius:20px;padding:clamp(20px,2.4vw,32px);display:grid;grid-template-columns:1fr 2fr;gap:10px 40px}
 .status h3{font-size:28px;color:var(--mint)}
 

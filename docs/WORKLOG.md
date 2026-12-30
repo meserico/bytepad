@@ -27,7 +27,9 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Done
 ### 2026-12-30
 **First release, 0.1.0**
-- Asked for by the user. Tag `v0.1.0`, packages built by the release workflow, published with `pad-cmd.py release`. The website then shows the download buttons.
+- Asked for by the user. Tag `v0.1.0`, packages built by the release workflow, published with `pad-cmd.py release`. The website has a button for every package, and `pad-cmd.py release` publishes it again so that the links follow the version.
+- GitHub had no free Mac for a while and cancelled the macOS jobs after 15 minutes in the queue. `gh run rerun <id> --failed` is enough: no new tag is needed.
+- Checked after publishing: every link answers, the checksums match, the x86_64 AppImage starts.
 
 **Signed and notarized macOS packages**
 - `pad-cmd.py package` signs the app with the hardened runtime, signs the `.dmg`, has Apple notarize it and staples the ticket. No entitlements are needed: plugins are interpreted. In the workflow a missing certificate or a refusal is an error.

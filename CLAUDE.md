@@ -29,7 +29,7 @@ A fast, lightweight, multi-platform text and source code editor written in Rust 
 | `bytepad-plugin-runtime` | Loads plugins and runs them in a WebAssembly sandbox |
 | `bytepad` | The desktop application (egui) |
 | `plugins/*` | Plugins shipped with the app, off by default. Texts for every language in `plugins/locales` |
-| `site` | Website in five languages, published on GitHub Pages at every push. `RELEASED` in `site/build.py` turns on the download buttons |
+| `site` | Website in five languages, published on GitHub Pages at every push. Its download links follow the version in `Cargo.toml`, and `pad-cmd.py release` publishes it again |
 
 ## Commands
 

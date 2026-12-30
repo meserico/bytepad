@@ -27,6 +27,7 @@ APP_ID = "com.meserico.bytepad"
 REPOSITORY = "meserico/bytepad"
 WASM_TARGET = "wasm32-unknown-unknown"
 RELEASE_WORKFLOW = "release.yml"
+SITE_WORKFLOW = "pages.yml"
 CHECKSUMS = "SHA256SUMS"
 SYSTEMS = {"Linux": "linux", "Darwin": "macos", "Windows": "windows"}
 ARCHITECTURES = {
@@ -604,6 +605,7 @@ class GitHubRelease:
         command += ["--notes-file", notes_file] if notes_file else []
         command += ["--prerelease"] if prerelease else []
         self.shell.run(command)
+        self.shell.run(["gh", "workflow", "run", SITE_WORKFLOW, "--ref", Git.RELEASE_BRANCH])
         self.console.step(f"Released {tag}")
 
 

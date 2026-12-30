@@ -11,11 +11,15 @@ SITE = Path(__file__).resolve().parent
 REPO = SITE.parent
 URL = "https://meserico.github.io/bytepad/"
 SOURCE = "https://github.com/meserico/bytepad"
-RELEASED = False
 LANGS = ["en", "it", "de", "es", "fr"]
 THEME_COLORS = ("editor", "surface", "raised", "border", "text", "muted", "accent")
 DEFAULT_THEME = "midnight"
 SYSTEMS = ("linux", "windows", "macos")
+LABELS = {
+    ("linux", "x86_64"): "AppImage x86_64", ("linux", "aarch64"): "AppImage ARM",
+    ("windows", "x86_64"): "Windows x64",
+    ("macos", "arm64"): "Apple silicon", ("macos", "x86_64"): "Intel",
+}
 
 
 def path(lang):
@@ -73,12 +77,26 @@ def locales():
     return found
 
 
+def packages():
+    source = (REPO / "pad-cmd.py").read_text("utf-8")
+    listed = re.search(r"RELEASE_PACKAGES = (.*)", source)[1]
+    version = tomllib.loads((REPO / "Cargo.toml").read_text("utf-8"))["workspace"]["package"]["version"]
+    names = {
+        "linux": f"BytePad-{version}-{{}}.AppImage",
+        "windows": f"BytePad-{version}-windows-{{}}-setup.exe",
+        "macos": f"BytePad-{version}-macos-{{}}.dmg",
+    }
+    for system, architecture in re.findall(r'\("(\w+)", "(\w+)"\)', listed):
+        yield system, architecture, f"{SOURCE}/releases/download/v{version}/{names[system].format(architecture)}"
+
+
 def downloads(text):
     out = ""
+    files = list(packages())
     for system in SYSTEMS:
-        action = (f'<a class="button" href="{SOURCE}/releases/latest">{text["download"]}</a>' if RELEASED
-                  else f'<span class="soon">{text["soon"]}</span>')
-        out += f'<li><h3>{text[system]}</h3><p>{text[system + "_text"]}</p>{action}</li>'
+        links = "".join(f'<a class="button" href="{url}">{LABELS[system, architecture]}</a>'
+                        for owner, architecture, url in files if owner == system)
+        out += f'<li><h3>{text[system]}</h3><p>{text[system + "_text"]}</p><div class="files">{links}</div></li>'
     return out
 
 
