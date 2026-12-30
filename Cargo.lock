@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "abbreviations"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -156,7 +156,7 @@ dependencies = [
 
 [[package]]
 name = "align-code"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde_json",
@@ -544,7 +544,7 @@ checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
 
 [[package]]
 name = "bytepad"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "arboard",
  "bytepad-core",
@@ -579,7 +579,7 @@ dependencies = [
 
 [[package]]
 name = "bytepad-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "chardetng",
  "encoding_rs",
@@ -595,7 +595,7 @@ dependencies = [
 
 [[package]]
 name = "bytepad-i18n"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sys-locale",
  "unicode-bidi",
@@ -603,7 +603,7 @@ dependencies = [
 
 [[package]]
 name = "bytepad-plugin"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -611,7 +611,7 @@ dependencies = [
 
 [[package]]
 name = "bytepad-plugin-runtime"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde",
@@ -624,7 +624,7 @@ dependencies = [
 
 [[package]]
 name = "bytepad-syntax"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "quick-xml 0.43.0",
  "regex",
@@ -635,7 +635,7 @@ dependencies = [
 
 [[package]]
 name = "calculator"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -763,7 +763,7 @@ dependencies = [
 
 [[package]]
 name = "color-tools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde_json",
@@ -771,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "comment-boxes"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde_json",
@@ -779,7 +779,7 @@ dependencies = [
 
 [[package]]
 name = "compare"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "similar",
@@ -802,7 +802,7 @@ checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
 
 [[package]]
 name = "converter"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -913,7 +913,7 @@ dependencies = [
 
 [[package]]
 name = "csv-tools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -926,7 +926,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "data-converter"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "toml",
@@ -1011,7 +1011,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
 name = "duplicate-lines"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -1029,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "editorconfig"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "regex-lite",
@@ -1541,7 +1541,7 @@ dependencies = [
 
 [[package]]
 name = "generators"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -1787,7 +1787,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "html-tags"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde_json",
@@ -2162,7 +2162,7 @@ dependencies = [
 
 [[package]]
 name = "json-viewer"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -2237,7 +2237,7 @@ dependencies = [
 
 [[package]]
 name = "line-filter"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "regex-lite",
@@ -2252,7 +2252,7 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
 
 [[package]]
 name = "linked-files"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -2271,7 +2271,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "list-builder"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde_json",
@@ -2306,14 +2306,14 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "log-viewer"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
 
 [[package]]
 name = "markdown-tools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -2384,7 +2384,7 @@ dependencies = [
 
 [[package]]
 name = "multi-replace"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "regex-lite",
@@ -2482,7 +2482,7 @@ dependencies = [
 
 [[package]]
 name = "notes"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde",
@@ -2523,7 +2523,7 @@ dependencies = [
 
 [[package]]
 name = "number-tools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -3326,7 +3326,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "regex-tester"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "regex-lite",
@@ -3745,7 +3745,7 @@ dependencies = [
 
 [[package]]
 name = "snippets"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde",
@@ -3760,7 +3760,7 @@ checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 
 [[package]]
 name = "sql-formatter"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -3785,7 +3785,7 @@ checksum = "d08889ec5408683408db66ad89e0e1f93dff55c73a4ccc71c427d5b277ee47e6"
 
 [[package]]
 name = "string-escape"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -3802,7 +3802,7 @@ dependencies = [
 
 [[package]]
 name = "surround"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
  "serde_json",
@@ -3865,7 +3865,7 @@ dependencies = [
 
 [[package]]
 name = "text-tools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -3943,7 +3943,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "todo-list"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]
@@ -5089,7 +5089,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xml-tools"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bytepad-plugin",
 ]

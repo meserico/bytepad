@@ -5,7 +5,6 @@ What was done and what comes next. Update it in the same commit as the work: mov
 ## Next
 
 ### Now
-- [ ] Release the Windows fixes when the user agrees. 0.1.1 stays a draft because it does not start without a full graphics driver.
 - [ ] Replace the generic side picture of the Windows installer.
 - [ ] Fix what comes out of the user's local test of the app.
 
@@ -29,6 +28,9 @@ What was done and what comes next. Update it in the same commit as the work: mov
 
 ## Done
 ### 2026-12-30
+**Release 0.1.2**
+- Asked for by the user. It takes the place of 0.1.1, which was tagged but never published because it did not start on Windows without a full graphics driver.
+
 **BytePad did not start on Windows without a full graphics driver**
 - Found by installing the 0.1.1 package in a Windows 11 virtual machine: `egui_glow requires opengl 2.0+`, and the app ended without a word. The public 0.1.0 draws in the same way. The installer pages are right and in Italian.
 - On Windows the interface is now drawn with DirectX 12 (`wgpu`), which has a software fallback in the system. Linux and macOS keep OpenGL. If the graphics cannot start, Windows shows the error.

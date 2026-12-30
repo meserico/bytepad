@@ -5,7 +5,7 @@ exclude = ["plugins/locales"]
 default-members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 license = "GPL-3.0-or-later"
 edition = "2024"
 rust-version = "1.95"
